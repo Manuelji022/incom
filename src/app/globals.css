@@ -412,3 +412,42 @@ html.light .theme-toggle__icon--sun {
     background-color: var(--brand-solid);
   }
 }
+
+/* Sentence components: stepper card, growth curve, result figure */
+@media (prefers-reduced-motion: no-preference) {
+  .stepper-card-enter {
+    animation: stepper-card-enter 220ms var(--ease-out) both;
+  }
+
+  .growth-curve-draw {
+    stroke-dasharray: 1;
+    animation: growth-curve-draw 900ms var(--ease-out) both;
+  }
+
+  .result-figure-tick {
+    animation: result-figure-tick 260ms var(--ease-out) both;
+  }
+}
+
+@keyframes stepper-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+}
+
+@keyframes growth-curve-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes result-figure-tick {
+  from {
+    opacity: 0.4;
+    transform: translateY(0.06em);
+  }
+}

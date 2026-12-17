@@ -1,0 +1,85 @@
+"use client";
+
+import { createContext, useContext, useId, type ComponentProps, type ReactNode } from "react";
+
+import { useControllableState } from "@/hooks/use-controllable-state";
+
+type Outlook = "low" | "expected" | "high";
+
+const swatchClasses: Record<Outlook, string> = {
+  low: "bg-outlook-low-solid",
+  expected: "bg-outlook-expected-solid",
+  high: "bg-outlook-high-solid",
+};
+
+type PickerContextValue = { name: string; value: Outlook; select: (value: Outlook) => void };
+const PickerContext = createContext<PickerContextValue | null>(null);
+
+type OutlookPickerProps = Omit<ComponentProps<"fieldset">, "onChange" | "defaultValue"> & {
+  /** Group name for screen readers, e.g. "Outlook". Visually hidden. */
+  label: string;
+  value?: Outlook;
+  defaultValue?: Outlook;
+  onValueChange?: (value: Outlook) => void;
+  name?: string;
+  children: ReactNode;
+};
+
+/** Pick one of the three outlooks. Native radios, so arrow keys move the selection. */
+function OutlookPicker({ label, value, defaultValue = "expected", onValueChange, name, className = "", children, ...props }: OutlookPickerProps) {
+  const generatedName = useId();
+  const [current, setCurrent] = useControllableState({ value, defaultValue, onChange: onValueChange });
+  return (
+    <PickerContext.Provider value={{ name: name ?? generatedName, value: current, select: setCurrent }}>
+      <fieldset data-slot="outlook-picker" className={`flex flex-wrap gap-2 ${className}`} {...props}>
+        <legend className="sr-only">{label}</legend>
+        {children}
+      </fieldset>
+    </PickerContext.Provider>
+  );
+}
+
+type OutlookOptionProps = Omit<ComponentProps<"input">, "type" | "value" | "name" | "checked" | "onChange" | "children"> & {
+  value: Outlook;
+  /** The visible label, e.g. `Cautious <span>6%</span>`. */
+  children: ReactNode;
+};
+
+function OutlookOption({ value, children, className = "", ...props }: OutlookOptionProps) {
+  const context = useContext(PickerContext);
+  if (!context) throw new Error("<OutlookOption> must be used inside <OutlookPicker>");
+  const checked = context.value === value;
+  return (
+    <label data-slot="outlook-option" className={`relative cursor-pointer ${className}`}>
+      <input
+        {...props}
+        type="radio"
+        name={context.name}
+        value={value}
+        checked={checked}
+        onChange={() => context.select(value)}
+        className="peer sr-only"
+      />
+      <span
+        className={
+          "flex h-11 items-center gap-2 whitespace-nowrap rounded-full ps-2 pe-4 text-label font-medium transition-[background-color,color,box-shadow,transform] duration-150 ease-out " +
+          "bg-container text-primary-foreground ring-1 ring-border-default hover:bg-component-hover active:scale-[0.97] " +
+          "peer-checked:bg-brand-solid peer-checked:hover:bg-brand-solid-hover peer-checked:text-on-brand-solid-foreground peer-checked:ring-0 " +
+          "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-border-focus " +
+          "[&_[data-slot=detail]]:tabular-nums [&_[data-slot=detail]]:opacity-70"
+        }
+      >
+        <span aria-hidden="true" className={`size-7 shrink-0 rounded-full ${swatchClasses[value]}`} />
+        {children}
+      </span>
+    </label>
+  );
+}
+
+/** Secondary text inside an option, e.g. the return rate. */
+function OutlookOptionDetail(props: ComponentProps<"span">) {
+  return <span data-slot="detail" {...props} />;
+}
+
+export { OutlookOption, OutlookOptionDetail, OutlookPicker };
+export type { Outlook, OutlookOptionProps, OutlookPickerProps };
