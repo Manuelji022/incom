@@ -190,9 +190,9 @@ describe("target planner", () => {
     }
     expect(screen.getByText("Choose a supported duration.")).toBeTruthy();
     expect(screen.getByText("Enter inflation.")).toBeTruthy();
-    fireEvent.change(screen.getByRole("slider", { name: /Investment horizon/ }), { target: { value: "22" } });
+    fireEvent.keyDown(screen.getByRole("slider", { name: /Investment horizon/ }), { key: "ArrowRight" });
     expect(screen.queryByText("Choose a supported duration.")).toBeNull();
-    fireEvent.change(screen.getByRole("slider", { name: "Scenario range" }), { target: { value: "3" } });
+    fireEvent.keyDown(screen.getByRole("slider", { name: "Scenario range" }), { key: "ArrowRight" });
     expect(screen.queryByText("Choose a supported range.")).toBeNull();
   });
   it.each(["500", "network", "malformed"]) ("uses a friendly generic error for %s", async (kind) => {

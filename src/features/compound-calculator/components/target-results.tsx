@@ -1,5 +1,6 @@
 "use client";
 
+import { Table, TableCaption } from "@/components/primitives/table";
 import { useState } from "react";
 import { Button } from "@/components/primitives/button";
 import { ProjectionChart } from "@/features/compound-calculator/components/projection-chart";
@@ -62,18 +63,21 @@ export function TargetResults({ result, locale, currency, text, targetText: t }:
     <section aria-labelledby="target-schedule-title" className="space-y-3 results-pad border-b border-border-strong py-4 sm:py-6">
       <h2 id="target-schedule-title" className="text-lg font-semibold">{t.schedule} · {text.scenarios[scenario.name]}</h2>
       <p className="text-sm text-secondary-foreground">{t.scheduleHelp}</p>
-      <div tabIndex={0} role="region" aria-labelledby="target-schedule-title" className="max-h-[32rem] overflow-auto rounded-md border border-border-subtle focus-visible:outline-2 focus-visible:outline-brand-border-focus">
-        <table className="w-full min-w-[54rem] text-start text-sm tabular-nums">
-          <caption className="sr-only">{t.schedule} · {text.scenarios[scenario.name]} · {period}</caption>
-          <thead className="sticky top-0 bg-page text-secondary-foreground"><tr>
-            {[text.summary.year, t.annualContributions, t.cumulativeContributions, t.nominalBalance, t.realBalance, t.annualFees].map((label) => <th key={label} scope="col" className="px-4 py-3 text-start font-medium">{label}</th>)}
-          </tr></thead>
-          <tbody>{scenario.annual_points.map((point) => <tr key={point.year} className="border-t border-border-subtle">
-            <th scope="row" className="px-4 py-3 text-start font-medium">{point.year}</th>
-            {[point.contributions_during_year, point.cumulative_contributions, point.nominal_balance, point.inflation_adjusted_balance, point.fees_during_year].map((value, index) => <td key={index} className="whitespace-nowrap px-4 py-3">{money(value)}</td>)}
-          </tr>)}</tbody>
-        </table>
-      </div>
+      <Table
+        variant="simple"
+        labelledBy="target-schedule-title"
+        containerClassName="max-h-[32rem] rounded-md border-border-subtle focus-visible:outline-offset-0"
+        className="min-w-[54rem] text-start tabular-nums"
+      >
+        <TableCaption>{t.schedule} · {text.scenarios[scenario.name]} · {period}</TableCaption>
+        <thead className="sticky top-0 bg-page text-secondary-foreground"><tr>
+          {[text.summary.year, t.annualContributions, t.cumulativeContributions, t.nominalBalance, t.realBalance, t.annualFees].map((label) => <th key={label} scope="col" className="px-4 py-3 text-start font-medium">{label}</th>)}
+        </tr></thead>
+        <tbody>{scenario.annual_points.map((point) => <tr key={point.year} className="border-t border-border-subtle">
+          <th scope="row" className="px-4 py-3 text-start font-medium">{point.year}</th>
+          {[point.contributions_during_year, point.cumulative_contributions, point.nominal_balance, point.inflation_adjusted_balance, point.fees_during_year].map((value, index) => <td key={index} className="whitespace-nowrap px-4 py-3">{money(value)}</td>)}
+        </tr>)}</tbody>
+      </Table>
     </section>
   </>;
 }
