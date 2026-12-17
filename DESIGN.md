@@ -107,6 +107,9 @@ colors:
     outlook-high-solid: "{colors.fern-600}"
     outlook-high-on-solid: "{colors.sand-0}"
     outlook-high-foreground: "{colors.fern-600}"
+    outlook-low-marker: "{colors.cobalt-600}"
+    outlook-expected-marker: "{colors.school-bus-500}"
+    outlook-high-marker: "{colors.fern-600}"
 
   dark:
     page: "{colors.night-950}"
@@ -157,6 +160,9 @@ colors:
     outlook-high-solid: "{colors.fern-600}"
     outlook-high-on-solid: "{colors.sand-0}"
     outlook-high-foreground: "{colors.fern-300}"
+    outlook-low-marker: "{colors.cobalt-300}"
+    outlook-expected-marker: "{colors.school-bus-500}"
+    outlook-high-marker: "{colors.fern-300}"
 
 fonts:
   sans: "var(--font-geist), ui-sans-serif, system-ui, sans-serif"
@@ -219,7 +225,7 @@ The theme is generated from the front matter above: edit it, then run `node scri
 
 ## Overview
 
-A warm, playful planner: off-white page, ink type, big rounded white cards and one bold colour per outlook. The projected balance is the most important value on every screen and leads it. The plan is edited inside the headline sentence, so colour on a value means "you can change this".
+A warm, playful planner: off-white page, ink type, big rounded white cards and one bold colour per outlook. The projected balance is the most important value on every screen and leads it. The plan is edited inside the headline sentence, so a coloured marker under a value means "you can change this".
 
 ## Colors
 
@@ -263,7 +269,9 @@ Borders
 Outlooks (low = Cautious, expected = Expected, high = Optimistic)
 - **outlook-*-solid**: Fill of the chart panel and swatches for that outlook.
 - **outlook-*-on-solid**: Text and the curve drawn on that panel.
-- **outlook-*-foreground**: Editable values in the plan sentence, coloured by the selected outlook. Passes 4.5:1 on page, container and component in both modes.
+- **outlook-*-foreground**: Small text in the outlook colour, such as labels. Passes 4.5:1 on page, container and component in both modes.
+  - Avoid: Editable values in the plan sentence. They stay `primary-foreground` with an `outlook-*-marker` under them, because school-bus yellow can't be text on a light surface.
+- **outlook-*-marker**: The thick highlighter stroke under each editable value in the plan sentence, coloured by the selected outlook. Decorative, so it has no text contrast requirement.
 
 ## Typography
 

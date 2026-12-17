@@ -31,13 +31,16 @@ const defaultMessages: Messages = {
   increase: (label) => `Increase ${label.toLowerCase()}`,
 };
 
-// Static strings so Tailwind can see them. Each token reads the variable.
+// Static strings so Tailwind can see them. Each token's marker reads the variable.
 const toneClasses: Record<Tone, string> = {
-  low: "[--sentence-tone:var(--outlook-low-foreground)]",
-  expected: "[--sentence-tone:var(--outlook-expected-foreground)]",
-  high: "[--sentence-tone:var(--outlook-high-foreground)]",
+  low: "[--sentence-tone:var(--outlook-low-marker)]",
+  expected: "[--sentence-tone:var(--outlook-expected-marker)]",
+  high: "[--sentence-tone:var(--outlook-high-marker)]",
 };
-const tokenColor = (error?: string) => (error ? "text-danger-foreground" : "text-(--sentence-tone)");
+// The value text stays ink; the outlook colour is a thick marker under it. An error swaps the marker
+// for a thin danger rule and colours the text, so it never reads as an outlook colour.
+const tokenMarker = (error?: string) =>
+  error ? "text-danger-foreground after:h-[0.07em] after:bg-danger-foreground" : "after:h-[0.2em] after:bg-(--sentence-tone)";
 
 type SentenceContextValue = {
   coarse: boolean;
@@ -70,17 +73,19 @@ function useCoarsePointer() {
   );
 }
 
-// Shared look of an editable value: tone colour, a border underline under the whole value (€ and % included),
-// tinted on hover and focus. Tight leading so the underline hugs the glyphs instead of the sentence's line box.
+// Shared look of an editable value: a marker under the whole value (€ and % included), drawn behind the glyphs
+// and above the hover tint (isolate keeps the -z marker inside the box). Tight leading so the marker hugs the glyphs.
 const tokenBox =
-  "relative inline-flex items-baseline whitespace-nowrap rounded-sm border-b-[0.07em] border-current px-[0.08em] leading-none " +
-  "transition-[background-color,color] duration-150 ease-out touch-manipulation hover:bg-transparent-hover";
+  "relative isolate inline-flex items-baseline whitespace-nowrap rounded-sm px-[0.08em] leading-none " +
+  "transition-[background-color,color] duration-150 ease-out touch-manipulation hover:bg-transparent-hover " +
+  "after:pointer-events-none after:absolute after:inset-x-[0.08em] after:bottom-0 after:-z-10 " +
+  "after:transition-[background-color] after:duration-(--duration-recolor) after:ease-out";
 const focusWithin =
   "has-focus-visible:bg-transparent-hover has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-border-focus";
 const focusSelf = "focus-visible:bg-transparent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus";
 
 type EditableSentenceProps = ComponentProps<"p"> & {
-  /** Colours the editable values; match it to the selected outlook. */
+  /** Colours the marker under each editable value; match it to the selected outlook. */
   tone?: Tone;
   messages?: Partial<Messages>;
 };
@@ -168,7 +173,7 @@ function EditableSentenceValue({
 
   if (coarse) {
     return (
-      <span data-slot="sentence-token" className={`relative inline-block whitespace-nowrap ${tokenColor(error)}`}>
+      <span data-slot="sentence-token" className="relative inline-block whitespace-nowrap">
         <button
           type="button"
           aria-haspopup="dialog"
@@ -176,7 +181,7 @@ function EditableSentenceValue({
           aria-label={`${label}: ${shown}`}
           aria-describedby={error ? errorId : undefined}
           onClick={(event) => open(id, event.currentTarget)}
-          className={`tabular-nums ${tokenBox} ${focusSelf} ${isOpen ? "bg-transparent-active" : ""} ${className}`}
+          className={`tabular-nums ${tokenBox} ${tokenMarker(error)} ${focusSelf} ${isOpen ? "bg-transparent-active" : ""} ${className}`}
         >
           {shown}
         </button>
@@ -210,7 +215,7 @@ function EditableSentenceValue({
     <label
       htmlFor={id}
       data-slot="sentence-token"
-      className={`cursor-text ${tokenBox} ${focusWithin} ${tokenColor(error)}`}
+      className={`cursor-text ${tokenBox} ${tokenMarker(error)} ${focusWithin}`}
     >
       {prefix}
       <input
@@ -266,7 +271,7 @@ function EditableSentenceChoice({ label, value, defaultValue = "", onValueChange
   useSentence("EditableSentenceChoice");
   const [current, setCurrent] = useControllableState({ value, defaultValue, onChange: onValueChange });
   return (
-    <span data-slot="sentence-token" className={`${tokenBox} ${focusWithin} ${tokenColor()}`}>
+    <span data-slot="sentence-token" className={`${tokenBox} ${tokenMarker()} ${focusWithin}`}>
       <select
         {...props}
         aria-label={label}

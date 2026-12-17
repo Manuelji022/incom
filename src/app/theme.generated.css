@@ -104,6 +104,9 @@
   --outlook-high-solid: light-dark(var(--fern-600), var(--fern-600));
   --outlook-high-on-solid: light-dark(var(--sand-0), var(--sand-0));
   --outlook-high-foreground: light-dark(var(--fern-600), var(--fern-300));
+  --outlook-low-marker: light-dark(var(--cobalt-600), var(--cobalt-300));
+  --outlook-expected-marker: light-dark(var(--school-bus-500), var(--school-bus-500));
+  --outlook-high-marker: light-dark(var(--fern-600), var(--fern-300));
 
   /* Deprecated color aliases */
   --chart-balance: var(--outlook-expected-solid);
@@ -163,6 +166,9 @@
   --color-outlook-high-solid: var(--outlook-high-solid);
   --color-outlook-high-on-solid: var(--outlook-high-on-solid);
   --color-outlook-high-foreground: var(--outlook-high-foreground);
+  --color-outlook-low-marker: var(--outlook-low-marker);
+  --color-outlook-expected-marker: var(--outlook-expected-marker);
+  --color-outlook-high-marker: var(--outlook-high-marker);
   --color-chart-balance: var(--chart-balance); /* deprecated */
 
   /* Fonts */
