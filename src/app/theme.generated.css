@@ -37,9 +37,8 @@
   --white-a45: #FFFFFF73;
   --cobalt-300: #9DB3F2;
   --cobalt-600: #3D63C9;
-  --tangerine-300: #F49A72;
-  --tangerine-500: #EC6A3C;
-  --tangerine-700: #B94216;
+  --school-bus-500: #FFC300;
+  --school-bus-700: #8A6400;
   --fern-300: #6CC596;
   --fern-600: #24734A;
   --amber-300: #E8A54B;
@@ -99,9 +98,9 @@
   --outlook-low-solid: light-dark(var(--cobalt-600), var(--cobalt-600));
   --outlook-low-on-solid: light-dark(var(--sand-0), var(--sand-0));
   --outlook-low-foreground: light-dark(var(--cobalt-600), var(--cobalt-300));
-  --outlook-expected-solid: light-dark(var(--tangerine-500), var(--tangerine-500));
+  --outlook-expected-solid: light-dark(var(--school-bus-500), var(--school-bus-500));
   --outlook-expected-on-solid: light-dark(var(--sand-950), var(--sand-950));
-  --outlook-expected-foreground: light-dark(var(--tangerine-700), var(--tangerine-300));
+  --outlook-expected-foreground: light-dark(var(--school-bus-700), var(--school-bus-500));
   --outlook-high-solid: light-dark(var(--fern-600), var(--fern-600));
   --outlook-high-on-solid: light-dark(var(--sand-0), var(--sand-0));
   --outlook-high-foreground: light-dark(var(--fern-600), var(--fern-300));
