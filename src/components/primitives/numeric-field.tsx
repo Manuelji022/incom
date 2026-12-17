@@ -29,10 +29,11 @@ function NumericField({
   className = "",
   disabled,
   onWheel,
+  onChange,
+  value: controlledValue,
   "aria-describedby": ariaDescribedBy,
-  ...inputProps
+  ...restInputProps
 }: NumericFieldProps) {
-  const controlledValue = inputProps.value;
   const [uncontrolledValue, setUncontrolledValue] = useState(String(defaultValue ?? ""));
   const rawValue = String(controlledValue ?? uncontrolledValue);
   const formatValue = (value: string) => {
@@ -44,7 +45,6 @@ function NumericField({
     const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
     return fractionParts.length ? `${grouped}.${fractionParts.join("")}` : grouped;
   };
-  const { value: _value, onChange, ...restInputProps } = inputProps;
   const descriptionId = description ? `${id}-description` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [ariaDescribedBy, descriptionId, errorId].filter(Boolean).join(" ") || undefined;

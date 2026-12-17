@@ -1,5 +1,8 @@
 "use client";
 
+import { Alert } from "@/components/primitives/alert";
+import { Button } from "@/components/primitives/button";
+import { Skeleton } from "@/components/primitives/skeleton";
 import { Suspense, use, useEffect, useRef, useState, type FormEvent, type SyntheticEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { AnimatedAlert } from "@/components/animated-alert";
@@ -55,7 +58,7 @@ function RequestGate({ promise }: { promise: Promise<void> | null }) {
 }
 
 function ProjectionSkeleton() {
-  return <div aria-hidden="true" className="motion-safe:animate-pulse">
+  return <Skeleton variant="group">
     <div className="grid grid-cols-1 gap-4 px-5 py-5 sm:grid-cols-2">
       {[0, 1].map((item) => <div key={item} className="h-24 rounded-md bg-container" />)}
     </div>
@@ -64,7 +67,7 @@ function ProjectionSkeleton() {
       <div className="h-6 w-1/3 rounded bg-container" />
       {[0, 1, 2, 3].map((item) => <div key={item} className="h-12 rounded-md bg-container" />)}
     </div>
-  </div>;
+  </Skeleton>;
 }
 
 export function ProjectionScenarioView({ locale, languageLabel, themeLabel, text, targetText, dictionary }: ProjectionScenarioViewProps) {
@@ -139,15 +142,15 @@ export function ProjectionScenarioView({ locale, languageLabel, themeLabel, text
       if (target instanceof HTMLSelectElement && target.id === "display-currency") return;
       if (projection) setStale(true);
     }} className="contents">
-      <CompoundInputSidebar advancedOpen={advancedOpen} onToggleAdvanced={() => setAdvancedOpen((value) => !value)} text={text.sidebar} locale={locale} submitting={submitting} calculatingLabel={text.sidebar.calculating} collapsed={sidebarCollapsed} onToggleCollapsed={() => setSidebarCollapsed((value) => !value)} currency={currency} onCurrencyChange={setCurrency} initialValues={restoredValues} />
+      <CompoundInputSidebar advancedOpen={advancedOpen} onToggleAdvanced={() => setAdvancedOpen((value) => !value)} text={text.sidebar} locale={locale} submitting={submitting} calculatingLabel={text.sidebar.calculating} collapsed={sidebarCollapsed} onToggleCollapsed={() => setSidebarCollapsed((value) => !value)} currency={currency} onCurrencyChange={setCurrency} initialValues={restoredValues} onProjectionChange={() => { if (projection) setStale(true); }} />
       <section ref={resultsRef} tabIndex={-1} aria-label={text.header.portfolio} className={`min-w-0 bg-page focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${sidebarCollapsed ? "lg:border-s lg:border-border-subtle" : ""}`}>
         <p aria-live="polite" aria-atomic="true" className="sr-only">{status}</p>
-        {sample ? <p role="status" className="mx-(--page-gutter) lg:ms-8 lg:me-(--frame-pad) mt-3 flex items-start gap-2 rounded-md border border-brand-border-subtle bg-brand-subtle px-3 py-2.5 text-sm leading-5 text-on-brand-subtle-foreground">
+        {sample ? <Alert role="status" variant="info" className="mx-(--page-gutter) lg:ms-8 lg:me-(--frame-pad) mt-3">
           <span aria-hidden="true" className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border border-current text-[0.625rem] font-bold leading-none">i</span>
           <span>{text.sampleData}</span>
-        </p> : null}
-        <AnimatedAlert visible={error} className="mx-(--page-gutter) lg:ms-8 lg:me-(--frame-pad) mt-3 rounded-md border border-border-subtle px-3 py-2 text-sm">
-          {status} <button type="submit" className="ms-2 underline">{text.retry}</button>
+        </Alert> : null}
+        <AnimatedAlert visible={error} size="banner" className="mx-(--page-gutter) lg:ms-8 lg:me-(--frame-pad) mt-3">
+          {status} <Button type="submit" variant="inline-link" className="ms-2">{text.retry}</Button>
         </AnimatedAlert>
         <Suspense fallback={<ProjectionSkeleton />}>
           <RequestGate promise={pendingPromise} />

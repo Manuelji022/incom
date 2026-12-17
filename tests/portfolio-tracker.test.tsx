@@ -23,7 +23,6 @@ async function addFund(user: ReturnType<typeof userEvent.setup>, { code = "OWN-F
 beforeEach(() => {
   cleanup();
   localStorage.clear();
-  vi.stubGlobal("confirm", vi.fn(() => true));
 });
 
 afterEach(() => {
@@ -85,6 +84,11 @@ describe("portfolio tracker interactions", () => {
     expect(screen.getAllByRole("textbox", { name: /^Code,/ }).map((input) => (input as HTMLInputElement).value)[0]).toBe("BETA");
     expect(screen.getByRole("row", { name: /Alpha Fund/ })).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Delete ALPHA" }));
+    expect(screen.getByRole("alertdialog", { name: "Delete this fund?" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByRole("textbox", { name: "Code, ALPHA" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Delete ALPHA" }));
+    await user.click(screen.getByRole("button", { name: "Delete", exact: true }));
     expect(screen.queryByRole("textbox", { name: "Code, ALPHA" })).toBeNull();
     expect(screen.getByRole("button", { name: "Undo delete" })).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Undo delete" }));

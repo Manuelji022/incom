@@ -2,6 +2,8 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { Alert } from "@/components/primitives/alert";
+import { Button } from "@/components/primitives/button";
 import { locales, type Locale } from "@/lib/locales";
 
 type LanguageSwitcherProps = {
@@ -55,32 +57,33 @@ export function LanguageSwitcher({ locale, label, onBeforeLanguageChange, submit
         className="flex items-center gap-1 font-mono text-code-sm"
         role="group"
       >
-        <button
+        <Button
+          variant="language"
           aria-label="English"
           aria-pressed={locale === "en"}
-          className={`min-h-10 min-w-10 rounded-sm px-2 py-2 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus ${locale === "en" ? "text-primary-foreground" : "text-secondary-foreground"}`}
           onClick={() => changeLanguage("en")}
           type="button"
         >
           EN
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="language"
           aria-label="Español"
           aria-pressed={locale === "es"}
-          className={`min-h-10 min-w-10 rounded-sm px-2 py-2 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus ${locale === "es" ? "text-primary-foreground" : "text-secondary-foreground"}`}
           onClick={() => changeLanguage("es")}
           type="button"
         >
           ES
-        </button>
+        </Button>
       </div>
       {handoffError === "storage" || (handoffError === "pending" && submitting) ? (
-        <span
-          role="alert"
-          className="absolute end-0 top-full z-30 mt-1 w-64 rounded border border-danger-border-default bg-container p-2 text-xs text-danger-foreground"
+        <Alert
+          variant="destructive"
+          size="sm"
+          className="absolute end-0 top-full z-30 mt-1 w-64"
         >
           {handoffError === "pending" ? handoffText.pending : handoffText.storage}
-        </span>
+        </Alert>
       ) : null}
     </div>
   );

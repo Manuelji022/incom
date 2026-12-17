@@ -16,7 +16,6 @@ import {
   TableBody,
   TableCaption,
   TableCell,
-  TableContainer,
   TableFooter,
   TableHead,
   TableHeader,
@@ -175,64 +174,62 @@ function DataTable<TFeatures extends TableFeatures, TData extends RowData>({
   }
 
   return (
-    <TableContainer label={label} aria-describedby={describedBy} className={className}>
-      <Table className={tableClassName}>
-        <TableCaption>{caption}</TableCaption>
-        <TableHeader>
-          {headerGroups.map((group, index) => (
-            <tr key={group.id}>
-              {group.headers.map(renderHeader)}
-              {index === 0 && trailingColumn ? (
-                <TableHead id={headerId(trailingColumn.id)} rowSpan={headerGroups.length} scope="col" align="end" divider>
-                  {trailingColumn.header}
-                </TableHead>
-              ) : null}
-            </tr>
-          ))}
-        </TableHeader>
-        <TableBody>
-          {table.getRowModel().rows.map((row) => {
-            const visibleRow = row as typeof row & { getVisibleCells?: () => Array<Cell<TFeatures, TData, unknown>> };
-            const cells = visibleRow.getVisibleCells?.() ?? row.getAllCells();
-            const rowHeaderId = cells.some((cell) => getMeta(cell.column as unknown as AnyColumn).rowHeader) ? `${id}-row-${row.id}` : null;
-            return (
-              <TableRow key={row.id}>
-                {cells.map((cell) => {
-                  const column = cell.column as unknown as AnyColumn;
-                  const meta = getMeta(column);
-                  const headers = [rowHeaderId, column.parent ? headerId(column.parent.id) : null, headerId(column.id)].filter(Boolean).join(" ");
-                  const content = renderCell ? renderCell(cell) : flexRender(cell.column.columnDef.cell, cell.getContext());
-                  const layout = { align: meta.align, numeric: meta.numeric, sticky: meta.sticky, divider: startsGroup(column), className: meta.className };
-                  return meta.rowHeader && rowHeaderId
-                    ? <TableRowHeader key={cell.id} id={rowHeaderId} {...layout}>{content}</TableRowHeader>
-                    : <TableCell key={cell.id} headers={headers} {...layout}>{content}</TableCell>;
-                })}
-                {trailingColumn ? (
-                  <TableCell headers={[rowHeaderId, headerId(trailingColumn.id)].filter(Boolean).join(" ")} align="end" divider className="py-1.5">
-                    {trailingColumn.cell(row)}
-                  </TableCell>
-                ) : null}
-              </TableRow>
-            );
-          })}
-        </TableBody>
-        {renderFooterCell ? (
-          <TableFooter>
-            <tr>
-              {leafColumns.map((column) => {
+    <Table label={label} containerDescribedBy={describedBy} containerClassName={className} className={tableClassName}>
+      <TableCaption>{caption}</TableCaption>
+      <TableHeader>
+        {headerGroups.map((group, index) => (
+          <tr key={group.id}>
+            {group.headers.map(renderHeader)}
+            {index === 0 && trailingColumn ? (
+              <TableHead id={headerId(trailingColumn.id)} rowSpan={headerGroups.length} scope="col" align="end" divider>
+                {trailingColumn.header}
+              </TableHead>
+            ) : null}
+          </tr>
+        ))}
+      </TableHeader>
+      <TableBody>
+        {table.getRowModel().rows.map((row) => {
+          const visibleRow = row as typeof row & { getVisibleCells?: () => Array<Cell<TFeatures, TData, unknown>> };
+          const cells = visibleRow.getVisibleCells?.() ?? row.getAllCells();
+          const rowHeaderId = cells.some((cell) => getMeta(cell.column as unknown as AnyColumn).rowHeader) ? `${id}-row-${row.id}` : null;
+          return (
+            <TableRow key={row.id}>
+              {cells.map((cell) => {
+                const column = cell.column as unknown as AnyColumn;
                 const meta = getMeta(column);
+                const headers = [rowHeaderId, column.parent ? headerId(column.parent.id) : null, headerId(column.id)].filter(Boolean).join(" ");
+                const content = renderCell ? renderCell(cell) : flexRender(cell.column.columnDef.cell, cell.getContext());
                 const layout = { align: meta.align, numeric: meta.numeric, sticky: meta.sticky, divider: startsGroup(column), className: meta.className };
-                const content = renderFooterCell(column.id);
-                return meta.rowHeader
-                  ? <TableRowHeader key={column.id} {...layout}>{content}</TableRowHeader>
-                  : <TableCell key={column.id} {...layout}>{content}</TableCell>;
+                return meta.rowHeader && rowHeaderId
+                  ? <TableRowHeader key={cell.id} id={rowHeaderId} {...layout}>{content}</TableRowHeader>
+                  : <TableCell key={cell.id} headers={headers} {...layout}>{content}</TableCell>;
               })}
-              {trailingColumn ? <TableCell divider /> : null}
-            </tr>
-          </TableFooter>
-        ) : null}
-      </Table>
-    </TableContainer>
+              {trailingColumn ? (
+                <TableCell headers={[rowHeaderId, headerId(trailingColumn.id)].filter(Boolean).join(" ")} align="end" divider className="py-1.5">
+                  {trailingColumn.cell(row)}
+                </TableCell>
+              ) : null}
+            </TableRow>
+          );
+        })}
+      </TableBody>
+      {renderFooterCell ? (
+        <TableFooter>
+          <tr>
+            {leafColumns.map((column) => {
+              const meta = getMeta(column);
+              const layout = { align: meta.align, numeric: meta.numeric, sticky: meta.sticky, divider: startsGroup(column), className: meta.className };
+              const content = renderFooterCell(column.id);
+              return meta.rowHeader
+                ? <TableRowHeader key={column.id} {...layout}>{content}</TableRowHeader>
+                : <TableCell key={column.id} {...layout}>{content}</TableCell>;
+            })}
+            {trailingColumn ? <TableCell divider /> : null}
+          </tr>
+        </TableFooter>
+      ) : null}
+    </Table>
   );
 }
 

@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { AnchorHTMLAttributes } from "react";
 import { Header } from "@/components/header";
@@ -23,28 +23,14 @@ const props = {
   languageHandoffText: { pending: "Wait", storage: "Try again" },
 };
 
-// jsdom has no native dialog implementation. Exercise component behavior here;
-// native focus containment, Escape, and backdrop dismissal are browser checks.
-beforeEach(() => {
-  Object.defineProperty(HTMLDialogElement.prototype, "showModal", { configurable: true, value: function (this: HTMLDialogElement) {
-    this.setAttribute("open", "");
-  } });
-  Object.defineProperty(HTMLDialogElement.prototype, "close", { configurable: true, value: function (this: HTMLDialogElement) {
-    this.removeAttribute("open");
-    this.dispatchEvent(new Event("close"));
-  } });
-});
 afterEach(() => {
   cleanup();
-  Reflect.deleteProperty(HTMLDialogElement.prototype, "showModal");
-  Reflect.deleteProperty(HTMLDialogElement.prototype, "close");
   vi.restoreAllMocks();
 });
 
 describe("header navigation", () => {
   it("opens two navigation cards with locale-aware links and locks background scrolling", async () => {
     const user = userEvent.setup();
-    document.body.style.overflow = "auto";
     render(<Header {...props} />);
     const trigger = screen.getByRole("button", { name: "Open menu" });
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
@@ -53,7 +39,7 @@ describe("header navigation", () => {
     const dialog = screen.getByRole("dialog");
     expect(trigger.getAttribute("aria-controls")).toBe(dialog.id);
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
-    expect(document.body.style.overflow).toBe("hidden");
+    expect(document.body.hasAttribute("data-scroll-locked")).toBe(true);
     const calculators = within(dialog).getByRole("region", { name: "Calculators" });
     expect(within(calculators).getAllByRole("link")).toHaveLength(2);
     expect(within(calculators).getByRole("link", { name: /Projection/ }).getAttribute("href")).toBe("/en?mode=target");
@@ -64,8 +50,7 @@ describe("header navigation", () => {
     await user.click(screen.getByRole("button", { name: "Close menu" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
-    expect(document.body.style.overflow).toBe("auto");
-    document.body.style.overflow = "";
+    expect(document.body.hasAttribute("data-scroll-locked")).toBe(false);
   });
 
   it("closes after navigation and restores scroll on unmount", async () => {
@@ -74,19 +59,21 @@ describe("header navigation", () => {
     await user.click(screen.getByRole("button", { name: "Open menu" }));
     await user.click(screen.getByRole("link", { name: /Compound interest/ }));
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(document.body.style.overflow).toBe("");
+    expect(document.body.hasAttribute("data-scroll-locked")).toBe(false);
     await user.click(screen.getByRole("button", { name: "Open menu" }));
     unmount();
-    expect(document.body.style.overflow).toBe("");
+    expect(document.body.hasAttribute("data-scroll-locked")).toBe(false);
   });
 
-  it("keeps expanded state in sync with native dialog dismissal", async () => {
+  it("closes on Escape and returns focus to the trigger", async () => {
     const user = userEvent.setup();
     render(<Header {...props} />);
     await user.click(screen.getByRole("button", { name: "Open menu" }));
-    fireEvent(screen.getByRole("dialog"), new Event("close"));
-    expect(screen.getByRole("button", { name: "Open menu" }).getAttribute("aria-expanded")).toBe("false");
-    expect(document.body.style.overflow).toBe("");
+    await user.keyboard("{Escape}");
+    const trigger = screen.getByRole("button", { name: "Open menu" });
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(trigger);
+    expect(document.body.hasAttribute("data-scroll-locked")).toBe(false);
   });
 
   it("translates the menu and keeps Spanish destinations", async () => {
