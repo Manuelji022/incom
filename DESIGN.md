@@ -302,4 +302,6 @@ Tailwind's default spacing scale. Content caps at 1360px. Layout of the projecti
 
 ## Components
 
-Confirmed in Part 2.
+- Folder: `src/components/` (including `primitives/`). Every component there is part of the system.
+- Each component has a `<name>.meta.ts` next to it, typed by `src/components/component-meta.ts`: when not to use it, numeric limits, and the canonical call.
+- Product code composes these; it doesn't restyle them. `className` is for layout (width, margins, grid placement).
