@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { Button } from "@/components/primitives/button";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/primitives/dialog";
@@ -13,12 +13,11 @@ type ValueSheetProps = {
   copy: PortfolioCopy;
   fmt: PortfolioFormat;
   onCommit: (id: string, currentCents: number) => void;
-  disabled?: boolean;
   className?: string;
 };
 
 /** Bottom sheet that walks through each fund's current value, one at a time. Values commit on "Siguiente". */
-export function ValueSheet({ funds, copy, fmt, onCommit, disabled = false, className = "" }: ValueSheetProps) {
+export function ValueSheet({ funds, copy, fmt, onCommit, className = "" }: ValueSheetProps) {
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
@@ -26,10 +25,6 @@ export function ValueSheet({ funds, copy, fmt, onCommit, disabled = false, class
   const last = funds.length - 1;
   const fund = funds[Math.min(index, last)];
   const fieldId = fund ? `value-sheet-${fund.id}` : "value-sheet-empty";
-
-  useEffect(() => {
-    if (open) document.getElementById(fieldId)?.focus();
-  }, [open, fieldId]);
 
   if (!fund) return null;
 
@@ -64,10 +59,15 @@ export function ValueSheet({ funds, copy, fmt, onCommit, disabled = false, class
       }}
     >
       <DialogTrigger asChild>
-        <Button variant="outline" className={`w-full md:hidden ${className}`} disabled={disabled}>{copy.updateValues}</Button>
+        <Button variant="outline" className={`w-full md:hidden ${className}`} >{copy.updateValues}</Button>
       </DialogTrigger>
       <DialogContent
         aria-describedby={undefined}
+        // Start on the amount, not on the first button, so the keyboard can enter it straight away.
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          document.getElementById(fieldId)?.focus();
+        }}
         className="top-auto bottom-0 start-0 end-0 w-full max-w-none translate-x-0 translate-y-0 gap-3 rounded-t-card rounded-b-none border-0 bg-container px-5 pt-2 pb-6 text-primary-foreground shadow-[0_-8px_40px_-12px_var(--color-black-a50)]"
       >
         <span aria-hidden="true" className="mx-auto h-1.5 w-10 rounded-full bg-border-strong" />

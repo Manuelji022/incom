@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { PortfolioTracker } from "@/features/portfolio-rebalancing/components/portfolio-tracker";
 import { getDictionary } from "@/lib/i18n";
@@ -175,6 +175,38 @@ describe("portfolio tracker interactions", () => {
     await screen.findByRole("row", { name: /MOCK-GLOBAL/ });
     const deviation = screen.getByRole("columnheader", { name: "Deviation" });
     expect(deviation.getAttribute("title")).toContain("Positive pp means this position needs more weight");
+  });
+
+  it("updates current values through the bottom sheet and turns the sample into a custom portfolio", async () => {
+    const user = userEvent.setup();
+    renderTracker();
+    await screen.findByRole("row", { name: /MOCK-GLOBAL/ });
+    await user.click(screen.getByRole("button", { name: "Update values" }));
+    const dialog = await screen.findByRole("dialog", { name: "Northstar Global Equity · 1 of 3" });
+    const value = within(dialog).getByRole("textbox", { name: "Value today" });
+    await user.clear(value);
+    await user.type(value, "15300");
+    await user.click(within(dialog).getByRole("button", { name: "Next" }));
+    expect(await screen.findByRole("dialog", { name: "Harbor Bond Index · 2 of 3" })).toBeTruthy();
+    await waitFor(() => expect(JSON.parse(localStorage.getItem(PORTFOLIO_STORAGE_KEY) ?? "{}")).toMatchObject({
+      mode: "custom",
+      funds: expect.arrayContaining([expect.objectContaining({ code: "MOCK-GLOBAL", currentCents: 1_530_000 })]),
+    }));
+  });
+
+  it("rejects an invalid current value in the sheet without committing it", async () => {
+    const user = userEvent.setup();
+    renderTracker();
+    await screen.findByRole("row", { name: /MOCK-GLOBAL/ });
+    await user.click(screen.getByRole("button", { name: "Update values" }));
+    const dialog = await screen.findByRole("dialog", { name: "Northstar Global Equity · 1 of 3" });
+    const value = within(dialog).getByRole("textbox", { name: "Value today" });
+    await user.clear(value);
+    await user.type(value, "12.345");
+    await user.click(within(dialog).getByRole("button", { name: "Next" }));
+    expect(await within(dialog).findByText(/up to two decimal places/)).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Northstar Global Equity · 1 of 3" })).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem(PORTFOLIO_STORAGE_KEY) ?? "{}")).toMatchObject({ mode: "sample", funds: expect.arrayContaining([expect.objectContaining({ code: "MOCK-GLOBAL", currentCents: 1_480_000 })]) });
   });
 
   it("restores focus to the add trigger after cancel and successful add", async () => {

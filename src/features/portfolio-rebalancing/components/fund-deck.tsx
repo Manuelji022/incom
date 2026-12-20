@@ -80,22 +80,22 @@ export function FundDeck({ rows, copy, fmt, editing, renderDelete, onTargetChang
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3">
-                  <span id={`deck-${row.id}-target-label`} className="w-16 shrink-0 font-sans text-sm/5 text-secondary-foreground">{copy.targetCol}</span>
+                {/* Label sits above the stepper on the narrowest phones so the stepper keeps room at 320px. */}
+                <div className="flex flex-col gap-2 min-[400px]:flex-row min-[400px]:items-center min-[400px]:gap-3">
+                  <span id={`deck-${row.id}-target-label`} className="font-sans text-sm/5 text-secondary-foreground min-[400px]:w-16 min-[400px]:shrink-0">{copy.targetCol}</span>
                   <Stepper
                     key={row.id}
                     defaultValue={formatBpsForInput(row.targetBps)}
                     onValueChange={(value) => {
                       const bps = parseTargetToBps(value);
-                      if (bps !== null && editing) onTargetChange(row, bps);
+                      if (bps !== null) onTargetChange(row, bps);
                     }}
                     min={0}
                     max={100}
                     step={1}
                     suffix="%"
                     size="md"
-                    disabled={!editing}
-                    className="flex-1"
+                    className="min-w-0 grow"
                     decrementLabel={fmt.fill(copy.decreaseTarget, { name: row.name })}
                     incrementLabel={fmt.fill(copy.increaseTarget, { name: row.name })}
                     inputMode="decimal"

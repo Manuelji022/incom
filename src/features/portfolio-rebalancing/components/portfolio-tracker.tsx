@@ -195,11 +195,14 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel }: { 
     );
   }
 
+  // Editing the sample turns it into your own portfolio, so the sample notice goes away.
   function commitCurrent(id: string, currentCents: number) {
+    setMode("custom");
     setFunds((current) => current.map((item) => item.id === id ? { ...item, currentCents } : item));
   }
 
   function commitTarget(row: PortfolioRow, targetBps: number) {
+    setMode("custom");
     setFunds((current) => current.map((item) => item.id === row.id ? { ...item, targetBps } : item));
   }
 
@@ -303,7 +306,6 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel }: { 
           funds={funds}
           copy={copy}
           fmt={fmt}
-          disabled={!editing}
           onCommit={commitCurrent}
         />
 
