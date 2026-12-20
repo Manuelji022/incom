@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { fetchProjection } from "@/features/compound-calculator/api/compound-interest";
 import { mockProjection } from "@/features/compound-calculator/lib/mock-projection";
 import {
@@ -48,6 +48,7 @@ export function useProjectionController(locale: Locale, messages: ProjectionForm
   const [errors, setErrors] = useState<ProjectionFieldErrors>({});
   const [status, setStatus] = useState("");
   const [formVersion, setFormVersion] = useState(0);
+  const [retryRequest, setRetryRequest] = useState(0);
   const latestRequest = useRef(0);
   const editedSinceRestore = useRef(false);
 
@@ -64,7 +65,9 @@ export function useProjectionController(locale: Locale, messages: ProjectionForm
     });
   }, [locale]);
 
-  const submit = useCallback(async (nextValues: ProjectionValues) => {
+  // An Effect Event reads the latest messages and text without making them dependencies, so the recalculation effect
+  // below keys only on the values and does not restart when the text object changes each render.
+  const submit = useEffectEvent(async (nextValues: ProjectionValues) => {
     const request = ++latestRequest.current;
     const invalid = validateProjectionValues(nextValues, messages);
     setErrors(invalid);
@@ -94,16 +97,14 @@ export function useProjectionController(locale: Locale, messages: ProjectionForm
     } finally {
       if (request === latestRequest.current) setSubmitting(false);
     }
-    // Text is fixed per locale; messages change only with the locale.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- text is a new object each render; depending on it would restart the recalculation loop
-  }, [locale]);
+  });
 
-  // Recalculate after the user stops editing. Restored sessions are not edits, so they don't trigger a request.
+  // Recalculate after the user stops editing, or straight away on retry. Restored sessions are not edits, so they don't trigger a request.
   useEffect(() => {
-    if (!editedSinceRestore.current) return;
-    const timer = window.setTimeout(() => void submit(values), RECALCULATE_DELAY_MS);
+    if (!editedSinceRestore.current && retryRequest === 0) return;
+    const timer = window.setTimeout(() => void submit(values), retryRequest === 0 ? RECALCULATE_DELAY_MS : 0);
     return () => window.clearTimeout(timer);
-  }, [values, submit]);
+  }, [values, retryRequest]);
 
   const updateValue = (name: ProjectionFieldName, value: string) => {
     editedSinceRestore.current = true;
@@ -119,6 +120,6 @@ export function useProjectionController(locale: Locale, messages: ProjectionForm
 
   return {
     values, updateValue, errors, projection, sample, submitting, error, status, formVersion, saveBeforeLocaleChange,
-    retry: () => void submit(values),
+    retry: () => setRetryRequest((count) => count + 1),
   };
 }
