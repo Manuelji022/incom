@@ -31,7 +31,7 @@ function OutlookPicker({ label, value, defaultValue = "expected", onValueChange,
   const [current, setCurrent] = useControllableState({ value, defaultValue, onChange: onValueChange });
   return (
     <PickerContext.Provider value={{ name: name ?? generatedName, value: current, select: setCurrent }}>
-      <fieldset data-slot="outlook-picker" className={`flex flex-wrap gap-2 ${className}`} {...props}>
+      <fieldset data-slot="outlook-picker" className={`grid grid-cols-3 gap-0 rounded-full bg-component p-1 sm:flex sm:flex-wrap sm:gap-2 sm:bg-transparent sm:p-0 ${className}`} {...props}>
         <legend className="sr-only">{label}</legend>
         {children}
       </fieldset>
@@ -62,14 +62,18 @@ function OutlookOption({ value, children, className = "", ...props }: OutlookOpt
       />
       <span
         className={
-          "flex h-11 items-center gap-2 whitespace-nowrap rounded-full ps-2 pe-4 text-label font-medium transition-[background-color,color,box-shadow,transform] duration-150 ease-out " +
-          "bg-container text-primary-foreground ring-1 ring-border-default hover:bg-component-hover active:scale-[0.97] " +
-          "peer-checked:bg-brand-solid peer-checked:hover:bg-brand-solid-hover peer-checked:text-on-brand-solid-foreground peer-checked:ring-0 " +
+          // Phones: a segmented track with the dot and name above the rate. Wider screens: pills.
+          "flex h-12 min-w-0 flex-wrap content-center items-center justify-center gap-x-1.5 gap-y-0 rounded-full px-2 text-label font-semibold text-secondary-foreground transition-[background-color,color,box-shadow,transform] duration-150 ease-out " +
+          "bg-transparent hover:text-primary-foreground active:scale-[0.97] " +
+          "peer-checked:bg-container peer-checked:text-primary-foreground peer-checked:shadow-[0_1px_2px_#00000014,0_2px_8px_-2px_#0000001F] " +
+          "sm:h-11 sm:flex-nowrap sm:justify-start sm:gap-2 sm:whitespace-nowrap sm:ps-2 sm:pe-4 sm:font-medium sm:bg-container sm:text-primary-foreground sm:ring-1 sm:ring-border-default sm:shadow-none " +
+          "sm:hover:bg-component-hover sm:peer-checked:bg-brand-solid sm:peer-checked:hover:bg-brand-solid-hover sm:peer-checked:text-on-brand-solid-foreground sm:peer-checked:ring-0 sm:peer-checked:shadow-none " +
           "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-border-focus " +
-          "[&_[data-slot=detail]]:tabular-nums [&_[data-slot=detail]]:opacity-70"
+          "[&_[data-slot=detail]]:basis-full [&_[data-slot=detail]]:text-caption [&_[data-slot=detail]]:tabular-nums [&_[data-slot=detail]]:opacity-70 " +
+          "sm:[&_[data-slot=detail]]:basis-auto sm:[&_[data-slot=detail]]:text-label"
         }
       >
-        <span aria-hidden="true" className={`size-7 shrink-0 rounded-full ${swatchClasses[value]}`} />
+        <span aria-hidden="true" className={`size-2 shrink-0 rounded-full sm:size-7 ${swatchClasses[value]}`} />
         {children}
       </span>
     </label>

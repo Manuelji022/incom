@@ -1,105 +1,117 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchProjection } from "@/features/compound-calculator/api/compound-interest";
 import { mockProjection } from "@/features/compound-calculator/lib/mock-projection";
-import { parseProjectionForm, validateProjectionForm, type ProjectionFormMessages } from "@/features/compound-calculator/lib/projection-form";
+import {
+  parseProjectionValues,
+  projectionDefaults,
+  validateProjectionValues,
+  type ProjectionFieldErrors,
+  type ProjectionFieldName,
+  type ProjectionFormMessages,
+  type ProjectionValues,
+} from "@/features/compound-calculator/lib/projection-form";
 import { consumeProjectionSession, saveProjectionSession } from "@/features/compound-calculator/lib/projection-session";
-import type { Currency } from "@/lib/currency";
+import { isCurrency } from "@/lib/currency";
 import type { Locale } from "@/lib/locales";
-import type { CompoundInterestProjectionResponse, ProjectionScenario } from "@/features/compound-calculator/types/compound-interest";
+import type { CompoundInterestProjectionResponse } from "@/features/compound-calculator/types/compound-interest";
 
-type ScenarioName = ProjectionScenario["name"];
 type StatusText = { calculating: string; validation: string; ready: string; invalid: string; unavailable: string; rateLimited: string };
 
+/** Quiet time after the last edit before the projection is recalculated. */
+const RECALCULATE_DELAY_MS = 350;
+
+/**
+ * Owns the sentence values, validates them and recalculates after each edit.
+ * Only the newest request may update the result, so a slow earlier response never overwrites a later one.
+ */
 export function useProjectionController(locale: Locale, messages: ProjectionFormMessages, text: StatusText) {
+  const [values, setValues] = useState<ProjectionValues>(projectionDefaults);
   const [projection, setProjection] = useState<CompoundInterestProjectionResponse>(mockProjection);
   const [sample, setSample] = useState(true);
-  const [pendingPromise, setPendingPromise] = useState<Promise<void> | null>(null);
-  const [selectedName, setSelectedName] = useState<ScenarioName>("expected");
-  const [currency, setCurrency] = useState<Currency>("EUR");
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(false);
-  const [stale, setStale] = useState(false);
+  const [errors, setErrors] = useState<ProjectionFieldErrors>({});
   const [status, setStatus] = useState("");
-  const [restoredValues, setRestoredValues] = useState<Record<string, string> | undefined>();
   const [formVersion, setFormVersion] = useState(0);
+  const latestRequest = useRef(0);
+  const editedSinceRestore = useRef(false);
 
   useEffect(() => {
     const session = consumeProjectionSession(locale);
     if (!session) return;
     queueMicrotask(() => {
-      setRestoredValues(session.values);
+      setValues({ ...projectionDefaults, ...(session.values as Partial<ProjectionValues>) });
       setProjection(session.projection);
       setSample(session.sample);
-      setSelectedName(session.selectedName);
-      setCurrency(session.currency);
-      setStale(session.stale);
-      setSidebarCollapsed(session.sidebarCollapsed);
       setFormVersion((version) => version + 1);
       document.getElementById("main-content")?.focus();
     });
   }, [locale]);
 
-  const saveBeforeLocaleChange = (destination: Locale, form: HTMLFormElement | null) => {
-    if (submitting) return { status: "pending" as const };
-    const values: Record<string, string> = {};
-    if (form) {
-      for (const element of Array.from(form.elements)) {
-        if (!(element instanceof HTMLInputElement || element instanceof HTMLSelectElement) || !element.name) continue;
-        if (element instanceof HTMLInputElement && (element.type === "radio" || element.type === "checkbox")) {
-          if (element.checked) values[element.name] = element.value;
-        } else values[element.name] = element.value;
-      }
-    }
-    return saveProjectionSession({ destination, values, projection, sample, selectedName, currency, stale, sidebarCollapsed })
-      ? { status: "saved" as const }
-      : { status: "storage" as const };
-  };
-
-  const submit = async (form: HTMLFormElement, onInvalid: (fields: HTMLInputElement[]) => void, onSuccess: () => void) => {
-    if (submitting) return;
-    const invalid = validateProjectionForm(form, messages);
-    if (invalid.length > 0) {
+  const submit = useCallback(async (nextValues: ProjectionValues) => {
+    const request = ++latestRequest.current;
+    const invalid = validateProjectionValues(nextValues, messages);
+    setErrors(invalid);
+    if (Object.keys(invalid).length > 0) {
       setStatus(text.validation);
-      onInvalid(invalid);
-      return;
+      return "invalid" as const;
     }
     setSubmitting(true);
     setError(false);
     setStatus(text.calculating);
-    const request = fetchProjection(parseProjectionForm(form));
-    setPendingPromise(request.then(() => undefined, () => undefined));
     try {
-      const result = await request;
+      const result = await fetchProjection(parseProjectionValues(nextValues));
+      if (request !== latestRequest.current) return "stale" as const;
       setProjection(result);
       setSample(false);
-      setSelectedName("expected");
-      setStale(false);
-      setStatus("");
-      if (!window.matchMedia("(min-width: 64rem)").matches) setSidebarCollapsed(true);
-      onSuccess();
+      setStatus(text.ready);
       return "success" as const;
     } catch (caught) {
+      if (request !== latestRequest.current) return "stale" as const;
       setError(true);
-      if (caught instanceof Error && caught.message === "invalid-input") {
-        setStatus(text.invalid);
-      } else if (caught instanceof Error && caught.message === "rate-limited") {
-        setStatus(text.rateLimited);
-      } else {
-        setStatus(text.unavailable);
-      }
+      if (caught instanceof Error && caught.message === "invalid-input") setStatus(text.invalid);
+      else if (caught instanceof Error && caught.message === "rate-limited") setStatus(text.rateLimited);
+      else setStatus(text.unavailable);
       return "error" as const;
     } finally {
-      setPendingPromise(null);
-      setSubmitting(false);
+      if (request === latestRequest.current) setSubmitting(false);
     }
+    // Text is fixed per locale; messages change only with the locale.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [locale]);
+
+  // Recalculate after the user stops editing. Restored sessions are not edits, so they don't trigger a request.
+  useEffect(() => {
+    if (!editedSinceRestore.current) return;
+    const timer = window.setTimeout(() => void submit(values), RECALCULATE_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [values, submit]);
+
+  const updateValue = (name: ProjectionFieldName, value: string) => {
+    editedSinceRestore.current = true;
+    setValues((current) => ({ ...current, [name]: value }));
+  };
+
+  const saveBeforeLocaleChange = (destination: Locale) => {
+    if (submitting) return { status: "pending" as const };
+    return saveProjectionSession({
+      destination,
+      values,
+      projection,
+      sample,
+      selectedName: "expected",
+      currency: isCurrency(values.currency) ? values.currency : "EUR",
+      stale: false,
+      sidebarCollapsed: false,
+    })
+      ? { status: "saved" as const }
+      : { status: "storage" as const };
   };
 
   return {
-    projection, sample, pendingPromise, selectedName, setSelectedName,
-    currency, setCurrency, sidebarCollapsed, setSidebarCollapsed, submitting, error,
-    stale, setStale, status, restoredValues, formVersion, saveBeforeLocaleChange, submit,
+    values, updateValue, errors, projection, sample, submitting, error, status, formVersion, saveBeforeLocaleChange,
+    retry: () => void submit(values),
   };
 }

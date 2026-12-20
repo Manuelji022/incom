@@ -17,7 +17,7 @@ import type { getTargetText } from "@/features/compound-calculator/lib/target-i1
 import type { Locale } from "@/lib/locales";
 import type { ProblemDetail, TargetResponse } from "@/features/compound-calculator/types/compound-interest-target";
 import { ProjectionSliderFields, ScenarioRangeField } from "@/features/compound-calculator/components/slider-fields";
-import { SidebarGroup } from "@/features/compound-calculator/components/compound-input-sidebar";
+import { SidebarGroup } from "@/features/compound-calculator/components/sidebar-group";
 import { mockTarget } from "@/features/compound-calculator/lib/mock-target";
 import { usePresence } from "@/hooks/use-presence";
 

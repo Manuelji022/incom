@@ -1,0 +1,403 @@
+"use client";
+
+import { Fragment, useState, type ReactNode } from "react";
+
+import { EditableSentence, EditableSentenceChoice, EditableSentenceValue } from "@/components/primitives/editable-sentence";
+import { GrowthCurve } from "@/components/primitives/growth-curve";
+import { OutlookOption, OutlookOptionDetail, OutlookPicker, type Outlook } from "@/components/primitives/outlook-picker";
+import { OutlookPanel } from "@/components/primitives/outlook-panel";
+import { ResultFigure } from "@/components/primitives/result-figure";
+import { getTotalInvested } from "@/features/compound-calculator/lib/projection-point-metrics";
+import { projectionBounds, type ProjectionFieldErrors, type ProjectionFieldName, type ProjectionValues } from "@/features/compound-calculator/lib/projection-form";
+import type { CompoundInterestProjectionResponse, ProjectionPoint, ProjectionScenario } from "@/features/compound-calculator/types/compound-interest";
+import { currencies, getCurrencyFormatter, getCurrencySymbol, isCurrency } from "@/lib/currency";
+import { getIntlLocale, type Locale } from "@/lib/locales";
+import type { getDictionary } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
+
+type Dictionary = ReturnType<typeof getDictionary>;
+type ProjectionText = Dictionary["projection"];
+
+type ProjectionSentenceViewProps = {
+  locale: Locale;
+  text: ProjectionText;
+  values: ProjectionValues;
+  errors: ProjectionFieldErrors;
+  onValueChange: (name: ProjectionFieldName, value: string) => void;
+  projection: CompoundInterestProjectionResponse;
+};
+
+const outlookOrder: Outlook[] = ["low", "expected", "high"];
+const barClass: Record<Outlook, string> = {
+  low: "bg-outlook-low-solid",
+  expected: "bg-outlook-expected-solid",
+  high: "bg-outlook-high-solid",
+};
+const MILESTONE_EVERY_YEARS = 5;
+const MILLION = 1_000_000;
+
+/** Split "Start with {principal}, …" into text and React nodes, so each placeholder can be a control. */
+function renderTemplate(template: string, parts: Record<string, ReactNode>): ReactNode[] {
+  return template.split(/(\{[A-Za-z]+\})/).map((piece, index) => {
+    const match = /^\{([A-Za-z]+)\}$/.exec(piece);
+    if (!match) return <Fragment key={index}>{piece}</Fragment>;
+    return <Fragment key={index}>{parts[match[1]!]}</Fragment>;
+  });
+}
+
+const fill = (template: string, values: Record<string, string | number>) =>
+  template.replace(/\{([A-Za-z]+)\}/g, (_, key: string) => String(values[key] ?? ""));
+
+/** Digits grouped for the locale, without the currency symbol; the symbol is the sentence's prefix. */
+function groupDigits(locale: Locale, raw: string) {
+  const numeric = Number(raw.replace(",", "."));
+  if (raw.trim() === "" || !Number.isFinite(numeric)) return raw;
+  return new Intl.NumberFormat(getIntlLocale(locale), { maximumFractionDigits: 2 }).format(numeric);
+}
+
+function computeMilestones(points: readonly ProjectionPoint[]) {
+  let overtake = -1;
+  let million = -1;
+  points.forEach((point, index) => {
+    if (index === 0) return;
+    const growth = Number(point.cumulative_investment_growth);
+    if (overtake < 0 && growth > 0 && growth >= getTotalInvested(point)) overtake = index;
+    if (million < 0 && Number(point.nominal_balance) >= MILLION) million = index;
+  });
+  const indexes = points
+    .map((point, index) => index)
+    .filter((index) => index === 0 || index === points.length - 1 || points[index]!.year % MILESTONE_EVERY_YEARS === 0 || index === overtake || index === million);
+  return { indexes, overtake, million };
+}
+
+/**
+ * The Sentence projection page: a hero sentence whose values are the inputs, the result, the assumptions,
+ * the outlook picker, the coloured growth panel and the year-by-year milestones.
+ * One tree for every width; the layout switches with responsive classes. Desktop gets the Paper 1440 sizes,
+ * phones the 390 sizes from the mobile artboards.
+ */
+export function ProjectionSentenceView({ locale, text, values, errors, onValueChange, projection }: ProjectionSentenceViewProps) {
+  const [outlook, setOutlook] = useState<Outlook>("expected");
+  const [showAll, setShowAll] = useState(false);
+  const [startYear] = useState(() => new Date().getFullYear());
+
+  const scenario: ProjectionScenario = projection.scenarios.find((item) => item.name === outlook) ?? projection.scenarios[0]!;
+  const points = scenario.annual_points;
+  const last = points.at(-1)!;
+  const finalBalance = Number(last.nominal_balance);
+  const invested = getTotalInvested(last);
+  const grew = Number(last.cumulative_investment_growth);
+  const realBalance = Number(last.inflation_adjusted_balance);
+  const multiple = invested > 0 ? finalBalance / invested : 0;
+  const endYear = startYear + last.year;
+  const maxBalance = Math.max(...projection.scenarios.flatMap((item) => item.annual_points.map((point) => Number(point.nominal_balance))));
+  const { indexes, overtake, million } = computeMilestones(points);
+  const rowIndexes = showAll ? points.map((_, index) => index) : indexes;
+
+  const currency = isCurrency(values.currency) ? values.currency : "EUR";
+  const symbol = getCurrencySymbol(currency);
+  const money = (amount: number, fractionDigits = 0) =>
+    getCurrencyFormatter(locale, currency, { minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits }).format(amount);
+  const percent = (amount: number) => new Intl.NumberFormat(getIntlLocale(locale), { style: "percent", maximumFractionDigits: 0 }).format(amount);
+  const ratePercent = (raw: string) => `${Number(raw)}%`;
+  const share = (amount: number) => (finalBalance > 0 ? `${((amount / finalBalance) * 100).toFixed(2)}%` : "0%");
+  const outlookName = text.outlook[outlook];
+  const outlookRate = (name: ProjectionScenario["name"]) => {
+    const found = projection.scenarios.find((item) => item.name === name);
+    return found ? ratePercent(found.annual_return_percent) : "";
+  };
+
+  const sentenceTone = outlook;
+  const fieldLabel = text.fields;
+  const messages = text.editing;
+
+  // Stepper limits come from the shared bounds, so the card and the validation never disagree.
+  const bounds = (name: Exclude<ProjectionFieldName, "currency" | "recurring_contribution.frequency" | "recurring_contribution.timing">) => ({
+    min: projectionBounds[name].min,
+    max: projectionBounds[name].max,
+    step: projectionBounds[name].step,
+  });
+
+  const frequencyKey = (["monthly", "quarterly", "annual"] as const).find((key) => key === values["recurring_contribution.frequency"]) ?? "monthly";
+  const frequencyOptions = (["monthly", "quarterly", "annual"] as const).map((key) => (
+    <option key={key} value={key}>{text.frequency[key]}</option>
+  ));
+
+  const hero = renderTemplate(text.sentence, {
+    currency: (
+      <span className="whitespace-nowrap">
+        <EditableSentenceChoice
+          label={fieldLabel.currency}
+          value={currency}
+          onValueChange={(value) => onValueChange("currency", value)}
+        >
+          {currencies.map((code) => (
+            <option key={code} value={code}>{getCurrencySymbol(code)} {code}</option>
+          ))}
+        </EditableSentenceChoice>
+      </span>
+    ),
+    principal: (
+      <EditableSentenceValue
+        label={fieldLabel.principal}
+        value={values.initial_principal}
+        onValueChange={(value) => onValueChange("initial_principal", value)}
+        format={(raw) => groupDigits(locale, raw)}
+        {...bounds("initial_principal")}
+        error={errors.initial_principal}
+      />
+    ),
+    contribution: (
+      <EditableSentenceValue
+        label={fieldLabel.contribution}
+        value={values["recurring_contribution.amount"]}
+        onValueChange={(value) => onValueChange("recurring_contribution.amount", value)}
+        prefix={symbol}
+        format={(raw) => groupDigits(locale, raw)}
+        {...bounds("recurring_contribution.amount")}
+        error={errors["recurring_contribution.amount"]}
+      />
+    ),
+    frequency: (
+      <EditableSentenceChoice
+        label={fieldLabel.frequency}
+        value={values["recurring_contribution.frequency"]}
+        onValueChange={(value) => onValueChange("recurring_contribution.frequency", value)}
+      >
+        {frequencyOptions}
+      </EditableSentenceChoice>
+    ),
+    years: (
+      <EditableSentenceValue
+        label={fieldLabel.years}
+        value={values.duration_years}
+        onValueChange={(value) => onValueChange("duration_years", value)}
+        {...bounds("duration_years")}
+        error={errors.duration_years}
+      />
+    ),
+    rate: (
+      <EditableSentenceValue
+        label={fieldLabel.rate}
+        value={values.expected_annual_return_percent}
+        onValueChange={(value) => onValueChange("expected_annual_return_percent", value)}
+        suffix="%"
+        {...bounds("expected_annual_return_percent")}
+        error={errors.expected_annual_return_percent}
+      />
+    ),
+  });
+
+  const assumptions = renderTemplate(text.assumptions, {
+    fee: (
+      <EditableSentenceValue
+        label={fieldLabel.fee}
+        value={values.annual_fee_percent}
+        onValueChange={(value) => onValueChange("annual_fee_percent", value)}
+        suffix="%"
+        {...bounds("annual_fee_percent")}
+        error={errors.annual_fee_percent}
+      />
+    ),
+    inflation: (
+      <EditableSentenceValue
+        label={fieldLabel.inflation}
+        value={values.expected_annual_inflation_percent}
+        onValueChange={(value) => onValueChange("expected_annual_inflation_percent", value)}
+        suffix="%"
+        {...bounds("expected_annual_inflation_percent")}
+        error={errors.expected_annual_inflation_percent}
+      />
+    ),
+    spread: (
+      <EditableSentenceValue
+        label={fieldLabel.spread}
+        value={values.scenario_range_percentage_points}
+        onValueChange={(value) => onValueChange("scenario_range_percentage_points", value)}
+        prefix="±"
+        suffix=" pts"
+        {...bounds("scenario_range_percentage_points")}
+        error={errors.scenario_range_percentage_points}
+      />
+    ),
+  });
+
+  const summary = renderTemplate(text.summary, {
+    unit: symbol,
+    multiple: <span className="font-semibold text-primary-foreground">{money(multiple, 2)}</span>,
+    real: <span className="font-semibold text-primary-foreground">{money(realBalance)}</span>,
+  });
+
+  return (
+    <div data-slot="projection-sentence-view" className="flex min-w-0 flex-col px-(--page-gutter) pb-12 sm:pb-30 sm:px-10">
+      <section className="flex min-w-0 flex-col gap-4 pt-6 sm:gap-6 sm:pt-12">
+        <p className="order-1 text-label text-secondary-foreground sm:hidden">{text.growsTo}</p>
+        <div className="order-2 flex min-w-0 flex-wrap items-baseline gap-x-6 gap-y-1 sm:order-2">
+          <ResultFigure value={money(finalBalance)} className="min-w-0 w-full text-[3.75rem] sm:w-auto sm:flex-1 sm:text-figure" />
+          <span className="shrink-0 text-title font-semibold tracking-[-0.02em] sm:text-sentence sm:tracking-[-0.035em]">
+            {fill(text.byYearShort, { year: endYear })}
+            <span className="hidden sm:inline">.</span>
+            <span className="text-secondary-foreground sm:hidden"> · {outlookName}</span>
+          </span>
+        </div>
+        <EditableSentence
+          tone={sentenceTone}
+          messages={messages}
+          className="order-3 text-[22px] leading-[1.36] font-semibold tracking-[-0.01em] sm:order-1 sm:text-sentence sm:tracking-[-0.035em]"
+        >
+          {hero}
+          <span className="hidden sm:inline"> {text.growsTo}</span>
+        </EditableSentence>
+      </section>
+
+      <section className="mt-8 flex flex-col gap-3 border-t border-border-default pt-4 sm:mt-0">
+        <EditableSentence
+          tone={sentenceTone}
+          messages={messages}
+          className="text-[15px] leading-[1.5] font-semibold tracking-[-0.01em] text-secondary-foreground sm:text-title"
+        >
+          {assumptions}
+        </EditableSentence>
+      </section>
+
+      <div className="flex min-w-0 flex-col gap-6 pt-8 pb-10 sm:flex-row sm:items-center sm:justify-between sm:gap-10">
+        <OutlookPicker label={text.outlook.label} value={outlook} onValueChange={setOutlook} className="flex-wrap gap-2 sm:justify-end">
+          {outlookOrder.map((name) => (
+            <OutlookOption key={name} value={name}>
+              {text.outlook[name]}
+              <OutlookOptionDetail>{outlookRate(name)}</OutlookOptionDetail>
+            </OutlookOption>
+          ))}
+        </OutlookPicker>
+        <p className="min-w-0 text-body-sm text-secondary-foreground sm:w-110 sm:shrink-0 sm:text-body">{summary}</p>
+      </div>
+
+      <section className="flex min-w-0 flex-col gap-10">
+        <OutlookPanel tone={outlook} className="flex flex-col gap-4 rounded-card p-5 sm:gap-8 sm:rounded-panel sm:p-10">
+          <div className="flex flex-col gap-3">
+            <p className="text-label font-medium">{fill(text.growth.period, { years: last.year, endYear })}</p>
+            <div className="flex gap-2 sm:gap-3">
+              <GrowthCard label={text.growth.put} value={money(invested)} detail={fill(text.growth.share, { percent: percent(finalBalance > 0 ? invested / finalBalance : 0) })} swatchClass="bg-current/45" />
+              <GrowthCard label={text.growth.grew} value={money(grew)} detail={fill(text.growth.gain, { percent: percent(invested > 0 ? grew / invested : 0) })} swatchClass="bg-current/20" />
+            </div>
+          </div>
+          <div className="flex flex-col gap-2 sm:gap-3">
+            <div className="relative h-40 shrink-0 sm:h-75">
+              <GrowthCurve key={outlook} data={points.map((point) => Number(point.nominal_balance))} max={maxBalance} className="absolute inset-0 size-full" />
+            </div>
+            <div className="flex justify-between text-caption">
+              <span>{text.growth.today}</span>
+              {[5, 10, 15, 20].filter((year) => year < last.year).map((year) => (
+                <span key={year} className="hidden sm:inline">{fill(text.growth.year, { year: startYear + year })}</span>
+              ))}
+              <span>{endYear}</span>
+            </div>
+          </div>
+        </OutlookPanel>
+      </section>
+
+      <section aria-labelledby="projection-milestones-heading" className="flex min-w-0 flex-col pt-12 sm:pt-18">
+        <h2 id="projection-milestones-heading" className="text-stat font-semibold tracking-[-0.02em] sm:text-heading sm:tracking-[-0.035em]">
+          {text.table.heading}
+        </h2>
+        <p className="pt-1 text-caption text-secondary-foreground sm:hidden">
+          {fill(text.table.fees, { fees: money(Number(scenario.final_summary.cumulative_fees_paid), 0), years: last.year, percent: percent(finalBalance > 0 ? Number(scenario.final_summary.cumulative_fees_paid) / finalBalance : 0) })}
+        </p>
+        <ul className="mt-3 flex flex-col sm:mt-6">
+          <li aria-hidden="true" className="hidden border-b border-border-default pb-2 text-[12px] text-secondary-foreground sm:grid sm:grid-cols-[6rem_minmax(0,1fr)_9rem_9rem_9rem] sm:gap-6 sm:px-4">
+            <span>{text.table.year}</span>
+            <span>{text.table.split}</span>
+            <span className="text-right">{text.table.balance}</span>
+            <span className="text-right">{text.table.put}</span>
+            <span className="text-right">{text.table.grew}</span>
+          </li>
+          {rowIndexes.map((index) => {
+            const point = points[index]!;
+            const isMoment = index === overtake || index === million;
+            const note = index === overtake ? text.table.overtakes : index === million ? text.table.passes : null;
+            const pointInvested = getTotalInvested(point);
+            const pointGrew = Number(point.cumulative_investment_growth);
+            const label = index === 0 ? text.growth.today : String(startYear + point.year);
+            return (
+              <li
+                key={point.year}
+                data-moment={isMoment ? "" : undefined}
+                className={cn(
+                  "grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 border-b border-border-subtle py-4 sm:items-center sm:gap-x-6 sm:px-4 sm:py-[18px] sm:grid-cols-[6rem_minmax(0,1fr)_9rem_9rem_9rem]",
+                  isMoment && "rounded-[12px] bg-transparent-hover px-3 sm:rounded-[8px] sm:px-4 sm:py-4",
+                )}
+              >
+                <span className="text-title font-semibold tabular-nums text-primary-foreground sm:col-start-1 sm:row-start-1 sm:text-label">{label}</span>
+                <span className="justify-self-end text-title font-semibold tabular-nums text-primary-foreground sm:col-start-3 sm:row-start-1 sm:text-label">{money(Number(point.nominal_balance))}</span>
+                <div className="col-span-2 flex min-w-0 flex-col gap-1.5 sm:col-span-1 sm:col-start-2 sm:row-start-1">
+                  <div aria-hidden="true" className="flex h-2 overflow-clip rounded-full bg-component">
+                    <div className="h-full bg-primary-foreground" style={{ width: share(pointInvested) }} />
+                    <div className={cn("h-full", barClass[outlook])} style={{ width: share(pointGrew) }} />
+                  </div>
+                  {note ? <span className="text-caption font-semibold text-primary-foreground sm:text-[12px]">{note}</span> : null}
+                </div>
+                <span className="text-caption tabular-nums text-secondary-foreground sm:col-start-4 sm:row-start-1 sm:text-label sm:text-primary-foreground sm:justify-self-end">
+                  <span className="sm:hidden">{text.table.put} </span>{money(pointInvested)}
+                </span>
+                <span className="justify-self-end text-caption tabular-nums text-secondary-foreground sm:col-start-5 sm:row-start-1 sm:text-label sm:text-primary-foreground">
+                  <span className="sm:hidden">{text.table.grew} </span>{money(pointGrew)}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="flex items-center pt-6">
+          <button
+            type="button"
+            aria-expanded={showAll}
+            onClick={() => setShowAll((value) => !value)}
+            className="inline-flex h-11 items-center rounded-full bg-component px-5 text-label font-medium text-primary-foreground transition-colors hover:bg-component-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus"
+          >
+            {showAll ? text.table.showMilestones : fill(text.table.showAll, { count: points.length - 1 })}
+          </button>
+        </div>
+        <div className="flex max-w-155 flex-col gap-2 pt-6 text-caption text-secondary-foreground">
+          <p>{text.illustration}</p>
+          <EditableSentence tone={sentenceTone} messages={messages} className="text-caption font-medium text-secondary-foreground">
+            {renderTemplate(text.note, {
+              timing: (
+                <EditableSentenceChoice
+                  label={fieldLabel.timing}
+                  value={values["recurring_contribution.timing"]}
+                  onValueChange={(value) => onValueChange("recurring_contribution.timing", value)}
+                >
+                  <option value="beginning">{text.timing.beginning}</option>
+                  <option value="end">{text.timing.end}</option>
+                </EditableSentenceChoice>
+              ),
+              period: text.frequency[frequencyKey],
+              increase: (
+                <EditableSentenceValue
+                  label={fieldLabel.increase}
+                  value={values["recurring_contribution.annual_increase_percent"]}
+                  onValueChange={(value) => onValueChange("recurring_contribution.annual_increase_percent", value)}
+                  suffix="%"
+                  {...bounds("recurring_contribution.annual_increase_percent")}
+                  error={errors["recurring_contribution.annual_increase_percent"]}
+                />
+              ),
+            })}
+          </EditableSentence>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function GrowthCard({ label, value, detail, swatchClass }: { label: string; value: string; detail: string; swatchClass: string }) {
+  return (
+    <div className="flex min-w-0 flex-1 flex-col gap-0.5 rounded-[18px] border border-current/20 px-3.5 py-3 sm:rounded-[20px] sm:px-5 sm:py-3.5">
+      <span className="flex items-center gap-2 text-caption sm:text-label font-medium">
+        <span aria-hidden="true" className={cn("size-3 shrink-0 rounded-[3px]", swatchClass)} />
+        {label}
+      </span>
+      <span className="text-[22px] leading-7 font-semibold tracking-[-0.02em] tabular-nums sm:text-[28px] sm:leading-9 sm:tracking-[-0.01em]">{value}</span>
+      <span className="text-caption tabular-nums opacity-80">{detail}</span>
+    </div>
+  );
+}

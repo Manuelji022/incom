@@ -155,24 +155,24 @@ export function NotFoundScreen({
               />
               <path
                 d="M38 185c35-2 38-30 70-31s36 15 67 5 41-57 72-54 42 30 68 5 30-40 47-47"
-                stroke="var(--chart-balance)"
+                stroke="var(--color-outlook-expected-solid)"
                 strokeLinecap="round"
                 strokeWidth="3"
               />
               <path
                 d="m363 63 44-30"
-                stroke="var(--chart-balance)"
+                stroke="var(--color-outlook-expected-solid)"
                 strokeDasharray="5 7"
                 strokeLinecap="round"
                 strokeWidth="3"
               />
-              <circle cx="362" cy="63" r="6" fill="var(--chart-balance)" />
+              <circle cx="362" cy="63" r="6" fill="var(--color-outlook-expected-solid)" />
               <circle
                 cx="408"
                 cy="32"
                 r="6"
                 fill="var(--container)"
-                stroke="var(--chart-balance)"
+                stroke="var(--color-outlook-expected-solid)"
                 strokeDasharray="2 3"
                 strokeWidth="2"
               />
