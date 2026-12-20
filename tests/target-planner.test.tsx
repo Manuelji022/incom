@@ -123,7 +123,7 @@ describe("target planner", () => {
     expect(screen.getByRole("rowheader", { name: "0" })).toBeTruthy();
     expect(screen.getByRole("rowheader", { name: "2" })).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Assumptions and disclosures" })).toBeNull();
-    expect(screen.getAllByText("Balance in today's money").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Balance in today’s money").length).toBeGreaterThan(0);
     await userEvent.click(screen.getByRole("button", { name: /Cautious · 5%/ }));
     expect(screen.getByText("Annual contribution schedule · Cautious")).toBeTruthy();
     const table = screen.getByRole("table");
