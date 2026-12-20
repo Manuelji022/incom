@@ -23,14 +23,14 @@ export function WealthHeader({ copy, fmt, currentCents, investedCents, growthCen
 
   return (
     <section aria-labelledby="portfolio-wealth-title" className="flex flex-col gap-2">
-      <p id="portfolio-wealth-title" className="font-sans text-[28px]/8 font-semibold tracking-[-0.02em] text-primary-foreground md:text-sentence md:leading-14 md:tracking-[-0.03em]">
+      <p id="portfolio-wealth-title" className="text-[28px]/8 font-semibold tracking-[-0.02em] text-primary-foreground md:text-sentence md:leading-14 md:tracking-[-0.03em]">
         {copy.tienes}
       </p>
       <ResultFigure
         value={fmt.money(currentCents)}
         className="text-[88px]/[81px] font-semibold tracking-[-0.055em] text-primary-foreground md:text-[160px]/[147px]"
       />
-      <p className="max-w-[24ch] font-sans text-[28px]/8 font-semibold tracking-[-0.02em] text-balance text-primary-foreground md:max-w-none md:text-sentence md:leading-15 md:tracking-[-0.03em]">
+      <p className="max-w-[24ch] text-[28px]/8 font-semibold tracking-[-0.02em] text-balance text-primary-foreground md:max-w-none md:text-sentence md:leading-15 md:tracking-[-0.03em]">
         {before}
         <span className={gainTone}>{fmt.money(growthCents)}</span>
         {after}

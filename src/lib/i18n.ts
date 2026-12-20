@@ -166,6 +166,8 @@ const dictionaries = {
     },
     portfolio: {
       title: "Portfolio tracker",
+      tableLabel: "Portfolio table",
+      tableCaption: "Fund portfolio and target allocations",
       addFund: "Add fund",
       loadDemo: "Load demo portfolio",
       sampleNotice: "Fictional sample data — adding your first fund replaces these three examples.",
@@ -408,6 +410,8 @@ const dictionaries = {
     },
     portfolio: {
       title: "Seguimiento de cartera",
+      tableLabel: "Tabla de cartera",
+      tableCaption: "Cartera de fondos y objetivos de asignación",
       addFund: "Añadir fondo",
       loadDemo: "Cargar cartera de ejemplo",
       sampleNotice: "Datos ficticios de ejemplo: al añadir tu primer fondo, se sustituyen estos tres ejemplos.",

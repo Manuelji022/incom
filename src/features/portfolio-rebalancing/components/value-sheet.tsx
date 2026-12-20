@@ -59,7 +59,7 @@ export function ValueSheet({ funds, copy, fmt, onCommit, className = "" }: Value
       }}
     >
       <DialogTrigger asChild>
-        <Button variant="outline" className={`h-11 w-fit px-5 md:hidden ${className}`}>{copy.updateValues}</Button>
+        <Button variant="outline" className={`h-11 w-fit px-5 lg:hidden ${className}`}>{copy.updateValues}</Button>
       </DialogTrigger>
       <DialogContent
         aria-describedby={undefined}
@@ -72,7 +72,7 @@ export function ValueSheet({ funds, copy, fmt, onCommit, className = "" }: Value
       >
         <span aria-hidden="true" className="mx-auto h-1.5 w-10 rounded-full bg-border-strong" />
         <div className="flex items-center justify-between gap-3">
-          <DialogTitle className="font-sans text-[20px]/7 font-semibold tracking-[-0.01em]">
+          <DialogTitle className="text-[20px]/7 font-semibold tracking-[-0.01em]">
             {fmt.fill(copy.sheetTitle, { name: fund.name, index: Math.min(index, last) + 1, total: funds.length })}
           </DialogTitle>
           <Button onClick={advance} className="h-11 rounded-full px-5">{index >= last ? copy.done : copy.next}</Button>
@@ -97,7 +97,7 @@ export function ValueSheet({ funds, copy, fmt, onCommit, className = "" }: Value
               setDrafts((current) => ({ ...current, [fund.id]: next }));
             }}
           />
-          <p className="font-sans text-sm/5 tabular-nums text-secondary-foreground">
+          <p className="text-sm/5 tabular-nums text-secondary-foreground">
             {fmt.fill(copy.hintBefore, { before: fmt.money(fund.currentCents), delta })}
           </p>
         </div>

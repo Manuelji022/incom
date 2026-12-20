@@ -8,7 +8,7 @@ import { PORTFOLIO_STORAGE_KEY } from "@/features/portfolio-rebalancing/lib/port
 vi.mock("@/components/header", () => ({ Header: () => <header>INCOM</header> }));
 vi.mock("@/components/footer", () => ({ Footer: () => <footer>Footer</footer> }));
 
-const renderTracker = () => render(<PortfolioTracker locale="en" copy={getDictionary("en").portfolio} languageLabel="Language" themeLabel="Theme" />);
+const renderTracker = () => render(<PortfolioTracker locale="en" copy={getDictionary("en").portfolio} languageLabel="Language" themeLabel="Theme" footerLabel="Designed by" />);
 
 async function addFund(user: ReturnType<typeof userEvent.setup>, { code = "OWN-FUND", name = "My Fund", target = "100" } = {}) {
   await user.click(screen.getByRole("button", { name: "Add fund" }));
@@ -219,6 +219,22 @@ describe("portfolio tracker interactions", () => {
     expect(screen.getAllByRole("button", { name: "Delete OWN-FUND" })).toHaveLength(2);
   });
 
+  it("gives the table and the deck separate DOM ids for field errors, and every deck card has a name", async () => {
+    const user = userEvent.setup();
+    renderTracker();
+    await screen.findByRole("row", { name: /MOCK-GLOBAL/ });
+    await addFund(user, { code: "OWN-FUND", name: "My Fund" });
+    const [tableName] = screen.getAllByRole("textbox", { name: "Fund, OWN-FUND" });
+    await user.clear(tableName!);
+    await user.tab();
+    expect(screen.getAllByText(getDictionary("en").portfolio.nameRequired)).toHaveLength(2);
+    const ids = [...document.querySelectorAll("[id]")].map((element) => element.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const article of document.querySelectorAll("article")) {
+      expect(document.getElementById(article.getAttribute("aria-labelledby")!)).not.toBeNull();
+    }
+  });
+
   it("sorts the funds table by a column, sets aria-sort, and returns to table order", async () => {
     const user = userEvent.setup();
     renderTracker();
@@ -276,7 +292,7 @@ describe("portfolio tracker interactions", () => {
 
   it("localizes field errors in Spanish", async () => {
     const user = userEvent.setup();
-    render(<PortfolioTracker locale="es" copy={getDictionary("es").portfolio} languageLabel="Idioma" themeLabel="Tema" />);
+    render(<PortfolioTracker locale="es" copy={getDictionary("es").portfolio} languageLabel="Idioma" themeLabel="Tema" footerLabel="Diseñado por" />);
     await screen.findByRole("row", { name: /MOCK-GLOBAL/ });
     await user.click(screen.getByRole("button", { name: "Añadir fondo" }));
     await user.click(screen.getAllByRole("button", { name: "Añadir fondo" }).at(-1)!);

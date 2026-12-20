@@ -52,8 +52,8 @@ export function CapasPanel({ rows, currentCents, transferCount, copy, fmt }: Cap
       </div>
 
       {/* Mobile: two horizontal bars with the same weights. */}
-      <div className="flex flex-col gap-4 p-5 md:hidden">
-        <p className="font-sans text-sm/5 font-medium text-pretty">{fmt.fill(copy.capasHint, { count: transferCount, transferWord: fmt.transferWord(transferCount) })}</p>
+      <div className="flex flex-col gap-4 p-5 lg:hidden">
+        <p className="text-sm/5 font-medium text-pretty">{fmt.fill(copy.capasHint, { count: transferCount, transferWord: fmt.transferWord(transferCount) })}</p>
         <Bar label={copy.today} layers={today} tone={todayTone} fmt={fmt} />
         <Bar label={copy.after} layers={after} tone={afterTone} fmt={fmt} />
       </div>
@@ -65,8 +65,8 @@ function Jar({ label, amount, layers, tone, fmt }: { label: string; amount: stri
   return (
     <div className="flex w-60 shrink-0 flex-col gap-3">
       <div className="flex items-baseline justify-between">
-        <span className="font-sans text-sm/5 font-semibold">{label}</span>
-        <span className="font-sans text-sm/5 font-medium tabular-nums opacity-80">{amount}</span>
+        <span className="text-sm/5 font-semibold">{label}</span>
+        <span className="text-sm/5 font-medium tabular-nums opacity-90">{amount}</span>
       </div>
       <div className="flex h-100 flex-col gap-1 rounded-[28px] border-2 border-[color-mix(in_srgb,var(--color-outlook-expected-on-solid)_30%,transparent)] p-1.5">
         {layers.filter((layer) => layer.weight > 0).map((layer) => {
@@ -91,7 +91,7 @@ function Jar({ label, amount, layers, tone, fmt }: { label: string; amount: stri
 function Bar({ label, layers, tone, fmt }: { label: string; layers: Layer[]; tone: (weight: number) => { surface: string; text: string }; fmt: PortfolioFormat }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="w-16 shrink-0 font-sans text-[13px]/4 font-semibold">{label}</span>
+      <span className="w-16 shrink-0 text-[13px]/4 font-semibold">{label}</span>
       <div className="flex h-10 min-w-0 flex-1 gap-0.5 overflow-hidden rounded-[10px]">
         {layers.filter((layer) => layer.weight > 0).map((layer) => {
           const classes = tone(layer.weight);
@@ -102,7 +102,8 @@ function Bar({ label, layers, tone, fmt }: { label: string; layers: Layer[]; ton
               className={`flex min-w-0 items-center justify-center overflow-hidden text-[13px]/4 font-semibold tabular-nums ${classes.surface} ${classes.text}`}
               style={{ flexGrow: layer.weight, flexBasis: 0 }}
             >
-              <span className="truncate px-1">{fmt.percent(layer.weight)}</span>
+              <span className="sr-only">{layer.name}</span>
+              <span className="px-0 whitespace-nowrap">{fmt.percent(layer.weight)}</span>
             </div>
           );
         })}

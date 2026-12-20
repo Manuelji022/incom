@@ -29,7 +29,7 @@ import { createPortfolioFormat } from "./portfolio-format";
 import { CapasPanel } from "./capas-panel";
 import { DeleteFundDialog } from "./delete-fund-dialog";
 import { FundDeck } from "./fund-deck";
-import { FundsTable, type EditableField } from "./funds-table";
+import { FundsTable, type EditableField, type EditableLayout } from "./funds-table";
 import { RebalancePlan } from "./rebalance-plan";
 import { ValueSheet } from "./value-sheet";
 import { WealthHeader } from "./wealth-header";
@@ -44,7 +44,7 @@ function newId() {
   return globalThis.crypto?.randomUUID?.() ?? `fund-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
-export function PortfolioTracker({ locale, copy, languageLabel, themeLabel }: { locale: Locale; copy: Copy; languageLabel: string; themeLabel: string }) {
+export function PortfolioTracker({ locale, copy, languageLabel, themeLabel, footerLabel }: { locale: Locale; copy: Copy; languageLabel: string; themeLabel: string; footerLabel: string }) {
   const [funds, setFunds] = useState<PortfolioFund[]>(SAMPLE_FUNDS);
   const [mode, setMode] = useState<PortfolioMode>("sample");
   const [loaded, setLoaded] = useState(false);
@@ -153,9 +153,11 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel }: { 
   }
 
   /** Inline edit for one field of a row. Only custom portfolios are editable; the code field appears once any fund has a code. */
-  function renderInput(row: PortfolioRow, field: EditableField) {
+  function renderInput(row: PortfolioRow, field: EditableField, layout: EditableLayout) {
     if (field === "code" && !hasCodes) return null;
     const key = `${row.id}:${field}`;
+    // The table and the deck both render editors, so each error id carries its layout to stay unique in the DOM.
+    const errorId = `${key}-${layout}-error`;
     const draft = drafts[key];
     const textField = field === "code" || field === "name";
     const labels: Record<EditableField, string> = { code: copy.code, name: copy.fund, investedCents: copy.invested, currentCents: copy.current, targetBps: copy.targetWeight };
@@ -163,7 +165,7 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel }: { 
       <TableCellInput
         aria-label={`${labels[field]}, ${fundLabel(row)}`}
         aria-invalid={draft?.error ? true : undefined}
-        aria-describedby={draft?.error ? `${key}-error` : undefined}
+        aria-describedby={draft?.error ? errorId : undefined}
         align={textField ? "start" : "end"}
         numeric={!textField}
         className={field === "name" ? "font-semibold" : field === "code" ? "font-mono text-xs uppercase" : ""}
@@ -173,7 +175,7 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel }: { 
         onBlur={(event) => { if (event.currentTarget.dataset.skipCommit) { delete event.currentTarget.dataset.skipCommit; return; } commitDraft(row, field); }}
         onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); commitDraft(row, field); event.currentTarget.dataset.skipCommit = "true"; event.currentTarget.blur(); } if (event.key === "Escape") { event.preventDefault(); cancelDraft(row, field); event.currentTarget.dataset.skipCommit = "true"; event.currentTarget.blur(); } }}
       />
-      {draft?.error ? <FieldError id={`${key}-error`} className="mt-1 max-w-48 text-start text-xs font-normal whitespace-normal">{draft.error}</FieldError> : null}
+      {draft?.error ? <FieldError id={errorId} className="mt-1 max-w-48 text-start text-xs font-normal whitespace-normal">{draft.error}</FieldError> : null}
     </>;
   }
 
@@ -187,7 +189,7 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel }: { 
           setFunds((current) => current.filter((fund) => fund.id !== row.id));
         }}
         trigger={
-          <Button aria-label={`${copy.delete} ${fundLabel(row)}`} size="icon-sm" variant="ghost" className="relative text-secondary-foreground before:absolute before:-inset-1.75 before:content-[''] hover:text-danger-foreground md:before:-inset-1.25">
+          <Button aria-label={`${copy.delete} ${fundLabel(row)}`} size="icon-sm" variant="ghost" className="relative text-secondary-foreground before:absolute before:-inset-1.75 before:content-[''] hover:text-danger-foreground lg:before:-inset-1.25">
             <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="size-4"><path d="M2.5 4.5h11M6.5 4.5V3a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v1.5m-6 0 .6 8.6a1 1 0 0 0 1 .9h4.8a1 1 0 0 0 1-.9l.6-8.6" /></svg>
           </Button>
         }
@@ -280,15 +282,15 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel }: { 
       <h1 className="sr-only">{copy.title}</h1>
 
       <div className="flex flex-wrap items-center gap-2">
-        <Button ref={addTriggerRef} onClick={() => { setShowAdd((value) => !value); setAddErrors({}); setAddErrorAnnouncement(""); }} variant="outline">{copy.addFund}</Button>
+        <Button ref={addTriggerRef} aria-expanded={showAdd} aria-controls={showAdd ? "portfolio-add-form" : undefined} onClick={() => { setShowAdd((value) => !value); setAddErrors({}); setAddErrorAnnouncement(""); }} variant="outline">{copy.addFund}</Button>
         {mode === "custom" && funds.length === 0 ? <Button onClick={() => { setFunds(SAMPLE_FUNDS); setMode("sample"); setDeleted(null); }} variant="secondary">{copy.loadDemo}</Button> : null}
         <span role="status" aria-live="polite" className="text-sm text-danger-foreground empty:hidden">{storageUnavailable ? copy.storageUnavailable : ""}</span>
-        {storageUnavailable ? <Button onClick={downloadPortfolioBackup} size="xs" variant="outline" className="relative before:absolute before:-inset-2.25 before:content-[''] md:before:-inset-1.75">{copy.downloadBackup}</Button> : null}
+        {storageUnavailable ? <Button onClick={downloadPortfolioBackup} size="xs" variant="outline" className="relative before:absolute before:-inset-2.25 before:content-[''] lg:before:-inset-1.75">{copy.downloadBackup}</Button> : null}
       </div>
 
       {loaded && mode === "sample" ? <p className="text-sm text-secondary-foreground" role="note">{copy.sampleNotice}</p> : null}
 
-      {showAdd ? <form onSubmit={addFund} className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-x-4 gap-y-1 rounded-lg bg-sunken p-4" noValidate>
+      {showAdd ? <form id="portfolio-add-form" onSubmit={addFund} className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-x-4 gap-y-1 rounded-lg bg-sunken p-4" noValidate>
         {([ ["code", copy.addCode], ["name", copy.addName], ["invested", copy.addInvested], ["current", copy.addCurrent], ["target", copy.addTarget] ] as const).map(([key, label]) => <label key={key} className="row-span-3 mb-3 grid min-w-0 grid-rows-subgrid text-sm font-medium">
           <span>{label}</span>{key === "code" || key === "name" ? <Input ref={(node) => { addInputRefs.current[key] = node; }} aria-label={label} aria-invalid={addErrors[key] ? true : undefined} aria-describedby={addErrors[key] ? `add-${key}-error` : undefined} className="min-h-10" value={addDraft[key]} onChange={(event) => updateAddField(key, event.currentTarget.value)} /> : <DecimalInput ref={(node) => { addInputRefs.current[key] = node; }} aria-label={label} aria-invalid={addErrors[key] ? true : undefined} aria-describedby={addErrors[key] ? `add-${key}-error` : undefined} className="min-h-10 tabular-nums" value={addDraft[key]} onChange={(event) => updateAddField(key, event.currentTarget.value)} />}{addErrors[key] ? <span id={`add-${key}-error`} className="text-xs text-danger-foreground">{addErrors[key]}</span> : null}
         </label>)}
@@ -299,7 +301,7 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel }: { 
       {/* Until storage is read, show a neutral block of the same height instead of the sample figures, so a saved portfolio never flashes over them. */}
       {!loaded ? <div aria-hidden="true" className="flex flex-col gap-6 md:gap-12">
         <div className="h-84 rounded-card bg-sunken" />
-        <div className="hidden h-140 rounded-card bg-sunken md:block" />
+        <div className="hidden h-140 rounded-card bg-sunken lg:block" />
       </div> : funds.length === 0 ? <TableEmpty>{copy.empty}</TableEmpty> : <>
         <div className="order-1">
           <WealthHeader copy={copy} fmt={fmt} currentCents={totals.currentCents} investedCents={totals.investedCents} growthCents={totals.growthCents} fundCount={funds.length} />
@@ -313,15 +315,15 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel }: { 
           onCommit={commitCurrent}
         />
 
-        <div className="order-2 hidden md:block">
+        <div className="order-2 hidden lg:block">
           <FundsTable
             rows={computed.rows}
             totals={totals}
             transferCount={transfers.length}
             copy={copy}
             fmt={fmt}
-            label={locale === "es" ? "Tabla de cartera" : "Portfolio table"}
-            caption={locale === "es" ? "Cartera de fondos y objetivos de asignación" : "Fund portfolio and target allocations"}
+            label={copy.tableLabel}
+            caption={copy.tableCaption}
             editing={editing}
             renderInput={renderInput}
             renderDelete={renderDelete}
@@ -333,7 +335,7 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel }: { 
           <CapasPanel rows={computed.rows} currentCents={totals.currentCents} transferCount={transfers.length} copy={copy} fmt={fmt} />
         </div>
 
-        <div className="order-4 md:hidden">
+        <div className="order-4 lg:hidden">
           <FundDeck
             rows={computed.rows}
             copy={copy}
@@ -345,7 +347,7 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel }: { 
           />
         </div>
 
-        <section aria-label={copy.totals} className="order-5 grid grid-cols-3 gap-3 rounded-card bg-sunken p-4 md:hidden">
+        <section aria-label={copy.totals} className="order-5 grid grid-cols-3 gap-3 rounded-card bg-sunken p-4 lg:hidden">
           <div className="flex min-w-0 flex-col gap-0.5">
             <span className="text-xs text-secondary-foreground">{copy.investedShort}</span>
             <span className="text-sm font-semibold tabular-nums">{fmt.money(totals.investedCents)}</span>
@@ -361,15 +363,15 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel }: { 
           </div>
         </section>
 
-        <div className="order-6 md:order-4">
+        <div className="order-6 lg:order-4">
           <RebalancePlan rows={computed.rows} transfers={transfers} copy={copy} fmt={fmt} />
         </div>
 
         {!allocationComplete ? <p className="order-7 text-sm tabular-nums text-warning-foreground">{fmt.fill(copy.allocationIncomplete, { amount: fmt.exact(remainder), direction: differenceDirection })}</p> : null}
       </>}
 
-      {deleted ? <p role="status" className="flex items-center gap-2 text-sm">{fundLabel(deleted)} <Button ref={undoDeleteRef} onClick={() => { setFunds((current) => [...current, deleted]); setDeleted(null); }} size="xs" variant="outline" className="relative before:absolute before:-inset-2.25 before:content-[''] md:before:-inset-1.75">{copy.undo}</Button></p> : null}
+      {deleted ? <p role="status" className="flex items-center gap-2 text-sm">{fundLabel(deleted)} <Button ref={undoDeleteRef} onClick={() => { setFunds((current) => [...current, deleted]); setDeleted(null); }} size="xs" variant="outline" className="relative before:absolute before:-inset-2.25 before:content-[''] lg:before:-inset-1.75">{copy.undo}</Button></p> : null}
     </main>
-    <Footer label={locale === "es" ? "Diseñado por" : "Designed by"} />
+    <Footer label={footerLabel} />
   </PageShell>;
 }

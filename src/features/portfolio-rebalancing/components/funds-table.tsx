@@ -7,6 +7,8 @@ import type { PortfolioFormat, PortfolioCopy } from "./portfolio-format";
 import { actionLabel, deviationLabel, growthTone } from "./row-copy";
 
 export type EditableField = "code" | "name" | "investedCents" | "currentCents" | "targetBps";
+/** Which layout renders an editor, so the table and the deck never share a DOM id. */
+export type EditableLayout = "table" | "deck";
 
 type FundsTableProps = {
   rows: PortfolioRow[];
@@ -18,7 +20,7 @@ type FundsTableProps = {
   caption: string;
   /** Custom portfolios edit values in place; the sample stays read-only. */
   editing: boolean;
-  renderInput: (row: PortfolioRow, field: EditableField) => ReactNode;
+  renderInput: (row: PortfolioRow, field: EditableField, layout: EditableLayout) => ReactNode;
   renderDelete: (row: PortfolioRow) => ReactNode;
   /** The "Desvío" header hint: how to read the signed values. */
   deviationHelp: string;
@@ -75,7 +77,8 @@ export function FundsTable({ rows, totals, transferCount, copy, fmt, label, capt
 
   return (
     <Table label={label} containerDescribedBy="portfolio-table-caption" containerClassName="w-full">
-      <caption id="portfolio-table-caption" className="sr-only">{caption}</caption>
+      {/* The deviation help lives here, out of the header text, so the column keeps its short name and the help is still announced. */}
+      <caption id="portfolio-table-caption" className="sr-only">{caption}<span id="portfolio-deviation-help"> {deviationHelp}</span></caption>
       <TableHeader sticky={false}>
         <TableRow>
           {headers.map((header) => {
@@ -85,9 +88,10 @@ export function FundsTable({ rows, totals, transferCount, copy, fmt, label, capt
                 key={header.key}
                 align={header.align ?? "start"}
                 aria-sort={direction === "asc" ? "ascending" : direction === "desc" ? "descending" : "none"}
-                // Header labels may wrap onto two lines at md widths so the eight columns fit beside the Actions column.
+                // Header labels may wrap onto two lines at lg widths so the eight columns fit beside the Actions column.
                 className={cn("font-medium whitespace-normal text-secondary-foreground", header.className)}
                 title={header.key === "differencePp" ? deviationHelp : undefined}
+                aria-describedby={header.key === "differencePp" ? "portfolio-deviation-help" : undefined}
               >
                 <TableSortButton direction={direction} align={header.align ?? "start"} onClick={() => toggleSort(header.key)} className="whitespace-normal">
                   {header.label}
@@ -106,18 +110,18 @@ export function FundsTable({ rows, totals, transferCount, copy, fmt, label, capt
             <TableRow key={row.id}>
               <TableRowHeader className="py-4">
                 <div className="flex min-w-0 flex-col gap-0.5">
-                  {editing ? renderInput(row, "name") : <span className="font-semibold [overflow-wrap:anywhere]">{row.name}</span>}
-                  {editing ? renderInput(row, "code") : row.code ? <span className="font-mono text-xs font-normal text-tertiary-foreground">{row.code}</span> : null}
+                  {editing ? renderInput(row, "name", "table") : <span className="font-semibold [overflow-wrap:anywhere]">{row.name}</span>}
+                  {editing ? renderInput(row, "code", "table") : row.code ? <span className="font-mono text-xs font-normal text-tertiary-foreground">{row.code}</span> : null}
                 </div>
               </TableRowHeader>
-              <TableCell className={cn(numeric, "text-secondary-foreground")}>{editing ? renderInput(row, "investedCents") : fmt.money(row.investedCents)}</TableCell>
-              <TableCell className={cn(numeric, "font-semibold")}>{editing ? renderInput(row, "currentCents") : fmt.money(row.currentCents)}</TableCell>
+              <TableCell className={cn(numeric, "text-secondary-foreground")}>{editing ? renderInput(row, "investedCents", "table") : fmt.money(row.investedCents)}</TableCell>
+              <TableCell className={cn(numeric, "font-semibold")}>{editing ? renderInput(row, "currentCents", "table") : fmt.money(row.currentCents)}</TableCell>
               <TableCell className={numeric}>
                 <span className={cn("block font-semibold", growthTone(row.growthCents))}>{fmt.signedMoney(row.growthCents)}</span>
                 <span className={cn("block text-xs", growthTone(row.growthCents))}>{row.growthPercent === null ? "—" : fmt.percent(row.growthPercent, true)}</span>
               </TableCell>
               <TableCell className={cn(numeric)}>{row.currentWeight === null ? "—" : fmt.percent(row.currentWeight)}</TableCell>
-              <TableCell className={cn(numeric, "text-secondary-foreground")}>{editing ? renderInput(row, "targetBps") : fmt.targetPercent(row.targetBps)}</TableCell>
+              <TableCell className={cn(numeric, "text-secondary-foreground")}>{editing ? renderInput(row, "targetBps", "table") : fmt.targetPercent(row.targetBps)}</TableCell>
               <TableCell className={cn(numeric, deviation.tone)}>{deviation.text}</TableCell>
               <TableCell className={cn(numeric, action.tone)}>{action.text}</TableCell>
               {editing ? <TableCell align="end" className="w-12">{renderDelete(row)}</TableCell> : null}
