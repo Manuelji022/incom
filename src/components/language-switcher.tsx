@@ -63,6 +63,7 @@ export function LanguageSwitcher({ locale, label, onBeforeLanguageChange, submit
           aria-pressed={locale === "en"}
           onClick={() => changeLanguage("en")}
           type="button"
+          className="before:-left-2 before:right-0 min-[390px]:before:-left-3"
         >
           EN
         </Button>
@@ -72,6 +73,7 @@ export function LanguageSwitcher({ locale, label, onBeforeLanguageChange, submit
           aria-pressed={locale === "es"}
           onClick={() => changeLanguage("es")}
           type="button"
+          className="before:left-0 before:-right-2 min-[390px]:before:-left-[3px]"
         >
           ES
         </Button>

@@ -44,8 +44,9 @@ const buttonVariants = cva(
 // These variants own the complete surface, so they don't inherit the default
 // button padding, hover background, or focus ring.
 const standaloneVariants = {
-  language: "min-h-10 rounded-sm px-2 py-2 text-secondary-foreground underline-offset-4 hover:underline aria-pressed:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus",
-  menu: "inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus",
+  // The ::before layer is an invisible hit-area extension: the visual box stays at Paper's size.
+  language: "relative min-h-10 rounded-sm px-2 py-2 text-secondary-foreground underline-offset-4 hover:underline aria-pressed:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus before:absolute before:inset-y-[-2px] before:content-['']",
+  menu: "inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md transition-transform duration-150 ease-out active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus",
   disclosure: "flex w-full cursor-pointer items-center justify-between gap-3 text-start text-sm",
   scenario: [
     "flex h-full w-full cursor-pointer flex-col items-start justify-between gap-2 rounded-lg border border-border-default bg-card px-3 py-3 text-start transition-colors hover:bg-component-hover",

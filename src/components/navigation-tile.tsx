@@ -27,7 +27,7 @@ export function NavTile({
       onNavigate={onNavigate}
       aria-current={current ? "page" : undefined}
       className={cn(
-        "group flex min-h-[216px] flex-col justify-between gap-6 rounded-card bg-card p-6 outline-none transition-shadow duration-200 ease-out motion-reduce:transition-none",
+        "group flex min-h-[216px] flex-col justify-between gap-6 rounded-card bg-card p-6 transition-shadow duration-200 ease-out motion-reduce:transition-none",
         "shadow-[0_0_0_1px_var(--color-border-subtle),0_8px_24px_-12px_var(--color-border-default)]",
         "hover:shadow-[0_0_0_1px_var(--color-border-subtle),0_16px_48px_-12px_var(--color-control-border)]",
         "focus-visible:shadow-[0_0_0_2px_var(--color-page),0_0_0_4px_var(--color-primary-foreground)]",
@@ -61,7 +61,7 @@ export function ProjectionPreview({ text, value }: { text: string | null; value:
     <span className="flex h-20 w-full flex-col justify-end gap-2">
       <span className="text-caption leading-[18px] font-medium text-secondary-foreground">{text}</span>
       {value ? (
-        <span className="text-stat leading-[30px] font-semibold tracking-[-0.03em] text-primary-foreground underline decoration-outlook-high-marker decoration-[6px] underline-offset-[3px]">
+        <span className="text-stat leading-[30px] font-semibold tracking-[-0.03em] text-primary-foreground tabular-nums underline decoration-outlook-high-marker decoration-[6px] underline-offset-[3px]">
           {value}
         </span>
       ) : null}
