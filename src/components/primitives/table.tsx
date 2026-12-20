@@ -5,7 +5,6 @@ import { Input } from "@/components/primitives/input";
 import { cn } from "@/lib/utils";
 
 type TableAlign = "start" | "center" | "end";
-type TableSortDirection = "asc" | "desc" | false;
 
 const alignClasses: Record<TableAlign, string> = {
   start: "text-start",
@@ -194,78 +193,6 @@ function TableRowHeader({ align = "start", sticky, divider, numeric, className =
   );
 }
 
-function SortIcon({ direction }: { direction: TableSortDirection }) {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="size-3.5 shrink-0">
-      {direction === "asc" ? <path d="M8 12.5v-9m-3.5 3.5L8 3.5 11.5 7" /> : null}
-      {direction === "desc" ? <path d="M8 3.5v9m-3.5-3.5L8 12.5 11.5 9" /> : null}
-      {direction === false ? <path d="m5 6 3-3 3 3m-6 4 3 3 3-3" /> : null}
-    </svg>
-  );
-}
-
-type TableSortButtonProps = Omit<ComponentProps<"button">, "children"> & {
-  children: ReactNode;
-  direction: TableSortDirection;
-  align?: TableAlign;
-};
-
-/**
- * Header button that toggles sorting. The idle indicator only appears on hover or
- * keyboard focus for devices that can hover, so narrow touch layouts stay clean;
- * the active direction is always shown.
- */
-function TableSortButton({ children, direction, align = "start", className = "", type = "button", ...props }: TableSortButtonProps) {
-  return (
-    <Button
-      variant="unstyled"
-      data-slot="table-sort-button"
-      type={type}
-      className={cn(
-        "group/sort -mx-1.5 inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-sm px-1.5 whitespace-nowrap text-inherit transition-colors",
-        "hover:bg-transparent-hover hover:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-border-focus",
-        direction && "text-primary-foreground",
-        align === "end" && "flex-row-reverse",
-        className,
-      )}
-      {...props}
-    >
-      <span>{children}</span>
-      <span
-        aria-hidden="true"
-        className={cn(
-          "inline-flex",
-          direction
-            ? "text-brand-foreground"
-            : "hidden text-tertiary-foreground opacity-0 transition-opacity [@media(hover:hover)]:inline-flex group-hover/sort:opacity-100 group-focus-visible/sort:opacity-100",
-        )}
-      >
-        <SortIcon direction={direction} />
-      </span>
-    </Button>
-  );
-}
-
-type TableHeaderHintProps = {
-  id: string;
-  children: string;
-};
-
-/** Info glyph with a hover tooltip; the text is also exposed to assistive tech via `id`. */
-function TableHeaderHint({ id, children }: TableHeaderHintProps) {
-  return (
-    <>
-      <span aria-hidden="true" className="ms-1 inline-flex cursor-help align-middle text-tertiary-foreground" title={children}>
-        <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5">
-          <circle cx="8" cy="8" r="6.25" />
-          <path d="M8 7v4m0-6h.01" />
-        </svg>
-      </span>
-      <span id={id} className="sr-only">{children}</span>
-    </>
-  );
-}
-
 type TableCellInputProps = Omit<ComponentProps<"input">, "type"> & {
   align?: TableAlign;
   /** Opens the decimal keypad on touch devices. */
@@ -316,9 +243,7 @@ export {
   TableFooter,
   TableHead,
   TableHeader,
-  TableHeaderHint,
   TableRow,
   TableRowHeader,
-  TableSortButton,
 };
-export type { TableAlign, TableCellInputProps, TableSortDirection };
+export type { TableAlign, TableCellInputProps };

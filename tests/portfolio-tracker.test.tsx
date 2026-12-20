@@ -32,33 +32,28 @@ afterEach(() => {
 });
 
 describe("portfolio tracker interactions", () => {
-  it("shows allocation below the table without a visibility toggle", async () => {
+  it("shows the layers comparison and no visibility toggle for it", async () => {
     renderTracker();
     await screen.findByRole("row", { name: /MOCK-GLOBAL/ });
-
-    const tableRegion = screen.getByRole("region", { name: /Portfolio table/ });
-    const distribution = screen.getByRole("region", { name: "Portfolio allocation" });
-    expect(tableRegion.compareDocumentPosition(distribution) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Show allocation" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Hide allocation" })).toBeNull();
-    expect(distribution.querySelectorAll("li")).toHaveLength(3);
-    expect(screen.getByRole("heading", { name: "Portfolio allocation" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Layers" })).toBeTruthy();
+    expect(screen.getAllByText("Northstar Global Equity").length).toBeGreaterThan(0);
   });
 
-  it("preserves long fund names in the allocation chart and mirrors target markers", async () => {
+  it("preserves long fund names in the weight meter and mirrors target markers", async () => {
     const name = "International sustainability and emerging markets investment fund";
     localStorage.setItem(PORTFOLIO_STORAGE_KEY, JSON.stringify({
       version: 2, mode: "custom", funds: [{ id: "long-name", code: "LONG", name, investedCents: 10000, currentCents: 12000, targetBps: 4000 }],
     }));
     renderTracker();
-    const chart = await screen.findByRole("img", { name: `${name}: Current 100.00%, Target 40.00%` });
-    expect(chart.parentElement?.textContent).toContain(name);
-    const marker = chart.lastElementChild as HTMLElement;
+    const meter = await screen.findByRole("img", { name: `${name}: 100.0%, 40%` });
+    expect(screen.getAllByText(name).length).toBeGreaterThan(0);
+    const marker = meter.lastElementChild as HTMLElement;
     expect(marker.style.insetInlineStart).toContain("40%");
-    expect(marker.style.left).toBe("");
   });
 
-  it("shows three sample funds, replaces them on the first add, sorts, edits and deletes", async () => {
+  it("shows three sample funds, replaces them on the first add, edits and deletes", async () => {
     const user = userEvent.setup();
     renderTracker();
     expect(await screen.findByText(/adding your first fund replaces these three examples/i)).toBeTruthy();
@@ -69,7 +64,6 @@ describe("portfolio tracker interactions", () => {
     await addFund(user, { code: "ALPHA", name: "Alpha Fund" });
     expect((await screen.findByRole("textbox", { name: "Code, ALPHA" }) as HTMLInputElement).value).toBe("ALPHA");
     expect(screen.queryByRole("row", { name: /MOCK-GLOBAL/ })).toBeNull();
-    expect(screen.getAllByText("+20.00%")).toHaveLength(2);
     await user.click(screen.getByRole("button", { name: "Add fund" }));
     await user.type(screen.getByRole("textbox", { name: "Fund code (optional)" }), "BETA");
     await user.type(screen.getByRole("textbox", { name: "Fund name" }), "Beta Fund");
@@ -77,17 +71,12 @@ describe("portfolio tracker interactions", () => {
     await user.type(screen.getByRole("textbox", { name: "Current (€)" }), "0");
     await user.type(screen.getByRole("textbox", { name: "Target (%)" }), "0");
     await user.click(screen.getAllByRole("button", { name: "Add fund" }).at(-1)!);
-    const currentValueSort = screen.getByRole("button", { name: /Current value/ });
-    await user.click(currentValueSort);
-    expect(screen.getAllByRole("textbox", { name: /^Code,/ }).map((input) => (input as HTMLInputElement).value)[0]).toBe("ALPHA");
-    await user.click(currentValueSort);
-    expect(screen.getAllByRole("textbox", { name: /^Code,/ }).map((input) => (input as HTMLInputElement).value)[0]).toBe("BETA");
     expect(screen.getByRole("row", { name: /Alpha Fund/ })).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Delete ALPHA" }));
+    await user.click(screen.getAllByRole("button", { name: "Delete ALPHA" })[0]!);
     expect(screen.getByRole("alertdialog", { name: "Delete this fund?" })).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     expect(screen.getByRole("textbox", { name: "Code, ALPHA" })).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Delete ALPHA" }));
+    await user.click(screen.getAllByRole("button", { name: "Delete ALPHA" })[0]!);
     await user.click(screen.getByRole("button", { name: "Delete", exact: true }));
     expect(screen.queryByRole("textbox", { name: "Code, ALPHA" })).toBeNull();
     expect(screen.getByRole("button", { name: "Undo delete" })).toBeTruthy();
@@ -102,22 +91,18 @@ describe("portfolio tracker interactions", () => {
     await addFund(user, { code: "", name: "Uncoded Fund" });
     expect(screen.getByRole("textbox", { name: "Fund, Uncoded Fund" })).toBeTruthy();
     expect(screen.queryByRole("textbox", { name: /^Code,/ })).toBeNull();
-    expect(screen.queryByRole("columnheader", { name: "Code" })).toBeNull();
     await waitFor(() => expect(JSON.parse(localStorage.getItem(PORTFOLIO_STORAGE_KEY) ?? "{}").funds[0].code).toBe(""));
     await addFund(user, { code: "BETA", name: "Beta Fund" });
-    expect(screen.getByRole("columnheader", { name: "Code" })).toBeTruthy();
     expect(screen.getAllByRole("textbox", { name: /^Code,/ })).toHaveLength(2);
   });
 
-  it("keeps the fund name as the first, sticky row header", async () => {
+  it("keeps the fund name as the first row header", async () => {
     renderTracker();
     const row = await screen.findByRole("row", { name: /MOCK-GLOBAL/ });
     const rowHeader = row.firstElementChild as HTMLElement;
     expect(rowHeader.tagName).toBe("TH");
     expect(rowHeader.getAttribute("scope")).toBe("row");
-    expect(rowHeader.textContent).toBe("Northstar Global Equity");
-    expect(rowHeader.className).toContain("sticky");
-    expect((row.children[1] as HTMLElement).className).not.toContain("sticky");
+    expect(rowHeader.textContent).toContain("Northstar Global Equity");
   });
 
   it("loads committed values on mount and persists edits without resetting stored data", async () => {
@@ -185,12 +170,11 @@ describe("portfolio tracker interactions", () => {
     expect(screen.queryByText("Enter a target from 0% to 100%, with up to two decimal places.")).toBeNull();
   });
 
-  it("exposes calculation help through the focusable column header", async () => {
+  it("exposes calculation help on the deviation column header", async () => {
     renderTracker();
     await screen.findByRole("row", { name: /MOCK-GLOBAL/ });
-    const difference = screen.getByRole("button", { name: "Difference (€)" });
-    expect(difference.getAttribute("aria-describedby")).toBe("portfolio-help-differenceCents");
-    expect(document.getElementById("portfolio-help-differenceCents")?.textContent).toContain("Positive euro difference means overweight.");
+    const deviation = screen.getByRole("columnheader", { name: "Deviation" });
+    expect(deviation.getAttribute("title")).toContain("Positive pp means this position needs more weight");
   });
 
   it("restores focus to the add trigger after cancel and successful add", async () => {
