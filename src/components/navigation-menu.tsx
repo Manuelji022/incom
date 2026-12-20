@@ -158,7 +158,7 @@ export function NavigationMenu({ locale }: { locale: Locale }) {
                 {group.icon}
                 {group.title}
               </h3>
-              <ul className={`grid gap-4 ${group.columns}`}>
+              <ul className={`grid flex-1 gap-4 ${group.columns}`}>
                 {group.tiles.map((tile, index) => (
                   <li key={tile.href} className="navigation-tile" style={{ "--i": groupIndex * 2 + index } as CSSProperties}>
                     <NavTile
