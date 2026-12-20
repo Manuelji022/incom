@@ -47,12 +47,12 @@ export function TargetResults({ result, locale, currency, text, targetText: t }:
         {summaryMetrics.map(([label, value]) => (
           <div
             key={label}
-            className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,45%)] items-baseline gap-x-4 gap-y-1 py-3 lg:flex lg:flex-col lg:gap-0 lg:px-3"
+            className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 py-3 lg:flex lg:flex-col lg:gap-0 lg:px-3"
           >
             <dt className="min-h-5 text-xs leading-normal text-secondary-foreground lg:grid lg:min-h-[2lh] lg:content-end">
               {label}
             </dt>
-            <dd className="min-w-0 text-end [overflow-wrap:anywhere] text-base font-semibold leading-7 tracking-[-0.025em] tabular-nums text-primary-foreground lg:text-start lg:text-[clamp(1rem,5vw,1.25rem)]">
+            <dd className="min-w-0 whitespace-nowrap text-end text-base font-semibold leading-7 tracking-[-0.025em] tabular-nums text-primary-foreground lg:text-start lg:text-[clamp(1rem,5vw,1.25rem)]">
               {money(value)}
             </dd>
           </div>

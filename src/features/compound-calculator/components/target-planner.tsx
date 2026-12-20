@@ -171,7 +171,7 @@ export function TargetPlanner({ locale, text, targetText: t, saveRef, onStatusCh
             aria-expanded={!collapsed}
             aria-controls="target-planner-fields"
             onClick={() => setCollapsed((value) => !value)}
-            className={`min-h-11 shrink-0 lg:min-h-8 lg:px-2 ${collapsed ? "lg:absolute lg:start-(--frame-pad) lg:top-5 lg:z-20" : ""}`}
+            className={`min-h-11 shrink-0 lg:min-h-8 lg:px-2 lg:before:absolute lg:before:-inset-1 lg:before:content-[''] ${collapsed ? "lg:absolute lg:start-(--frame-pad) lg:top-5 lg:z-20" : "lg:relative"}`}
           >
             <span className="lg:hidden">{collapsed ? text.sidebar.edit : text.sidebar.hide}</span>
             <span aria-hidden="true" className={`panel-collapse-icon size-4 bg-current [mask-image:url('/assets/svgs/panel-left.svg')] [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain] ${collapsed ? "rotate-180" : ""}`} />

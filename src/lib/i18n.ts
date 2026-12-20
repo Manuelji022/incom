@@ -139,7 +139,7 @@ const dictionaries = {
       total: "Total value",
       tipGrowth: "Growth",
       tipInvested: "Total invested",
-      tipToday: "Today's money",
+      tipToday: "Today’s money",
     },
     scenarios: {
       title: "Scenarios at a glance",
