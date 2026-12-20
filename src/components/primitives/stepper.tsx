@@ -71,7 +71,7 @@ function Stepper({
   const classes = sizeClasses[size];
   const button =
     `flex shrink-0 items-center justify-center rounded-full border border-border-default leading-none text-primary-foreground transition-[background-color,transform] duration-150 ease-out touch-manipulation ` +
-    `hover:bg-component-hover active:scale-[0.94] active:bg-component-active disabled:pointer-events-none disabled:text-disabled-foreground ` +
+    `hover:bg-component-hover active:scale-[0.97] active:bg-component-active disabled:pointer-events-none disabled:text-disabled-foreground ` +
     `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus ${classes.button}`;
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {

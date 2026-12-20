@@ -86,7 +86,9 @@ const tokenBox =
   "relative isolate inline-flex items-baseline whitespace-nowrap rounded-sm px-[0.08em] leading-none bg-transparent " +
   "transition-[background-color,color] duration-150 ease-out touch-manipulation hover:bg-transparent-hover " +
   "after:pointer-events-none after:absolute after:inset-x-[0.08em] after:bottom-0 after:-z-10 " +
-  "after:transition-[background-color] after:duration-(--duration-recolor) after:ease-out";
+  "after:transition-[background-color] after:duration-(--duration-recolor) after:ease-out " +
+  // Invisible hit area: 28px tall at marker size. 3px per side keeps a gap to the neighbouring line (29.92px pitch).
+  "before:absolute before:-inset-x-2.5 before:-inset-y-[3px] before:content-['']";
 // Paper's assumptions chip: a gray pill, 44px tall (36px on small screens), 12px side padding, text in the row's ink.
 // It keeps the value's own colour for errors (no marker) so an invalid chip reads as danger without an outlook tint.
 const pillBox = (error?: string) =>
@@ -358,13 +360,13 @@ function StepperCard({
 
   const primary = coarse && onNext ? { label: nextLabel, action: onNext } : { label: doneLabel, action: onClose };
   const placement = coarse
-    ? "fixed inset-x-3 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-[26rem]"
-    : "fixed z-50";
+    ? "fixed inset-x-3 bottom-[max(1rem,env(safe-area-inset-bottom))] z-(--z-sheet) mx-auto max-w-[26rem]"
+    : "fixed z-(--z-popover)";
 
   // Portalled: the sentence is a <p>, which can't contain the card's <div> and <h2>.
   return createPortal(
     <>
-      {coarse ? <div aria-hidden="true" className="fixed inset-0 z-40 bg-transparent-active" /> : null}
+      {coarse ? <div aria-hidden="true" className="fixed inset-0 z-(--z-scrim) bg-transparent-active" /> : null}
       <div
         ref={ref}
         role="dialog"
@@ -378,7 +380,7 @@ function StepperCard({
           <button
             type="button"
             onClick={primary.action}
-            className="h-11 rounded-full bg-brand-solid px-4 text-body-sm font-semibold text-on-brand-solid-foreground touch-manipulation hover:bg-brand-solid-hover active:bg-brand-solid-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus"
+            className="h-11 rounded-full bg-brand-solid px-4 text-body-sm font-semibold text-on-brand-solid-foreground touch-manipulation transition-colors duration-150 ease-out hover:bg-brand-solid-hover active:bg-brand-solid-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus"
           >
             {primary.label}
           </button>

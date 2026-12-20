@@ -380,6 +380,8 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
                   value={values["recurring_contribution.annual_increase_percent"]}
                   onValueChange={(value) => onValueChange("recurring_contribution.annual_increase_percent", value)}
                   suffix="%"
+                  // Caption-size line (18.2px pitch): the largest invisible hit area that does not reach the lines above or below.
+                  className="before:-inset-x-3 before:-inset-y-[2.5px]"
                   {...bounds("recurring_contribution.annual_increase_percent")}
                   error={errors["recurring_contribution.annual_increase_percent"]}
                 />

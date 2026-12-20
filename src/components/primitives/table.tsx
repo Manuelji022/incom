@@ -223,7 +223,9 @@ function TableSortButton({ children, direction, align = "start", className = "",
       data-slot="table-sort-button"
       type={type}
       className={cn(
-        "group/sort -mx-1.5 inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-sm px-1.5 whitespace-nowrap text-inherit transition-colors",
+        // 40px tall on desktop; on touch the 32px box keeps an invisible 40px hit area.
+        "group/sort relative -mx-1.5 inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-sm px-1.5 whitespace-nowrap text-inherit transition-colors md:min-h-10",
+        "pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-1 pointer-coarse:before:content-['']",
         "hover:bg-transparent-hover hover:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-border-focus",
         direction && "text-primary-foreground",
         align === "end" && "flex-row-reverse",
@@ -262,7 +264,8 @@ function TableCellInput({ align = "start", numeric = false, className = "", ...p
       type="text"
       inputMode={numeric ? "decimal" : undefined}
       className={cn(
-        "-mx-2 h-9 w-[calc(100%+1rem)] min-w-0 rounded-md border border-transparent bg-transparent px-2 text-base text-inherit sm:text-sm transition-colors",
+        // Fills its column; on desktop it bleeds 8px so its text lines up with the header while the frame hangs outside.
+        "h-9 w-full min-w-0 rounded-md border border-transparent bg-transparent px-0 text-base text-inherit sm:text-sm transition-colors md:-mx-2 md:w-[calc(100%+1rem)] md:px-2",
         "hover:border-border-default hover:bg-container focus-visible:border-brand-border-focus focus-visible:bg-container focus-visible:ring-2 focus-visible:ring-brand-border-focus/30 focus-visible:outline-none",
         "aria-invalid:border-danger-border-default aria-invalid:bg-danger-subtle",
         numeric && "tabular-nums",

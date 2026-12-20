@@ -54,6 +54,11 @@
 :root {
   color-scheme: light dark;
 
+  /* Stacking scale for overlays: scrim under popovers and sheets. */
+  --z-scrim: 40;
+  --z-popover: 50;
+  --z-sheet: 50;
+
   /* Page margins */
   --page-gutter: clamp(1.25rem, 0.5rem + 2.5vw, 3rem);
   --page-max: 90rem;
@@ -328,6 +333,12 @@ html.light .theme-toggle__icon--sun {
 @layer base {
   * {
     border-color: var(--border-default);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 
   html {
