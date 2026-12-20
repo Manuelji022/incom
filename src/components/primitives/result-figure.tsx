@@ -8,12 +8,13 @@ type ResultFigureProps = Omit<ComponentProps<"span">, "children"> & {
 /**
  * The projected result, as large as its column allows (up to the `figure` token) and never wider.
  * Ticks into place each time `value` changes. Put it inside the heading that explains it.
+ * Pass `className` with a text size (e.g. `text-[88px] md:text-[160px]`) to replace the default `text-figure` token.
  */
 function ResultFigure({ value, className = "", ...props }: ResultFigureProps) {
   // Width per character at this tracking is about 0.6em; shrink below the token when the column is narrower.
   const fit = `min(1em, calc(100cqi / ${(Math.max(value.length, 1) * 0.6).toFixed(2)}))`;
   return (
-    <span data-slot="result-figure" className={`block text-figure @container ${className}`} {...props}>
+    <span data-slot="result-figure" className={`block @container ${className || "text-figure"}`} {...props}>
       <span className="block overflow-hidden" style={{ fontSize: fit }}>
         <span key={value} className="result-figure-tick inline-block tabular-nums">
           {value}

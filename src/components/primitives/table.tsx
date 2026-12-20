@@ -5,7 +5,6 @@ import { Input } from "@/components/primitives/input";
 import { cn } from "@/lib/utils";
 
 type TableAlign = "start" | "center" | "end";
-type TableSortDirection = "asc" | "desc" | false;
 
 const alignClasses: Record<TableAlign, string> = {
   start: "text-start",
@@ -194,6 +193,8 @@ function TableRowHeader({ align = "start", sticky, divider, numeric, className =
   );
 }
 
+type TableSortDirection = "asc" | "desc" | false;
+
 function SortIcon({ direction }: { direction: TableSortDirection }) {
   return (
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="size-3.5 shrink-0">
@@ -246,26 +247,6 @@ function TableSortButton({ children, direction, align = "start", className = "",
   );
 }
 
-type TableHeaderHintProps = {
-  id: string;
-  children: string;
-};
-
-/** Info glyph with a hover tooltip; the text is also exposed to assistive tech via `id`. */
-function TableHeaderHint({ id, children }: TableHeaderHintProps) {
-  return (
-    <>
-      <span aria-hidden="true" className="ms-1 inline-flex cursor-help align-middle text-tertiary-foreground" title={children}>
-        <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5">
-          <circle cx="8" cy="8" r="6.25" />
-          <path d="M8 7v4m0-6h.01" />
-        </svg>
-      </span>
-      <span id={id} className="sr-only">{children}</span>
-    </>
-  );
-}
-
 type TableCellInputProps = Omit<ComponentProps<"input">, "type"> & {
   align?: TableAlign;
   /** Opens the decimal keypad on touch devices. */
@@ -308,6 +289,7 @@ function TableEmpty({ className = "", ...props }: ComponentProps<"div">) {
 
 export {
   Table,
+  TableSortButton,
   TableBody,
   TableCaption,
   TableCell,
@@ -316,9 +298,7 @@ export {
   TableFooter,
   TableHead,
   TableHeader,
-  TableHeaderHint,
   TableRow,
   TableRowHeader,
-  TableSortButton,
 };
 export type { TableAlign, TableCellInputProps, TableSortDirection };
