@@ -11,26 +11,6 @@ type FieldProps = ComponentProps<"div"> & {
   disabled?: boolean;
 };
 
-function FieldSet({ className = "", ...props }: ComponentProps<"fieldset">) {
-  return (
-    <fieldset
-      data-slot="field-set"
-      className={cn("flex min-w-0 flex-col gap-5", className)}
-      {...props}
-    />
-  );
-}
-
-function FieldGroup({ className = "", ...props }: ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="field-group"
-      className={cn("group/field-group flex w-full flex-col gap-5", className)}
-      {...props}
-    />
-  );
-}
-
 const fieldVariants = cva(
   "group/field flex w-full gap-2.5 data-[invalid=true]:text-danger-foreground data-[disabled=true]:opacity-60",
   {
@@ -60,16 +40,6 @@ function Field({
       data-invalid={invalid || undefined}
       data-disabled={disabled || undefined}
       className={cn(fieldVariants({ orientation }), className)}
-      {...props}
-    />
-  );
-}
-
-function FieldContent({ className = "", ...props }: ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="field-content"
-      className={cn("flex min-w-0 flex-1 flex-col gap-2", className)}
       {...props}
     />
   );
@@ -106,5 +76,5 @@ function FieldError({ variant = "default", className = "", ...props }: Component
   );
 }
 
-export { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldSet };
+export { Field, FieldDescription, FieldError, FieldLabel };
 export type { FieldProps, FieldOrientation };

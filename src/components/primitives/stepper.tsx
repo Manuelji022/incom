@@ -116,5 +116,5 @@ function Stepper({
   );
 }
 
-export { Stepper, parseDecimal, stepDecimal };
+export { Stepper };
 export type { StepperProps, StepperSize };

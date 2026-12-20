@@ -118,5 +118,5 @@ function Button({
   );
 }
 
-export { Button, buttonVariants };
+export { Button };
 export type { ButtonProps, ButtonSize, ButtonVariant };
