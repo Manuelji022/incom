@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef, useState } from "react";
+
 import type { PortfolioRow } from "../lib/portfolio";
 import type { PortfolioFormat, PortfolioCopy } from "./portfolio-format";
 
@@ -93,21 +95,47 @@ function Bar({ label, layers, tone, fmt }: { label: string; layers: Layer[]; ton
     <div className="flex items-center gap-3">
       <span className="w-16 shrink-0 text-[13px]/4 font-semibold">{label}</span>
       <div className="flex h-10 min-w-0 flex-1 gap-0.5 overflow-hidden rounded-[10px]">
-        {layers.filter((layer) => layer.weight > 0).map((layer) => {
-          const classes = tone(layer.weight);
-          return (
-            <div
-              key={layer.id}
-              title={layer.name}
-              className={`flex min-w-0 items-center justify-center overflow-hidden text-[13px]/4 font-semibold tabular-nums ${classes.surface} ${classes.text}`}
-              style={{ flexGrow: layer.weight, flexBasis: 0 }}
-            >
-              <span className="sr-only">{layer.name}</span>
-              <span className="px-0 whitespace-nowrap">{fmt.percent(layer.weight)}</span>
-            </div>
-          );
-        })}
+        {layers.filter((layer) => layer.weight > 0).map((layer) => (
+          <BarSegment key={layer.id} layer={layer} classes={tone(layer.weight)} fmt={fmt} />
+        ))}
       </div>
+    </div>
+  );
+}
+
+/**
+ * One bar segment. The visible percentage is shown only when it fits inside the segment, measured on
+ * every resize; otherwise it is hidden (not clipped). The name and the percentage always stay in the
+ * accessible name, so the hidden figure is still announced.
+ */
+function BarSegment({ layer, classes, fmt }: { layer: Layer; classes: { surface: string; text: string }; fmt: PortfolioFormat }) {
+  const segmentRef = useRef<HTMLDivElement>(null);
+  const labelRef = useRef<HTMLSpanElement>(null);
+  const [fits, setFits] = useState(false);
+  const percent = fmt.percent(layer.weight);
+
+  useLayoutEffect(() => {
+    const segment = segmentRef.current;
+    const label = labelRef.current;
+    if (!segment || !label) return;
+    // The label is laid out even when hidden, so its natural width is always available to compare.
+    const measure = () => setFits(label.offsetWidth <= segment.clientWidth);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(segment);
+    return () => observer.disconnect();
+  }, [percent]);
+
+  return (
+    <div
+      ref={segmentRef}
+      title={layer.name}
+      className={`flex min-w-0 items-center justify-center overflow-hidden text-[13px]/4 font-semibold tabular-nums ${classes.surface} ${classes.text}`}
+      style={{ flexGrow: layer.weight, flexBasis: 0 }}
+    >
+      <span className="sr-only">{layer.name}, {percent}</span>
+      <span ref={labelRef} aria-hidden="true" className={`whitespace-nowrap${fits ? "" : " invisible"}`}>{percent}</span>
     </div>
   );
 }
