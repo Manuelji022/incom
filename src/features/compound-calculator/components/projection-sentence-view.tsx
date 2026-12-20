@@ -395,7 +395,7 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
                   onValueChange={(value) => onValueChange("recurring_contribution.annual_increase_percent", value)}
                   suffix="%"
                   format={(raw) => groupDigits(locale, raw)}
-                  // Caption line: on fine pointers the 18.2px pitch only allows an 18px hit area. On touch the note's 24px
+                  // Caption line: on fine pointers the 19px pitch (Paper) only allows an 18px hit area. On touch the note's 24px
                   // line pitch lets the hit area reach the 24px minimum (WCAG 2.5.8) without touching the lines above or below.
                   className="before:-inset-x-3 before:-inset-y-[2.5px] pointer-coarse:before:-inset-y-[5.5px]"
                   {...bounds("recurring_contribution.annual_increase_percent")}
