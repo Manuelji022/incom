@@ -20,7 +20,7 @@ export function RadioGroupItem({ className, ...props }: ComponentProps<typeof Ra
       data-slot="radio-group-item"
       className={cn(
         "flex min-h-9 min-w-0 cursor-pointer items-center justify-center rounded-md px-1.5 text-center text-sm font-medium leading-tight text-secondary-foreground transition-colors hover:bg-component-hover hover:text-primary-foreground",
-        "data-checked:bg-brand-subtle data-checked:text-on-brand-subtle-foreground data-checked:font-semibold data-checked:shadow-default data-checked:ring-1 data-checked:ring-brand-border-default data-checked:hover:bg-brand-subtle data-checked:hover:text-on-brand-subtle-foreground",
+        "data-checked:bg-brand-subtle data-checked:text-on-brand-subtle-foreground data-checked:font-semibold data-checked:ring-1 data-checked:ring-brand-border-default data-checked:hover:bg-brand-subtle data-checked:hover:text-on-brand-subtle-foreground",
         "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-border-focus disabled:cursor-not-allowed disabled:opacity-50 forced-colors:data-checked:outline forced-colors:data-checked:outline-2",
         className,
       )}

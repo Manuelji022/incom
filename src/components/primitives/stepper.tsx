@@ -42,7 +42,7 @@ type StepperProps = Omit<ComponentProps<"input">, "value" | "defaultValue" | "on
 };
 
 const sizeClasses: Record<StepperSize, { root: string; button: string; field: string }> = {
-  md: { root: "gap-2", button: "size-11 text-xl", field: "h-11 text-stat" },
+  md: { root: "gap-2", button: "size-11 text-2xl", field: "h-11 text-stat" },
   lg: { root: "gap-3", button: "size-12 text-2xl", field: "h-14 text-stat" },
 };
 
