@@ -88,6 +88,9 @@ export function NavigationMenu({ locale }: { locale: Locale }) {
       title: t.calculators,
       icon: <CalculatorIcon />,
       columns: "sm:grid-cols-2",
+      // Tile pairing matches Paper: "Projection / Plan your investment target" opens ?mode=target, and
+      // "Compound interest / See how your investment could grow" opens the projection page. The saved-projection
+      // preview sits under the target tile by design. Not a bug: no behaviour change, do not swap the hrefs.
       tiles: [
         {
           href: `/${locale}?mode=target`,

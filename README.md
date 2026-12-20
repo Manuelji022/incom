@@ -12,6 +12,13 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000) to view the app.
 
+## Configuration
+
+Copy `.env.example` to `.env.local` and set these variables:
+
+- `OLIVE_CAP_API_URL` (required): base URL of the compound-interest API, for example `https://incom-api.manuelji.dev/api/v1`. Projection and target calculations are sent to this external API host. Without it every recalculation fails with a 502 and the page stays on the example data.
+- `SITE_URL` (optional): public origin used for canonical URLs, hreflang, the sitemap and Open Graph. Defaults to `https://olive-capital.manuelji.dev`. Set it for previews or local runs.
+
 ## Project structure
 
 ```text
