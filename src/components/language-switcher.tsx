@@ -54,7 +54,7 @@ export function LanguageSwitcher({ locale, label, onBeforeLanguageChange, submit
     <div className="relative">
       <div
         aria-label={label}
-        className="flex items-center gap-1 font-mono text-code-sm"
+        className="flex items-center gap-1 font-mono text-caption"
         role="group"
       >
         <Button
