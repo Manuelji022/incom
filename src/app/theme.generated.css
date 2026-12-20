@@ -2,33 +2,33 @@
 
 :root {
   /* Primitives */
-  --sand-0: #FFFFFF;
-  --sand-50: #FBF7F2;
-  --sand-100: #F1EBE3;
-  --sand-150: #E8E1D7;
-  --sand-200: #DED6CA;
-  --sand-400: #B9B0A5;
-  --sand-600: #6A635B;
-  --sand-800: #2E2A25;
-  --sand-850: #403A34;
-  --sand-950: #1A1714;
-  --night-50: #F5F0E9;
-  --night-100: #E3DDD4;
-  --night-150: #D2CBC1;
-  --night-300: #B0A89D;
-  --night-500: #6A635B;
-  --night-750: #3C3630;
-  --night-800: #322D27;
-  --night-850: #28241F;
-  --night-900: #1D1A17;
-  --night-950: #141210;
-  --night-1000: #0F0D0B;
-  --ink-a06: #1A17140F;
-  --ink-a08: #1A171414;
-  --ink-a10: #1A17141A;
-  --ink-a12: #1A17141F;
-  --ink-a20: #1A171433;
-  --ink-a50: #1A171480;
+  --gray-0: #FFFFFF;
+  --gray-50: #FAFAFA;
+  --gray-100: #F2F2F2;
+  --gray-150: #EBEBEB;
+  --gray-200: #E6E6E6;
+  --gray-400: #A8A8A8;
+  --gray-600: #4D4D4D;
+  --gray-800: #383838;
+  --gray-850: #454545;
+  --gray-950: #171717;
+  --dark-gray-50: #EDEDED;
+  --dark-gray-100: #DEDEDE;
+  --dark-gray-150: #C9C9C9;
+  --dark-gray-300: #A1A1A1;
+  --dark-gray-500: #878787;
+  --dark-gray-750: #2E2E2E;
+  --dark-gray-800: #292929;
+  --dark-gray-850: #1F1F1F;
+  --dark-gray-900: #1A1A1A;
+  --dark-gray-950: #111111;
+  --dark-gray-1000: #0A0A0A;
+  --black-a06: #0000000F;
+  --black-a08: #00000014;
+  --black-a10: #0000001A;
+  --black-a12: #0000001F;
+  --black-a20: #00000033;
+  --black-a50: #00000080;
   --white-a06: #FFFFFF0F;
   --white-a08: #FFFFFF14;
   --white-a12: #FFFFFF1F;
@@ -37,8 +37,6 @@
   --white-a45: #FFFFFF73;
   --cobalt-300: #9DB3F2;
   --cobalt-600: #3D63C9;
-  --school-bus-500: #FFC300;
-  --school-bus-700: #8A6400;
   --fern-300: #6CC596;
   --fern-600: #24734A;
   --amber-300: #E8A54B;
@@ -54,31 +52,33 @@
   --crimson-border: #D98C97;
   --crimson-border-dark: #7A3440;
   --crimson-950: #3A1D22;
+  --school-bus-500: #FFC300;
+  --school-bus-700: #8A6400;
 
   /* Roles: light, dark */
-  --page: light-dark(var(--sand-50), var(--night-950));
-  --shell: light-dark(var(--sand-50), var(--night-950));
-  --container: light-dark(var(--sand-0), var(--night-900));
-  --card: light-dark(var(--sand-0), var(--night-900));
-  --sunken: light-dark(var(--sand-100), var(--night-1000));
-  --component: light-dark(var(--sand-100), var(--night-850));
-  --component-hover: light-dark(var(--sand-150), var(--night-800));
-  --component-active: light-dark(var(--sand-200), var(--night-750));
-  --transparent-hover: light-dark(var(--ink-a06), var(--white-a06));
-  --transparent-active: light-dark(var(--ink-a10), var(--white-a12));
-  --disabled: light-dark(var(--sand-100), var(--night-850));
-  --primary-foreground: light-dark(var(--sand-950), var(--night-50));
-  --secondary-foreground: light-dark(var(--sand-600), var(--night-300));
-  --tertiary-foreground: light-dark(var(--sand-600), var(--night-300));
-  --disabled-foreground: light-dark(var(--sand-400), var(--night-500));
-  --brand-solid: light-dark(var(--sand-950), var(--night-50));
-  --brand-solid-hover: light-dark(var(--sand-800), var(--night-100));
-  --brand-solid-active: light-dark(var(--sand-850), var(--night-150));
-  --brand-subtle: light-dark(var(--sand-150), var(--night-800));
-  --brand-subtle-hover: light-dark(var(--sand-200), var(--night-750));
-  --brand-foreground: light-dark(var(--sand-950), var(--night-50));
-  --on-brand-solid-foreground: light-dark(var(--sand-50), var(--sand-950));
-  --on-brand-subtle-foreground: light-dark(var(--sand-950), var(--night-50));
+  --page: light-dark(var(--gray-50), var(--dark-gray-950));
+  --shell: light-dark(var(--gray-50), var(--dark-gray-950));
+  --container: light-dark(var(--gray-0), var(--dark-gray-900));
+  --card: light-dark(var(--gray-0), var(--dark-gray-900));
+  --sunken: light-dark(var(--gray-100), var(--dark-gray-1000));
+  --component: light-dark(var(--gray-100), var(--dark-gray-900));
+  --component-hover: light-dark(var(--gray-150), var(--dark-gray-850));
+  --component-active: light-dark(var(--gray-200), var(--dark-gray-800));
+  --transparent-hover: light-dark(var(--black-a06), var(--white-a06));
+  --transparent-active: light-dark(var(--black-a10), var(--white-a12));
+  --disabled: light-dark(var(--gray-100), var(--dark-gray-900));
+  --primary-foreground: light-dark(var(--gray-950), var(--dark-gray-50));
+  --secondary-foreground: light-dark(var(--gray-600), var(--dark-gray-300));
+  --tertiary-foreground: light-dark(var(--gray-600), var(--dark-gray-300));
+  --disabled-foreground: light-dark(var(--gray-400), var(--dark-gray-500));
+  --brand-solid: light-dark(var(--gray-950), var(--dark-gray-50));
+  --brand-solid-hover: light-dark(var(--gray-800), var(--dark-gray-100));
+  --brand-solid-active: light-dark(var(--gray-850), var(--dark-gray-150));
+  --brand-subtle: light-dark(var(--gray-150), var(--dark-gray-800));
+  --brand-subtle-hover: light-dark(var(--gray-200), var(--dark-gray-750));
+  --brand-foreground: light-dark(var(--gray-950), var(--dark-gray-50));
+  --on-brand-solid-foreground: light-dark(var(--gray-50), var(--dark-gray-950));
+  --on-brand-subtle-foreground: light-dark(var(--gray-950), var(--dark-gray-50));
   --positive-foreground: light-dark(var(--fern-600), var(--fern-300));
   --warning-foreground: light-dark(var(--amber-700), var(--amber-300));
   --danger-solid: light-dark(var(--crimson-600), var(--crimson-400));
@@ -86,27 +86,27 @@
   --danger-solid-active: light-dark(var(--crimson-800), var(--crimson-500));
   --danger-subtle: light-dark(var(--crimson-50), var(--crimson-950));
   --danger-foreground: light-dark(var(--crimson-600), var(--crimson-300));
-  --on-danger-solid-foreground: light-dark(var(--sand-0), var(--sand-950));
-  --border-subtle: light-dark(var(--ink-a08), var(--white-a08));
-  --border-default: light-dark(var(--ink-a12), var(--white-a14));
-  --border-strong: light-dark(var(--ink-a20), var(--white-a24));
-  --control-border: light-dark(var(--ink-a50), var(--white-a45));
-  --brand-border-default: light-dark(var(--sand-950), var(--night-50));
-  --brand-border-subtle: light-dark(var(--ink-a20), var(--white-a24));
-  --brand-border-focus: light-dark(var(--sand-950), var(--night-50));
+  --on-danger-solid-foreground: light-dark(var(--gray-0), var(--dark-gray-950));
+  --border-subtle: light-dark(var(--black-a08), var(--white-a08));
+  --border-default: light-dark(var(--black-a12), var(--white-a14));
+  --border-strong: light-dark(var(--black-a20), var(--white-a24));
+  --control-border: light-dark(var(--black-a50), var(--white-a45));
+  --brand-border-default: light-dark(var(--gray-950), var(--dark-gray-50));
+  --brand-border-subtle: light-dark(var(--black-a20), var(--white-a24));
+  --brand-border-focus: light-dark(var(--gray-950), var(--dark-gray-50));
   --danger-border-default: light-dark(var(--crimson-border), var(--crimson-border-dark));
   --outlook-low-solid: light-dark(var(--cobalt-600), var(--cobalt-600));
-  --outlook-low-on-solid: light-dark(var(--sand-0), var(--sand-0));
+  --outlook-low-on-solid: light-dark(var(--gray-0), var(--gray-0));
   --outlook-low-foreground: light-dark(var(--cobalt-600), var(--cobalt-300));
-  --outlook-expected-solid: light-dark(var(--school-bus-500), var(--school-bus-500));
-  --outlook-expected-on-solid: light-dark(var(--sand-950), var(--sand-950));
-  --outlook-expected-foreground: light-dark(var(--school-bus-700), var(--school-bus-500));
-  --outlook-high-solid: light-dark(var(--fern-600), var(--fern-600));
-  --outlook-high-on-solid: light-dark(var(--sand-0), var(--sand-0));
-  --outlook-high-foreground: light-dark(var(--fern-600), var(--fern-300));
+  --outlook-expected-solid: light-dark(var(--fern-600), var(--fern-600));
+  --outlook-expected-on-solid: light-dark(var(--gray-0), var(--gray-0));
+  --outlook-expected-foreground: light-dark(var(--fern-600), var(--fern-300));
+  --outlook-high-solid: light-dark(var(--school-bus-500), var(--school-bus-500));
+  --outlook-high-on-solid: light-dark(var(--gray-950), var(--gray-950));
+  --outlook-high-foreground: light-dark(var(--school-bus-700), var(--school-bus-500));
   --outlook-low-marker: light-dark(var(--cobalt-600), var(--cobalt-300));
-  --outlook-expected-marker: light-dark(var(--school-bus-500), var(--school-bus-500));
-  --outlook-high-marker: light-dark(var(--fern-600), var(--fern-300));
+  --outlook-expected-marker: light-dark(var(--fern-600), var(--fern-300));
+  --outlook-high-marker: light-dark(var(--school-bus-500), var(--school-bus-500));
 
   /* Deprecated color aliases */
   --chart-balance: var(--outlook-expected-solid);
@@ -173,7 +173,6 @@
 
   /* Fonts */
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-geist), ui-sans-serif, system-ui, sans-serif; /* deprecated → sans */
 
   /* Type scale */
   --text-caption: 13px;
@@ -196,66 +195,28 @@
   --text-stat--line-height: 1.2;
   --text-stat--letter-spacing: -0.03em;
   --text-stat--font-weight: 600;
-  --text-heading: clamp(28px, 3vw, 40px);
+  --text-heading: 40px;
   --text-heading--line-height: 1.1;
   --text-heading--letter-spacing: -0.035em;
   --text-heading--font-weight: 600;
-  --text-sentence: clamp(26px, 3.6vw, 48px);
+  --text-sentence: 48px;
   --text-sentence--line-height: 1.28;
   --text-sentence--letter-spacing: -0.035em;
   --text-sentence--font-weight: 600;
-  --text-figure: clamp(56px, 13cqi, 196px);
+  --text-figure: 196px;
   --text-figure--line-height: 0.92;
   --text-figure--letter-spacing: -0.055em;
   --text-figure--font-weight: 600;
-  --text-display: clamp(26px, 3.6vw, 48px); /* deprecated → sentence */
-  --text-display--line-height: 1.28;
-  --text-display--letter-spacing: -0.035em;
-  --text-display--font-weight: 600;
-  --text-heading-2: clamp(28px, 3vw, 40px); /* deprecated → heading */
-  --text-heading-2--line-height: 1.1;
-  --text-heading-2--letter-spacing: -0.035em;
-  --text-heading-2--font-weight: 600;
-  --text-heading-3: clamp(28px, 3vw, 40px); /* deprecated → heading */
-  --text-heading-3--line-height: 1.1;
-  --text-heading-3--letter-spacing: -0.035em;
-  --text-heading-3--font-weight: 600;
-  --text-heading-4: clamp(28px, 3vw, 40px); /* deprecated → heading */
-  --text-heading-4--line-height: 1.1;
-  --text-heading-4--letter-spacing: -0.035em;
-  --text-heading-4--font-weight: 600;
-  --text-heading-5: 20px; /* deprecated → title */
-  --text-heading-5--line-height: 1.3;
-  --text-heading-5--letter-spacing: -0.02em;
-  --text-heading-5--font-weight: 600;
-  --text-heading-6: 20px; /* deprecated → title */
-  --text-heading-6--line-height: 1.3;
-  --text-heading-6--letter-spacing: -0.02em;
-  --text-heading-6--font-weight: 600;
-  --text-code: 13px; /* deprecated → caption */
-  --text-code--line-height: 1.4;
-  --text-code--font-weight: 500;
-  --text-code-sm: 13px; /* deprecated → caption */
-  --text-code-sm--line-height: 1.4;
-  --text-code-sm--font-weight: 500;
-  --text-code-xs: 13px; /* deprecated → caption */
-  --text-code-xs--line-height: 1.4;
-  --text-code-xs--font-weight: 500;
 
   /* Radii */
   --radius-sm: 6px;
   --radius-card: 28px;
   --radius-panel: 32px;
   --radius-full: 9999px;
-  --radius-xs: 6px; /* deprecated → sm */
-  --radius-md: 6px; /* deprecated → sm */
-  --radius-lg: 6px; /* deprecated → sm */
-  --radius-xl: 6px; /* deprecated → sm */
 
   /* Shadows */
-  --shadow-raised: 0 0 0 1px var(--border-subtle), 0 8px 24px -12px var(--ink-a12);
-  --shadow-floating: 0 0 0 1px var(--border-subtle), 0 16px 48px -12px var(--ink-a50);
-  --shadow-default: 0 0 0 1px var(--border-subtle), 0 8px 24px -12px var(--ink-a12); /* deprecated → raised */
+  --shadow-raised: 0 0 0 1px var(--border-subtle), 0 8px 24px -12px var(--black-a12);
+  --shadow-floating: 0 0 0 1px var(--border-subtle), 0 16px 48px -12px var(--black-a50);
 
   /* Easing */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);

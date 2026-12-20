@@ -5,33 +5,34 @@ description: Warm, playful product look for a compound-interest planner. The pro
 
 colors:
   # Primitives. Scale names only; components never use these directly.
-  sand-0: "#FFFFFF"
-  sand-50: "#FBF7F2"
-  sand-100: "#F1EBE3"
-  sand-150: "#E8E1D7"
-  sand-200: "#DED6CA"
-  sand-400: "#B9B0A5"
-  sand-600: "#6A635B"
-  sand-800: "#2E2A25"
-  sand-850: "#403A34"
-  sand-950: "#1A1714"
-  night-50: "#F5F0E9"
-  night-100: "#E3DDD4"
-  night-150: "#D2CBC1"
-  night-300: "#B0A89D"
-  night-500: "#6A635B"
-  night-750: "#3C3630"
-  night-800: "#322D27"
-  night-850: "#28241F"
-  night-900: "#1D1A17"
-  night-950: "#141210"
-  night-1000: "#0F0D0B"
-  ink-a06: "#1A17140F"
-  ink-a08: "#1A171414"
-  ink-a10: "#1A17141A"
-  ink-a12: "#1A17141F"
-  ink-a20: "#1A171433"
-  ink-a50: "#1A171480"
+  # Source: Paper file "Olive capital", page "01 · Kitchen sink", artboard 01 Colour.
+  gray-0: "#FFFFFF"
+  gray-50: "#FAFAFA"
+  gray-100: "#F2F2F2"
+  gray-150: "#EBEBEB"
+  gray-200: "#E6E6E6"
+  gray-400: "#A8A8A8"
+  gray-600: "#4D4D4D"
+  gray-800: "#383838"
+  gray-850: "#454545"
+  gray-950: "#171717"
+  dark-gray-50: "#EDEDED"
+  dark-gray-100: "#DEDEDE"
+  dark-gray-150: "#C9C9C9"
+  dark-gray-300: "#A1A1A1"
+  dark-gray-500: "#878787"
+  dark-gray-750: "#2E2E2E"
+  dark-gray-800: "#292929"
+  dark-gray-850: "#1F1F1F"
+  dark-gray-900: "#1A1A1A"
+  dark-gray-950: "#111111"
+  dark-gray-1000: "#0A0A0A"
+  black-a06: "#0000000F"
+  black-a08: "#00000014"
+  black-a10: "#0000001A"
+  black-a12: "#0000001F"
+  black-a20: "#00000033"
+  black-a50: "#00000080"
   white-a06: "#FFFFFF0F"
   white-a08: "#FFFFFF14"
   white-a12: "#FFFFFF1F"
@@ -40,8 +41,6 @@ colors:
   white-a45: "#FFFFFF73"
   cobalt-300: "#9DB3F2"
   cobalt-600: "#3D63C9"
-  school-bus-500: "#FFC300"
-  school-bus-700: "#8A6400"
   fern-300: "#6CC596"
   fern-600: "#24734A"
   amber-300: "#E8A54B"
@@ -57,31 +56,33 @@ colors:
   crimson-border: "#D98C97"
   crimson-border-dark: "#7A3440"
   crimson-950: "#3A1D22"
+  school-bus-500: "#FFC300"
+  school-bus-700: "#8A6400"
 
   light:
-    page: "{colors.sand-50}"
-    shell: "{colors.sand-50}"
-    container: "{colors.sand-0}"
-    card: "{colors.sand-0}"
-    sunken: "{colors.sand-100}"
-    component: "{colors.sand-100}"
-    component-hover: "{colors.sand-150}"
-    component-active: "{colors.sand-200}"
-    transparent-hover: "{colors.ink-a06}"
-    transparent-active: "{colors.ink-a10}"
-    disabled: "{colors.sand-100}"
-    primary-foreground: "{colors.sand-950}"
-    secondary-foreground: "{colors.sand-600}"
-    tertiary-foreground: "{colors.sand-600}"
-    disabled-foreground: "{colors.sand-400}"
-    brand-solid: "{colors.sand-950}"
-    brand-solid-hover: "{colors.sand-800}"
-    brand-solid-active: "{colors.sand-850}"
-    brand-subtle: "{colors.sand-150}"
-    brand-subtle-hover: "{colors.sand-200}"
-    brand-foreground: "{colors.sand-950}"
-    on-brand-solid-foreground: "{colors.sand-50}"
-    on-brand-subtle-foreground: "{colors.sand-950}"
+    page: "{colors.gray-50}"
+    shell: "{colors.gray-50}"
+    container: "{colors.gray-0}"
+    card: "{colors.gray-0}"
+    sunken: "{colors.gray-100}"
+    component: "{colors.gray-100}"
+    component-hover: "{colors.gray-150}"
+    component-active: "{colors.gray-200}"
+    transparent-hover: "{colors.black-a06}"
+    transparent-active: "{colors.black-a10}"
+    disabled: "{colors.gray-100}"
+    primary-foreground: "{colors.gray-950}"
+    secondary-foreground: "{colors.gray-600}"
+    tertiary-foreground: "{colors.gray-600}"
+    disabled-foreground: "{colors.gray-400}"
+    brand-solid: "{colors.gray-950}"
+    brand-solid-hover: "{colors.gray-800}"
+    brand-solid-active: "{colors.gray-850}"
+    brand-subtle: "{colors.gray-150}"
+    brand-subtle-hover: "{colors.gray-200}"
+    brand-foreground: "{colors.gray-950}"
+    on-brand-solid-foreground: "{colors.gray-50}"
+    on-brand-subtle-foreground: "{colors.gray-950}"
     positive-foreground: "{colors.fern-600}"
     warning-foreground: "{colors.amber-700}"
     danger-solid: "{colors.crimson-600}"
@@ -89,52 +90,52 @@ colors:
     danger-solid-active: "{colors.crimson-800}"
     danger-subtle: "{colors.crimson-50}"
     danger-foreground: "{colors.crimson-600}"
-    on-danger-solid-foreground: "{colors.sand-0}"
-    border-subtle: "{colors.ink-a08}"
-    border-default: "{colors.ink-a12}"
-    border-strong: "{colors.ink-a20}"
-    control-border: "{colors.ink-a50}"
-    brand-border-default: "{colors.sand-950}"
-    brand-border-subtle: "{colors.ink-a20}"
-    brand-border-focus: "{colors.sand-950}"
+    on-danger-solid-foreground: "{colors.gray-0}"
+    border-subtle: "{colors.black-a08}"
+    border-default: "{colors.black-a12}"
+    border-strong: "{colors.black-a20}"
+    control-border: "{colors.black-a50}"
+    brand-border-default: "{colors.gray-950}"
+    brand-border-subtle: "{colors.black-a20}"
+    brand-border-focus: "{colors.gray-950}"
     danger-border-default: "{colors.crimson-border}"
     outlook-low-solid: "{colors.cobalt-600}"
-    outlook-low-on-solid: "{colors.sand-0}"
+    outlook-low-on-solid: "{colors.gray-0}"
     outlook-low-foreground: "{colors.cobalt-600}"
-    outlook-expected-solid: "{colors.school-bus-500}"
-    outlook-expected-on-solid: "{colors.sand-950}"
-    outlook-expected-foreground: "{colors.school-bus-700}"
-    outlook-high-solid: "{colors.fern-600}"
-    outlook-high-on-solid: "{colors.sand-0}"
-    outlook-high-foreground: "{colors.fern-600}"
+    outlook-expected-solid: "{colors.fern-600}"
+    outlook-expected-on-solid: "{colors.gray-0}"
+    outlook-expected-foreground: "{colors.fern-600}"
+    outlook-high-solid: "{colors.school-bus-500}"
+    outlook-high-on-solid: "{colors.gray-950}"
+    outlook-high-foreground: "{colors.school-bus-700}"
     outlook-low-marker: "{colors.cobalt-600}"
-    outlook-expected-marker: "{colors.school-bus-500}"
-    outlook-high-marker: "{colors.fern-600}"
+    outlook-expected-marker: "{colors.fern-600}"
+    outlook-high-marker: "{colors.school-bus-500}"
 
   dark:
-    page: "{colors.night-950}"
-    shell: "{colors.night-950}"
-    container: "{colors.night-900}"
-    card: "{colors.night-900}"
-    sunken: "{colors.night-1000}"
-    component: "{colors.night-850}"
-    component-hover: "{colors.night-800}"
-    component-active: "{colors.night-750}"
+    page: "{colors.dark-gray-950}"
+    shell: "{colors.dark-gray-950}"
+    container: "{colors.dark-gray-900}"
+    card: "{colors.dark-gray-900}"
+    sunken: "{colors.dark-gray-1000}"
+    component: "{colors.dark-gray-900}"
+    component-hover: "{colors.dark-gray-850}"
+    component-active: "{colors.dark-gray-800}"
     transparent-hover: "{colors.white-a06}"
     transparent-active: "{colors.white-a12}"
-    disabled: "{colors.night-850}"
-    primary-foreground: "{colors.night-50}"
-    secondary-foreground: "{colors.night-300}"
-    tertiary-foreground: "{colors.night-300}"
-    disabled-foreground: "{colors.night-500}"
-    brand-solid: "{colors.night-50}"
-    brand-solid-hover: "{colors.night-100}"
-    brand-solid-active: "{colors.night-150}"
-    brand-subtle: "{colors.night-800}"
-    brand-subtle-hover: "{colors.night-750}"
-    brand-foreground: "{colors.night-50}"
-    on-brand-solid-foreground: "{colors.sand-950}"
-    on-brand-subtle-foreground: "{colors.night-50}"
+    disabled: "{colors.dark-gray-900}"
+    primary-foreground: "{colors.dark-gray-50}"
+    secondary-foreground: "{colors.dark-gray-300}"
+    tertiary-foreground: "{colors.dark-gray-300}"
+    disabled-foreground: "{colors.dark-gray-500}"
+    brand-solid: "{colors.dark-gray-50}"
+    brand-solid-hover: "{colors.dark-gray-100}"
+    brand-solid-active: "{colors.dark-gray-150}"
+    brand-subtle: "{colors.dark-gray-800}"
+    brand-subtle-hover: "{colors.dark-gray-750}"
+    brand-foreground: "{colors.dark-gray-50}"
+    on-brand-solid-foreground: "{colors.dark-gray-950}"
+    on-brand-subtle-foreground: "{colors.dark-gray-50}"
     positive-foreground: "{colors.fern-300}"
     warning-foreground: "{colors.amber-300}"
     danger-solid: "{colors.crimson-400}"
@@ -142,27 +143,27 @@ colors:
     danger-solid-active: "{colors.crimson-500}"
     danger-subtle: "{colors.crimson-950}"
     danger-foreground: "{colors.crimson-300}"
-    on-danger-solid-foreground: "{colors.sand-950}"
+    on-danger-solid-foreground: "{colors.dark-gray-950}"
     border-subtle: "{colors.white-a08}"
     border-default: "{colors.white-a14}"
     border-strong: "{colors.white-a24}"
     control-border: "{colors.white-a45}"
-    brand-border-default: "{colors.night-50}"
+    brand-border-default: "{colors.dark-gray-50}"
     brand-border-subtle: "{colors.white-a24}"
-    brand-border-focus: "{colors.night-50}"
+    brand-border-focus: "{colors.dark-gray-50}"
     danger-border-default: "{colors.crimson-border-dark}"
     outlook-low-solid: "{colors.cobalt-600}"
-    outlook-low-on-solid: "{colors.sand-0}"
+    outlook-low-on-solid: "{colors.gray-0}"
     outlook-low-foreground: "{colors.cobalt-300}"
-    outlook-expected-solid: "{colors.school-bus-500}"
-    outlook-expected-on-solid: "{colors.sand-950}"
-    outlook-expected-foreground: "{colors.school-bus-500}"
-    outlook-high-solid: "{colors.fern-600}"
-    outlook-high-on-solid: "{colors.sand-0}"
-    outlook-high-foreground: "{colors.fern-300}"
+    outlook-expected-solid: "{colors.fern-600}"
+    outlook-expected-on-solid: "{colors.gray-0}"
+    outlook-expected-foreground: "{colors.fern-300}"
+    outlook-high-solid: "{colors.school-bus-500}"
+    outlook-high-on-solid: "{colors.gray-950}"
+    outlook-high-foreground: "{colors.school-bus-500}"
     outlook-low-marker: "{colors.cobalt-300}"
-    outlook-expected-marker: "{colors.school-bus-500}"
-    outlook-high-marker: "{colors.fern-300}"
+    outlook-expected-marker: "{colors.fern-300}"
+    outlook-high-marker: "{colors.school-bus-500}"
 
 fonts:
   sans: "var(--font-geist), ui-sans-serif, system-ui, sans-serif"
@@ -174,9 +175,9 @@ typography:
   body: { fontFamily: sans, fontSize: 17px, fontWeight: 400, lineHeight: 1.5 }
   title: { fontFamily: sans, fontSize: 20px, fontWeight: 600, lineHeight: 1.3, letterSpacing: -0.02em }
   stat: { fontFamily: sans, fontSize: 24px, fontWeight: 600, lineHeight: 1.2, letterSpacing: -0.03em }
-  heading: { fontFamily: sans, fontSize: "clamp(28px, 3vw, 40px)", fontWeight: 600, lineHeight: 1.1, letterSpacing: -0.035em }
-  sentence: { fontFamily: sans, fontSize: "clamp(26px, 3.6vw, 48px)", fontWeight: 600, lineHeight: 1.28, letterSpacing: -0.035em }
-  figure: { fontFamily: sans, fontSize: "clamp(56px, 13cqi, 196px)", fontWeight: 600, lineHeight: 0.92, letterSpacing: -0.055em }
+  heading: { fontFamily: sans, fontSize: 40px, fontWeight: 600, lineHeight: 1.1, letterSpacing: -0.035em }
+  sentence: { fontFamily: sans, fontSize: 48px, fontWeight: 600, lineHeight: 1.28, letterSpacing: -0.035em }
+  figure: { fontFamily: sans, fontSize: 196px, fontWeight: 600, lineHeight: 0.92, letterSpacing: -0.055em }
 
 rounded:
   sm: 6px
@@ -185,8 +186,8 @@ rounded:
   full: 9999px
 
 shadows:
-  raised: "0 0 0 1px {colors.border-subtle}, 0 8px 24px -12px {colors.ink-a12}"
-  floating: "0 0 0 1px {colors.border-subtle}, 0 16px 48px -12px {colors.ink-a50}"
+  raised: "0 0 0 1px {colors.border-subtle}, 0 8px 24px -12px {colors.black-a12}"
+  floating: "0 0 0 1px {colors.border-subtle}, 0 16px 48px -12px {colors.black-a50}"
 
 motion:
   ease-out: { timingFunction: "cubic-bezier(0.23, 1, 0.32, 1)" }
@@ -198,25 +199,6 @@ motion:
 deprecated:
   colors:
     chart-balance: outlook-expected-solid
-  fonts:
-    display: sans
-  typography:
-    display: sentence
-    heading-2: heading
-    heading-3: heading
-    heading-4: heading
-    heading-5: title
-    heading-6: title
-    code: caption
-    code-sm: caption
-    code-xs: caption
-  rounded:
-    xs: sm
-    md: sm
-    lg: sm
-    xl: sm
-  shadows:
-    default: raised
 ---
 
 # Olive Capital design system
