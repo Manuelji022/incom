@@ -9,7 +9,7 @@ afterEach(() => {
 
 describe("projection API proxy", () => {
   it("appends the projections path to the configured API base URL", async () => {
-    vi.stubEnv("OLIVE_CAP_API_URL", "https://incom-api.manuelji.dev/api/v1/");
+    vi.stubEnv("OLIVE_CAP_API_URL", "https://olivecap-api.manuelji.dev/api/v1/");
     const fetchMock = vi.fn().mockRejectedValue(new TypeError("network unavailable"));
     vi.stubGlobal("fetch", fetchMock);
 
@@ -21,7 +21,7 @@ describe("projection API proxy", () => {
 
     expect(response.status).toBe(502);
     expect(fetchMock).toHaveBeenCalledWith(
-      "https://incom-api.manuelji.dev/api/v1/compound-interest/projections",
+      "https://olivecap-api.manuelji.dev/api/v1/compound-interest/projections",
       expect.objectContaining({ method: "POST" }),
     );
   });
