@@ -74,6 +74,7 @@ function Jar({ label, amount, layers, tone, fmt }: { label: string; amount: stri
           return (
             <div
               key={layer.id}
+              title={layer.name}
               className={`flex min-h-7 shrink-0 items-center justify-between gap-2 rounded-[22px] px-3 text-xs/4 font-semibold ${classes.surface} ${classes.text}`}
               style={{ flexGrow: layer.weight, flexBasis: 0 }}
             >

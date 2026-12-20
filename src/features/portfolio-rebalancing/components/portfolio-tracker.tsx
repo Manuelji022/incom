@@ -187,7 +187,7 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel }: { 
           setFunds((current) => current.filter((fund) => fund.id !== row.id));
         }}
         trigger={
-          <Button aria-label={`${copy.delete} ${fundLabel(row)}`} size="icon-sm" variant="ghost" className="text-secondary-foreground hover:text-danger-foreground">
+          <Button aria-label={`${copy.delete} ${fundLabel(row)}`} size="icon-sm" variant="ghost" className="relative text-secondary-foreground before:absolute before:-inset-1.75 before:content-[''] hover:text-danger-foreground md:before:-inset-1.25">
             <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="size-4"><path d="M2.5 4.5h11M6.5 4.5V3a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v1.5m-6 0 .6 8.6a1 1 0 0 0 1 .9h4.8a1 1 0 0 0 1-.9l.6-8.6" /></svg>
           </Button>
         }
@@ -282,11 +282,11 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel }: { 
       <div className="flex flex-wrap items-center gap-2">
         <Button ref={addTriggerRef} onClick={() => { setShowAdd((value) => !value); setAddErrors({}); setAddErrorAnnouncement(""); }} variant="outline">{copy.addFund}</Button>
         {mode === "custom" && funds.length === 0 ? <Button onClick={() => { setFunds(SAMPLE_FUNDS); setMode("sample"); setDeleted(null); }} variant="secondary">{copy.loadDemo}</Button> : null}
-        <span role="status" aria-live="polite" className="text-sm text-danger-foreground">{storageUnavailable ? copy.storageUnavailable : ""}</span>
-        {storageUnavailable ? <Button onClick={downloadPortfolioBackup} size="xs" variant="outline">{copy.downloadBackup}</Button> : null}
+        <span role="status" aria-live="polite" className="text-sm text-danger-foreground empty:hidden">{storageUnavailable ? copy.storageUnavailable : ""}</span>
+        {storageUnavailable ? <Button onClick={downloadPortfolioBackup} size="xs" variant="outline" className="relative before:absolute before:-inset-2.25 before:content-[''] md:before:-inset-1.75">{copy.downloadBackup}</Button> : null}
       </div>
 
-      {mode === "sample" ? <p className="text-sm text-secondary-foreground" role="note">{copy.sampleNotice}</p> : null}
+      {loaded && mode === "sample" ? <p className="text-sm text-secondary-foreground" role="note">{copy.sampleNotice}</p> : null}
 
       {showAdd ? <form onSubmit={addFund} className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-x-4 gap-y-1 rounded-lg bg-sunken p-4" noValidate>
         {([ ["code", copy.addCode], ["name", copy.addName], ["invested", copy.addInvested], ["current", copy.addCurrent], ["target", copy.addTarget] ] as const).map(([key, label]) => <label key={key} className="row-span-3 mb-3 grid min-w-0 grid-rows-subgrid text-sm font-medium">
@@ -296,7 +296,11 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel }: { 
         <div className="col-span-full flex flex-wrap items-end gap-3"><Button type="submit">{copy.addFund}</Button><Button onClick={() => { setAddErrors({}); closeAddForm(); }} variant="ghost">{copy.cancel}</Button></div>
       </form> : null}
 
-      {funds.length === 0 ? <TableEmpty>{copy.empty}</TableEmpty> : <>
+      {/* Until storage is read, show a neutral block of the same height instead of the sample figures, so a saved portfolio never flashes over them. */}
+      {!loaded ? <div aria-hidden="true" className="flex flex-col gap-6 md:gap-12">
+        <div className="h-84 rounded-card bg-sunken" />
+        <div className="hidden h-140 rounded-card bg-sunken md:block" />
+      </div> : funds.length === 0 ? <TableEmpty>{copy.empty}</TableEmpty> : <>
         <div className="order-1">
           <WealthHeader copy={copy} fmt={fmt} currentCents={totals.currentCents} investedCents={totals.investedCents} growthCents={totals.growthCents} fundCount={funds.length} />
         </div>
@@ -364,7 +368,7 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel }: { 
         {!allocationComplete ? <p className="order-7 text-sm tabular-nums text-warning-foreground">{fmt.fill(copy.allocationIncomplete, { amount: fmt.exact(remainder), direction: differenceDirection })}</p> : null}
       </>}
 
-      {deleted ? <p role="status" className="flex items-center gap-2 text-sm">{fundLabel(deleted)} <Button ref={undoDeleteRef} onClick={() => { setFunds((current) => [...current, deleted]); setDeleted(null); }} size="xs" variant="outline">{copy.undo}</Button></p> : null}
+      {deleted ? <p role="status" className="flex items-center gap-2 text-sm">{fundLabel(deleted)} <Button ref={undoDeleteRef} onClick={() => { setFunds((current) => [...current, deleted]); setDeleted(null); }} size="xs" variant="outline" className="relative before:absolute before:-inset-2.25 before:content-[''] md:before:-inset-1.75">{copy.undo}</Button></p> : null}
     </main>
     <Footer label={locale === "es" ? "Diseñado por" : "Designed by"} />
   </PageShell>;

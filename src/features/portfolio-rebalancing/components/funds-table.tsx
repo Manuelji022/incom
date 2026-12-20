@@ -60,7 +60,7 @@ export function FundsTable({ rows, totals, transferCount, copy, fmt, label, capt
     });
   }
   const headers: Array<{ key: SortKey; label: string; className?: string; align?: "start" | "end" }> = [
-    { key: "name", label: copy.fund, className: "w-[30%]" },
+    { key: "name", label: copy.fund },
     { key: "investedCents", label: copy.investedShort, align: "end" },
     { key: "currentCents", label: copy.valueNow, align: "end" },
     { key: "growthCents", label: copy.returnLabel, align: "end" },
@@ -85,10 +85,11 @@ export function FundsTable({ rows, totals, transferCount, copy, fmt, label, capt
                 key={header.key}
                 align={header.align ?? "start"}
                 aria-sort={direction === "asc" ? "ascending" : direction === "desc" ? "descending" : "none"}
-                className={cn("font-medium text-secondary-foreground", header.className)}
+                // Header labels may wrap onto two lines at md widths so the eight columns fit beside the Actions column.
+                className={cn("font-medium whitespace-normal text-secondary-foreground", header.className)}
                 title={header.key === "differencePp" ? deviationHelp : undefined}
               >
-                <TableSortButton direction={direction} align={header.align ?? "start"} onClick={() => toggleSort(header.key)}>
+                <TableSortButton direction={direction} align={header.align ?? "start"} onClick={() => toggleSort(header.key)} className="whitespace-normal">
                   {header.label}
                 </TableSortButton>
               </TableHead>

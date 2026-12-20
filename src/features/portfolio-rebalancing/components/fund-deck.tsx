@@ -36,6 +36,7 @@ export function FundDeck({ rows, copy, fmt, editing, renderDelete, renderInput, 
               : "bg-sunken text-secondary-foreground";
           return (
             // Each card sticks 12px lower than the one before it, so the stack reads as a deck.
+            // zIndex follows the index so later cards overlap earlier ones as they stick; it is a stacking order, not a z-scale token.
             <li
               key={row.id}
               className="sticky top-[calc(8px+var(--stack-index)*12px)] md:static"
