@@ -21,6 +21,7 @@ type ProjectionScenarioViewProps = {
   dictionary: Dictionary;
   languageLabel: string;
   themeLabel: string;
+  startYear: number;
   text: Pick<Dictionary, "header" | "chart" | "summary" | "scenarios" | "sidebar" | "unavailable" | "rateLimited" | "invalidInputs" | "staleResults" | "retry" | "validation" | "resultsReady" | "validationMessages" | "sampleData" | "languageHandoffPending" | "languageHandoffStorage">;
 };
 
@@ -49,7 +50,7 @@ function CalculatorRouteMode({ mode, onModeChange }: { mode: "projection" | "tar
   return null;
 }
 
-export function ProjectionScenarioView({ locale, languageLabel, themeLabel, text, targetText, dictionary }: ProjectionScenarioViewProps) {
+export function ProjectionScenarioView({ locale, languageLabel, themeLabel, startYear, text, targetText, dictionary }: ProjectionScenarioViewProps) {
   const controller = useProjectionController(locale, text.validationMessages, {
     calculating: text.sidebar.calculating,
     validation: text.validation,
@@ -89,6 +90,7 @@ export function ProjectionScenarioView({ locale, languageLabel, themeLabel, text
         errors={errors}
         onValueChange={updateValue}
         projection={projection}
+        startYear={startYear}
       />
     </main>
     </>

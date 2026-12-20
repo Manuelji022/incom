@@ -12,6 +12,8 @@ type ProjectionChartProps = {
   points: readonly ProjectionPoint[];
   locale: Locale;
   currency: Currency;
+  /** Recalculates the projection after an empty result. Without it the empty state only explains itself. */
+  onRetry?: () => void;
   text: {
     none: string;
     reload: string;
@@ -50,15 +52,18 @@ export function ProjectionChart({
   points,
   locale,
   currency,
+  onRetry,
   text,
 }: ProjectionChartProps) {
   if (points.length === 0) {
     return (
       <div role="status" className="flex min-h-[320px] flex-col items-center justify-center gap-3 text-sm text-secondary-foreground">
         {text.none}
-        <Button variant="inline-link" className="px-2 py-1 text-brand-foreground" onClick={() => window.location.reload()}>
-          {text.reload}
-        </Button>
+        {onRetry ? (
+          <Button variant="inline-link" className="px-2 py-1 text-brand-foreground" onClick={onRetry}>
+            {text.reload}
+          </Button>
+        ) : null}
       </div>
     );
   }

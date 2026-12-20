@@ -25,6 +25,8 @@ type ProjectionSentenceViewProps = {
   errors: ProjectionFieldErrors;
   onValueChange: (name: ProjectionFieldName, value: string) => void;
   projection: CompoundInterestProjectionResponse;
+  /** Calendar year the projection starts from; passed from the server so the server and client render the same labels. */
+  startYear: number;
 };
 
 const outlookOrder: Outlook[] = ["low", "expected", "high"];
@@ -76,10 +78,9 @@ function computeMilestones(points: readonly ProjectionPoint[]) {
  * One tree for every width; the layout switches with responsive classes. Desktop gets the Paper 1440 sizes,
  * phones the 390 sizes from the mobile artboards.
  */
-export function ProjectionSentenceView({ locale, text, values, errors, onValueChange, projection }: ProjectionSentenceViewProps) {
+export function ProjectionSentenceView({ locale, text, values, errors, onValueChange, projection, startYear }: ProjectionSentenceViewProps) {
   const [outlook, setOutlook] = useState<Outlook>("expected");
   const [showAll, setShowAll] = useState(false);
-  const [startYear] = useState(() => new Date().getFullYear());
 
   const scenario: ProjectionScenario = projection.scenarios.find((item) => item.name === outlook) ?? projection.scenarios[0]!;
   const points = scenario.annual_points;
@@ -100,6 +101,8 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
     getCurrencyFormatter(locale, currency, { minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits }).format(amount);
   const percent = (amount: number) => new Intl.NumberFormat(getIntlLocale(locale), { style: "percent", maximumFractionDigits: 0 }).format(amount);
   const ratePercent = (raw: string) => `${Number(raw)}%`;
+  // "1 year" and "2 years" (and "1 año", "2 años"): the unit follows the number in the locale's plural rules.
+  const yearWord = (years: number) => text.yearWord[new Intl.PluralRules(getIntlLocale(locale)).select(years) === "one" ? "one" : "other"];
   const share = (amount: number) => (finalBalance > 0 ? `${((amount / finalBalance) * 100).toFixed(2)}%` : "0%");
   const outlookName = text.outlook[outlook];
   const outlookRate = (name: ProjectionScenario["name"]) => {
@@ -124,6 +127,7 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
   ));
 
   const hero = renderTemplate(text.sentence, {
+    yearWord: yearWord(Number(values.duration_years)),
     currency: (
       <span className="whitespace-nowrap">
         <EditableSentenceChoice
@@ -182,6 +186,7 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
         value={values.expected_annual_return_percent}
         onValueChange={(value) => onValueChange("expected_annual_return_percent", value)}
         suffix="%"
+        format={(raw) => groupDigits(locale, raw)}
         {...bounds("expected_annual_return_percent")}
         error={errors.expected_annual_return_percent}
       />
@@ -196,6 +201,7 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
         value={values.annual_fee_percent}
         onValueChange={(value) => onValueChange("annual_fee_percent", value)}
         suffix="%"
+        format={(raw) => groupDigits(locale, raw)}
         {...bounds("annual_fee_percent")}
         error={errors.annual_fee_percent}
       />
@@ -207,6 +213,7 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
         value={values.expected_annual_inflation_percent}
         onValueChange={(value) => onValueChange("expected_annual_inflation_percent", value)}
         suffix="%"
+        format={(raw) => groupDigits(locale, raw)}
         {...bounds("expected_annual_inflation_percent")}
         error={errors.expected_annual_inflation_percent}
       />
@@ -218,7 +225,8 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
         value={values.scenario_range_percentage_points}
         onValueChange={(value) => onValueChange("scenario_range_percentage_points", value)}
         prefix="±"
-        suffix=" pts"
+        suffix={` ${fieldLabel.spreadUnit}`}
+        format={(raw) => groupDigits(locale, raw)}
         {...bounds("scenario_range_percentage_points")}
         error={errors.scenario_range_percentage_points}
       />
@@ -235,14 +243,15 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
     <div data-slot="projection-sentence-view" className="flex min-w-0 flex-col px-(--page-gutter) pb-12 sm:pb-30 sm:px-10">
       <section className="flex min-w-0 flex-col gap-4 pt-6 sm:gap-6 sm:pt-12">
         <p className="order-1 text-label text-secondary-foreground sm:hidden">{text.growsTo}</p>
-        <div className="order-2 flex min-w-0 flex-wrap items-baseline gap-x-6 gap-y-1 sm:order-2">
-          <ResultFigure value={money(finalBalance)} className="min-w-0 w-full text-[3.75rem] sm:w-auto sm:flex-1 sm:text-figure" />
+        {/* The result line is the page's h1: the figure and its year say what the page answers. Tailwind preflight keeps heading size and weight inherited, so the look matches the former div. */}
+        <h1 className="order-2 flex min-w-0 flex-wrap items-baseline gap-x-6 gap-y-1 sm:order-2">
+          <ResultFigure value={money(finalBalance)} className="min-w-0 w-full text-[3.75rem] sm:w-auto sm:flex-1 sm:text-figure" />{" "}
           <span className="shrink-0 text-title font-semibold tracking-[-0.02em] sm:text-sentence sm:tracking-[-0.035em]">
             {fill(text.byYearShort, { year: endYear })}
             <span className="hidden sm:inline">.</span>
             <span className="text-secondary-foreground sm:hidden"> · {outlookName}</span>
           </span>
-        </div>
+        </h1>
         <EditableSentence
           tone={sentenceTone}
           messages={messages}
@@ -278,7 +287,7 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
       <section className="flex min-w-0 flex-col gap-10">
         <OutlookPanel tone={outlook} className="flex flex-col gap-4 rounded-card p-5 sm:gap-8 sm:rounded-panel sm:p-10">
           <div className="flex flex-col gap-3">
-            <p className="text-label font-medium">{fill(text.growth.period, { years: last.year, endYear })}</p>
+            <p className="text-label font-medium">{fill(text.growth.period, { years: last.year, endYear, yearWord: yearWord(last.year) })}</p>
             <div className="flex gap-2 sm:gap-3">
               <GrowthCard label={text.growth.put} value={money(invested)} detail={fill(text.growth.share, { percent: percent(finalBalance > 0 ? invested / finalBalance : 0) })} swatchClass="bg-current/45" />
               <GrowthCard label={text.growth.grew} value={money(grew)} detail={fill(text.growth.gain, { percent: percent(invested > 0 ? grew / invested : 0) })} swatchClass="bg-current/20" />
@@ -304,7 +313,7 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
           {text.table.heading}
         </h2>
         <p className="pt-1 text-caption text-secondary-foreground sm:hidden">
-          {fill(text.table.fees, { fees: money(Number(scenario.final_summary.cumulative_fees_paid), 0), years: last.year, percent: percent(finalBalance > 0 ? Number(scenario.final_summary.cumulative_fees_paid) / finalBalance : 0) })}
+          {fill(text.table.fees, { fees: money(Number(scenario.final_summary.cumulative_fees_paid), 0), years: last.year, yearWord: yearWord(last.year), percent: percent(finalBalance > 0 ? Number(scenario.final_summary.cumulative_fees_paid) / finalBalance : 0) })}
         </p>
         <ul className="mt-3 flex flex-col sm:mt-6">
           <li aria-hidden="true" className="hidden border-b border-border-default pb-2 text-[12px] text-secondary-foreground sm:grid sm:grid-cols-[6rem_minmax(0,1fr)_9rem_9rem_9rem] sm:gap-6 sm:px-4">
@@ -331,7 +340,7 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
                 )}
               >
                 <span className="text-title font-semibold tabular-nums text-primary-foreground sm:col-start-1 sm:row-start-1 sm:text-label">{label}</span>
-                <span className="justify-self-end text-title font-semibold tabular-nums text-primary-foreground sm:col-start-3 sm:row-start-1 sm:text-label">{money(Number(point.nominal_balance))}</span>
+                <span className="justify-self-end text-title font-semibold tabular-nums text-primary-foreground sm:col-start-3 sm:row-start-1 sm:text-label"><span className="sr-only">{text.table.balance} </span>{money(Number(point.nominal_balance))}</span>
                 <div className="col-span-2 flex min-w-0 flex-col gap-1.5 sm:col-span-1 sm:col-start-2 sm:row-start-1">
                   <div aria-hidden="true" className="flex h-2 overflow-clip rounded-full bg-component">
                     <div className="h-full bg-primary-foreground" style={{ width: share(pointInvested) }} />
@@ -340,10 +349,10 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
                   {note ? <span className="text-caption font-semibold text-primary-foreground sm:text-[12px]">{note}</span> : null}
                 </div>
                 <span className="text-caption tabular-nums text-secondary-foreground sm:col-start-4 sm:row-start-1 sm:text-label sm:text-primary-foreground sm:justify-self-end">
-                  <span className="sm:hidden">{text.table.put} </span>{money(pointInvested)}
+                  <span className="sm:sr-only">{text.table.put} </span>{money(pointInvested)}
                 </span>
                 <span className="justify-self-end text-caption tabular-nums text-secondary-foreground sm:col-start-5 sm:row-start-1 sm:text-label sm:text-primary-foreground">
-                  <span className="sm:hidden">{text.table.grew} </span>{money(pointGrew)}
+                  <span className="sm:sr-only">{text.table.grew} </span>{money(pointGrew)}
                 </span>
               </li>
             );
@@ -356,7 +365,7 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
             onClick={() => setShowAll((value) => !value)}
             className="inline-flex h-11 items-center rounded-full bg-component px-5 text-label font-medium text-primary-foreground transition-colors hover:bg-component-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus"
           >
-            {showAll ? text.table.showMilestones : fill(text.table.showAll, { count: points.length - 1 })}
+            {showAll ? text.table.showMilestones : fill(text.table.showAll, { count: points.length - 1, yearWord: yearWord(points.length - 1) })}
           </button>
         </div>
         <div className="flex max-w-155 flex-col gap-2 pt-6 text-caption text-secondary-foreground">
@@ -380,6 +389,7 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
                   value={values["recurring_contribution.annual_increase_percent"]}
                   onValueChange={(value) => onValueChange("recurring_contribution.annual_increase_percent", value)}
                   suffix="%"
+                  format={(raw) => groupDigits(locale, raw)}
                   // Caption-size line (18.2px pitch): the largest invisible hit area that does not reach the lines above or below.
                   className="before:-inset-x-3 before:-inset-y-[2.5px]"
                   {...bounds("recurring_contribution.annual_increase_percent")}
@@ -402,7 +412,7 @@ function GrowthCard({ label, value, detail, swatchClass }: { label: string; valu
         {label}
       </span>
       <span className="text-[22px] leading-7 font-semibold tracking-[-0.02em] tabular-nums sm:text-[28px] sm:leading-9 sm:tracking-[-0.01em]">{value}</span>
-      <span className="text-caption tabular-nums opacity-80">{detail}</span>
+      <span className="text-caption tabular-nums opacity-90">{detail}</span>
     </div>
   );
 }

@@ -10,8 +10,8 @@ import type { getTargetText } from "@/features/compound-calculator/lib/target-i1
 import type { Locale } from "@/lib/locales";
 import type { TargetResponse } from "@/features/compound-calculator/types/compound-interest-target";
 
-type Props = { result: TargetResponse; locale: Locale; currency: Currency; text: ReturnType<typeof getDictionary>; targetText: ReturnType<typeof getTargetText> };
-export function TargetResults({ result, locale, currency, text, targetText: t }: Props) {
+type Props = { result: TargetResponse; locale: Locale; currency: Currency; text: ReturnType<typeof getDictionary>; targetText: ReturnType<typeof getTargetText>; onRetry?: () => void };
+export function TargetResults({ result, locale, currency, text, targetText: t, onRetry }: Props) {
   const [selected, setSelected] = useState("expected");
   const scenario = result.scenarios.find((item) => item.name === selected) ?? result.scenarios[1];
   const inputs = result.resolved_inputs;
@@ -59,7 +59,7 @@ export function TargetResults({ result, locale, currency, text, targetText: t }:
         ))}
       </dl>
     </section>
-    <ProjectionChart points={scenario.annual_points} locale={locale} currency={currency} text={{ ...text.chart, scenario: text.chart.scenario.replace("{scenario}", text.scenarios[scenario.name]), aria: text.chart.aria.replace("{scenario}", text.scenarios[scenario.name]) }} />
+    <ProjectionChart points={scenario.annual_points} locale={locale} currency={currency} onRetry={onRetry} text={{ ...text.chart, scenario: text.chart.scenario.replace("{scenario}", text.scenarios[scenario.name]), aria: text.chart.aria.replace("{scenario}", text.scenarios[scenario.name]) }} />
     <section aria-labelledby="target-schedule-title" className="space-y-3 results-pad border-b border-border-strong py-4 sm:py-6">
       <h2 id="target-schedule-title" className="text-lg font-semibold">{t.schedule} · {text.scenarios[scenario.name]}</h2>
       <p className="text-sm text-secondary-foreground">{t.scheduleHelp}</p>

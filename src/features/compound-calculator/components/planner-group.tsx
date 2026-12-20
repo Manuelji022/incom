@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from "react";
 
 /** A labelled group of target-planner fields. Heading and region share one id, so screen readers announce the group. */
-export function SidebarGroup({
+export function PlannerGroup({
   title,
   as: Heading = "h3",
   className = "",

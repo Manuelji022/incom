@@ -29,6 +29,7 @@ function renderView(options: { values?: Partial<ProjectionValues>; errors?: Proj
       errors={options.errors ?? {}}
       onValueChange={onValueChange}
       projection={mockProjection}
+      startYear={2026}
     />,
   );
   return { onValueChange };
@@ -40,6 +41,20 @@ afterEach(() => {
 });
 
 describe("projection sentence", () => {
+  it("makes the result line the page's only visible heading, with the final year", () => {
+    setPointer(false);
+    renderView();
+    const heading = screen.getByRole("heading", { level: 1 });
+    expect(heading.textContent).toContain("by 2051");
+    expect(heading.querySelector("[data-slot=\"result-figure\"]")).toBeTruthy();
+  });
+
+  it("uses the singular year unit when the projection runs for one year", () => {
+    setPointer(false);
+    renderView({ values: { duration_years: "1" } });
+    expect(document.body.textContent).toContain("for 1 year at");
+  });
+
   it("reads every value from the inputs and marks each one as editable", () => {
     setPointer(false);
     renderView();
