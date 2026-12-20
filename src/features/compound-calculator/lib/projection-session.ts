@@ -56,6 +56,18 @@ export function saveProjectionSession(session: ProjectionSession): boolean {
   }
 }
 
+// Read without clearing: the navigation menu previews the last projection but must not take it.
+export function peekProjectionSession(locale: Locale): ProjectionSession | null {
+  try {
+    const raw = window.sessionStorage.getItem(storageKey);
+    if (raw === null) return null;
+    const session = parseProjectionSession(JSON.parse(raw));
+    return session && session.destination === locale ? session : null;
+  } catch {
+    return null;
+  }
+}
+
 export function consumeProjectionSession(locale: Locale): ProjectionSession | null {
   try {
     const raw = window.sessionStorage.getItem(storageKey);
