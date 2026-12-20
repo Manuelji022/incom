@@ -77,7 +77,7 @@ function OutlookOption({ value, children, className = "", ...props }: OutlookOpt
           "sm:h-11 sm:flex-nowrap sm:justify-start sm:gap-2 sm:whitespace-nowrap sm:ps-2 sm:pe-4 sm:font-medium sm:bg-container sm:text-primary-foreground sm:ring-1 sm:ring-border-default sm:shadow-none " +
           "sm:hover:bg-component-hover sm:peer-checked:bg-brand-solid sm:peer-checked:hover:bg-brand-solid-hover sm:peer-checked:text-on-brand-solid-foreground sm:peer-checked:ring-0 sm:peer-checked:shadow-none " +
           "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-border-focus " +
-          "[&_[data-slot=detail]]:basis-full [&_[data-slot=detail]]:text-caption [&_[data-slot=detail]]:tabular-nums [&_[data-slot=detail]]:opacity-70 " +
+          "[&_[data-slot=detail]]:basis-full [&_[data-slot=detail]]:text-caption [&_[data-slot=detail]]:tabular-nums " +
           "sm:[&_[data-slot=detail]]:basis-auto sm:[&_[data-slot=detail]]:text-label"
         }
       >
