@@ -109,7 +109,8 @@ export function FundsTable({ rows, totals, transferCount, copy, fmt, label, capt
           return (
             <TableRow key={row.id}>
               <TableRowHeader density="comfortable">
-                <div className="flex min-w-0 flex-col gap-0.5">
+                {/* 11rem fits the longest sample fund name at lg without clipping; the other columns give up the width. */}
+                <div className="flex min-w-44 flex-col gap-0.5">
                   {editing ? renderInput(row, "name", "table") : <span className="font-semibold [overflow-wrap:anywhere]">{row.name}</span>}
                   {editing ? renderInput(row, "code", "table") : row.code ? <span className="font-mono text-xs font-normal text-tertiary-foreground">{row.code}</span> : null}
                 </div>
