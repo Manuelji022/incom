@@ -60,10 +60,28 @@ describe("projection when the API is unavailable", () => {
     const retry = await screen.findByRole("button", { name: text.retry });
     const banner = retry.closest("[data-visible]");
     expect(banner?.textContent).toContain(text.unavailable);
+    // The banner is the single announcement: it is role=alert and the sr-only live region stays empty.
+    expect(retry.closest('[role="alert"]')).toBe(banner);
+    expect(document.querySelector('p[aria-live="polite"]')?.textContent).toBe("");
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
     fireEvent.click(retry);
     await waitFor(() => expect(screen.queryByRole("button", { name: text.retry })).toBeNull());
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("mounts the error banner right away even when animation frames are paused", async () => {
+    setPointer(false);
+    const text = getDictionary("en");
+    // A hidden or throttled page can hold animation frames; the banner must not wait for one to exist.
+    vi.stubGlobal("requestAnimationFrame", () => 0);
+    vi.stubGlobal("cancelAnimationFrame", () => undefined);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ error: "projection-failed" }), { status: 502, headers: { "Content-Type": "application/json" } })));
+    renderCalculator("en");
+
+    fireEvent.change(screen.getByRole("combobox", { name: text.projection.fields.frequency }), { target: { value: "quarterly" } });
+
+    const retry = await screen.findByRole("button", { name: text.retry });
+    expect(retry.closest('[role="alert"]')?.textContent).toContain(text.unavailable);
   });
 });

@@ -11,7 +11,9 @@ type AnimatedAlertProps = Pick<ComponentProps<typeof Alert>, "children" | "class
 export function AnimatedAlert({ visible, ...props }: AnimatedAlertProps) {
   const { rendered, present } = usePresence(visible);
 
-  if (!rendered) return null;
+  // Mount as soon as the alert is visible. `rendered` waits for an animation frame, and the alert must exist
+  // (and be announced as role=alert) even while frames are paused; `present` still drives the enter transition.
+  if (!rendered && !visible) return null;
 
   return (
     <Alert
