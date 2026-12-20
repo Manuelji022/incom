@@ -78,6 +78,12 @@ describe("compound input sidebar", () => {
     if (!form) throw new Error("Expected the sidebar to be inside a form");
 
     const text = getDictionary("en").sidebar;
+    const monthly = screen.getByRole("radio", { name: text.monthly });
+    const quarterly = screen.getByRole("radio", { name: text.quarterly });
+    monthly.focus();
+    fireEvent.keyDown(monthly, { key: "ArrowRight" });
+    await waitFor(() => expect(quarterly.getAttribute("aria-checked")).toBe("true"));
+    fireEvent.keyUp(quarterly, { key: "ArrowRight" });
     await userEvent.click(screen.getByRole("button", { name: text.openAssumptions }));
     const fee = screen.getByRole("textbox", { name: /Annual fee/ });
     await userEvent.clear(fee);
@@ -89,6 +95,7 @@ describe("compound input sidebar", () => {
     expect(values.get("expected_annual_inflation_percent")).toBe("2");
     expect(values.get("scenario_range_percentage_points")).toBe("2");
     expect(values.get("recurring_contribution.timing")).toBe("beginning");
+    expect(values.get("recurring_contribution.frequency")).toBe("quarterly");
     expect(values.get("recurring_contribution.annual_increase_percent")).toBe("2");
     const feeValue = form.elements.namedItem("annual_fee_percent");
     expect(feeValue).toBeTruthy();
@@ -97,11 +104,6 @@ describe("compound input sidebar", () => {
 
   it("reveals and focuses invalid advanced assumptions through the projection form", async () => {
     vi.stubGlobal("matchMedia", vi.fn().mockImplementation(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
-    vi.stubGlobal("ResizeObserver", class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    });
     const dictionary = getDictionary("en");
     render(<ProjectionScenarioView
       locale="en"

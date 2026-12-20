@@ -4,10 +4,11 @@ import { Fragment, useId, useState, type ComponentProps, type ReactNode } from "
 
 import { usePresence } from "@/hooks/use-presence";
 
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/primitives/collapsible";
 import { Button } from "@/components/primitives/button";
 import { FieldGroup } from "@/components/primitives/field";
 import { NumericField } from "@/components/primitives/numeric-field";
-import { Select } from "@/components/primitives/select";
+import { NativeSelect } from "@/components/primitives/native-select";
 import { SegmentedControl } from "@/components/primitives/segmented-control";
 import { ProjectionSliderFields, ScenarioRangeField } from "@/features/compound-calculator/components/slider-fields";
 import { currencies, getCurrencySymbol, isCurrency, type Currency } from "@/lib/currency";
@@ -30,6 +31,7 @@ type CompoundInputSidebarProps = Pick<ComponentProps<"aside">, "className"> & {
   initialValues?: Record<string, string>;
   advancedOpen: boolean;
   onToggleAdvanced: () => void;
+  onProjectionChange?: () => void;
 };
 
 const contributionFrequencies: {
@@ -86,6 +88,7 @@ export function CompoundInputSidebar({
   initialValues,
   advancedOpen,
   onToggleAdvanced,
+  onProjectionChange,
 }: CompoundInputSidebarProps) {
   const [summaryValues, setSummaryValues] = useState({
     recurring: initialValues?.["recurring_contribution.amount"] ?? "1000",
@@ -155,7 +158,7 @@ export function CompoundInputSidebar({
             action={
               <div className="w-[6.5rem] shrink-0">
                 <label htmlFor="display-currency" className="sr-only">{text.currency}</label>
-                <Select
+                <NativeSelect
                   id="display-currency"
                   value={currency}
                   onChange={(event) => {
@@ -169,7 +172,7 @@ export function CompoundInputSidebar({
                       {option} ({getCurrencySymbol(option)})
                     </option>
                   ))}
-                </Select>
+                </NativeSelect>
               </div>
             }
           >
@@ -186,7 +189,7 @@ export function CompoundInputSidebar({
           </SidebarGroup>
 
           <SidebarGroup title={text.contributions} className="space-y-3">
-            <FieldGroup className="gap-5">
+            <FieldGroup>
               <NumericField
                 id="recurring-contribution-amount"
                 name="recurring_contribution.amount"
@@ -203,6 +206,7 @@ export function CompoundInputSidebar({
                 <SegmentedControl
                   label={text.frequency}
                   name="recurring_contribution.frequency"
+                  onValueChange={onProjectionChange}
                   defaultValue={initialValues?.["recurring_contribution.frequency"] ?? "monthly"}
                   options={contributionFrequencies.map((option) => ({
                     ...option,
@@ -219,93 +223,99 @@ export function CompoundInputSidebar({
           </SidebarGroup>
 
           <SidebarGroup title={text.assumptions} className="space-y-3">
-            <FieldGroup className="gap-5">
+            <FieldGroup>
               <ProjectionSliderFields text={text} locale={locale} initialValues={initialValues} />
             </FieldGroup>
           </SidebarGroup>
 
-          <section className="sidebar-bleed border-t border-border-subtle">
-            <button
-              type="button"
-              aria-expanded={advancedOpen}
-              aria-controls="advanced-assumption-fields"
-              onClick={onToggleAdvanced}
-              className="group/disclosure flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 sidebar-pad py-3 text-start text-sm font-medium text-primary-foreground"
-            >
-              <span>{advancedOpen ? text.closeAssumptions : text.openAssumptions}</span>
-              <span
-                aria-hidden="true"
-                className={`panel-collapse-icon size-4 shrink-0 bg-current text-secondary-foreground group-hover/disclosure:text-primary-foreground [mask-image:url('/assets/svgs/chevron-down.svg')] [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain] ${advancedOpen ? "rotate-180" : ""}`}
-              />
-            </button>
-            <p className={`sidebar-pad -mt-2 pb-4 text-xs leading-5 text-secondary-foreground tabular-nums ${advancedOpen ? "sr-only" : ""}`}>
-              {advancedSummary.map((item, index) => (
-                <Fragment key={item}>
-                  {index > 0 ? " · " : null}
-                  <span className="whitespace-nowrap">{item}</span>
-                </Fragment>
-              ))}
-            </p>
-            <div id="advanced-assumption-fields" hidden={!advancedOpen} className="sidebar-pad pb-6 pt-2">
-              <FieldGroup className="gap-5">
-                <NumericField
-                  id="annual-fee"
-                  name="annual_fee_percent"
-                  label={text.fee}
-                  unit="%"
-                  defaultValue={initialValues?.annual_fee_percent ?? "0.05"}
-                  min="0"
-                  step="0.01"
-                  description={text.feeDescription}
-                  optional
-                  optionalLabel={text.optional}
-                />
-                <NumericField
-                  id="expected-inflation"
-                  name="expected_annual_inflation_percent"
-                  label={text.inflation}
-                  unit="%"
-                  defaultValue={initialValues?.expected_annual_inflation_percent ?? "2"}
-                  step="0.1"
-                  optional
-                  optionalLabel={text.optional}
-                />
-                <ScenarioRangeField
-                  id="scenario-range"
-                  name="scenario_range_percentage_points"
-                  label={text.range}
-                  expectedReturn={parsed(summaryValues.expectedReturn)}
-                  text={text}
-                  locale={locale}
-                  initialValues={initialValues}
-                />
-                {hasContribution ? (
-                  <>
-                    <SegmentedControl
-                      label={text.timing}
-                      name="recurring_contribution.timing"
-                      defaultValue={initialValues?.["recurring_contribution.timing"] ?? "beginning"}
-                      options={contributionTimings.map((option) => ({
-                        ...option,
-                        label: option.value === "beginning" ? text.beginning : text.end,
-                      }))}
-                    />
-                    <NumericField
-                      id="contribution-increase"
-                      name="recurring_contribution.annual_increase_percent"
-                      label={text.increase}
-                      unit="%"
-                      defaultValue={initialValues?.["recurring_contribution.annual_increase_percent"] ?? "2"}
-                      min="0"
-                      step="0.1"
-                      optional
-                      optionalLabel={text.optional}
-                    />
-                  </>
-                ) : null}
-              </FieldGroup>
-            </div>
-          </section>
+          <Collapsible asChild open={advancedOpen} onOpenChange={onToggleAdvanced}>
+            <section className="sidebar-bleed border-t border-border-subtle">
+              <CollapsibleTrigger asChild aria-controls="advanced-assumption-fields">
+                <Button
+                  variant="disclosure"
+                  className="group/disclosure min-h-12 sidebar-pad py-3 font-medium text-primary-foreground"
+                >
+                  <span>{advancedOpen ? text.closeAssumptions : text.openAssumptions}</span>
+                  <span
+                    aria-hidden="true"
+                    className={`panel-collapse-icon size-4 shrink-0 bg-current text-secondary-foreground group-hover/disclosure:text-primary-foreground [mask-image:url('/assets/svgs/chevron-down.svg')] [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain] ${advancedOpen ? "rotate-180" : ""}`}
+                  />
+                </Button>
+              </CollapsibleTrigger>
+              <p className={`sidebar-pad -mt-2 pb-4 text-xs leading-5 text-secondary-foreground tabular-nums ${advancedOpen ? "sr-only" : ""}`}>
+                {advancedSummary.map((item, index) => (
+                  <Fragment key={item}>
+                    {index > 0 ? " · " : null}
+                    <span className="whitespace-nowrap">{item}</span>
+                  </Fragment>
+                ))}
+              </p>
+              <CollapsibleContent forceMount id="advanced-assumption-fields" hidden={!advancedOpen} className="sidebar-pad pb-6 pt-2">
+                <FieldGroup>
+                  <NumericField
+                    id="annual-fee"
+                    name="annual_fee_percent"
+                    label={text.fee}
+                    unit="%"
+                    defaultValue={initialValues?.annual_fee_percent ?? "0.05"}
+                    min="0"
+                    step="0.01"
+                    description={text.feeDescription}
+                    optional
+                    optionalLabel={text.optional}
+                  />
+                  <NumericField
+                    id="expected-inflation"
+                    name="expected_annual_inflation_percent"
+                    label={text.inflation}
+                    unit="%"
+                    defaultValue={initialValues?.expected_annual_inflation_percent ?? "2"}
+                    step="0.1"
+                    optional
+                    optionalLabel={text.optional}
+                  />
+                  <ScenarioRangeField
+                    id="scenario-range"
+                    name="scenario_range_percentage_points"
+                    label={text.range}
+                    expectedReturn={parsed(summaryValues.expectedReturn)}
+                    text={text}
+                    locale={locale}
+                    initialValues={initialValues}
+                    onValueChange={(_, value) => {
+                      setSummaryValues((current) => ({ ...current, range: value }));
+                      onProjectionChange?.();
+                    }}
+                  />
+                  {hasContribution ? (
+                    <>
+                      <SegmentedControl
+                        label={text.timing}
+                        name="recurring_contribution.timing"
+                        onValueChange={onProjectionChange}
+                        defaultValue={initialValues?.["recurring_contribution.timing"] ?? "beginning"}
+                        options={contributionTimings.map((option) => ({
+                          ...option,
+                          label: option.value === "beginning" ? text.beginning : text.end,
+                        }))}
+                      />
+                      <NumericField
+                        id="contribution-increase"
+                        name="recurring_contribution.annual_increase_percent"
+                        label={text.increase}
+                        unit="%"
+                        defaultValue={initialValues?.["recurring_contribution.annual_increase_percent"] ?? "2"}
+                        min="0"
+                        step="0.1"
+                        optional
+                        optionalLabel={text.optional}
+                      />
+                    </>
+                  ) : null}
+                </FieldGroup>
+              </CollapsibleContent>
+            </section>
+          </Collapsible>
         </div>
 
         <div className="sticky bottom-0 z-10 mt-auto border-t border-border-subtle bg-page sidebar-pad py-4">

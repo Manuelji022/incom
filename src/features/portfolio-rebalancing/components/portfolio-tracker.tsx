@@ -15,6 +15,16 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { PageShell } from "@/components/page-shell";
 import { DataTable, type DataTableColumnMeta } from "@/components/data-table";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/primitives/alert-dialog";
+import { FieldError } from "@/components/primitives/field";
 import { Button } from "@/components/primitives/button";
 import { DecimalInput } from "@/components/primitives/decimal-input";
 import { Input } from "@/components/primitives/input";
@@ -93,6 +103,7 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel }: { 
   const addTriggerRef = useRef<HTMLButtonElement>(null);
   const addInputRefs = useRef<Partial<Record<keyof AddDraft, HTMLInputElement | null>>>({});
   const [showAdd, setShowAdd] = useState(false);
+  const undoDeleteRef = useRef<HTMLButtonElement>(null);
   const [deleted, setDeleted] = useState<PortfolioFund | null>(null);
   const formatter = useMemo(() => getCurrencyFormatter(locale, "EUR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }), [locale]);
   const percentFormatter = useMemo(() => new Intl.NumberFormat(locale === "es" ? "es-ES" : "en-IE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }), [locale]);
@@ -151,6 +162,10 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel }: { 
     return "—";
   }
 
+  useEffect(() => {
+    if (deleted) undoDeleteRef.current?.focus({ preventScroll: true });
+  }, [deleted]);
+
   function fundLabel(fund: PortfolioFund) {
     return fund.code || fund.name;
   }
@@ -176,7 +191,7 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel }: { 
           onBlur={(event) => { if (event.currentTarget.dataset.skipCommit) { delete event.currentTarget.dataset.skipCommit; return; } commitDraft(row, dataField); }}
           onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); commitDraft(row, dataField); event.currentTarget.dataset.skipCommit = "true"; event.currentTarget.blur(); } if (event.key === "Escape") { event.preventDefault(); cancelDraft(row, dataField); event.currentTarget.dataset.skipCommit = "true"; event.currentTarget.blur(); } }}
         />
-        {draft?.error ? <span id={`${key}-error`} role="alert" className="mt-1 block max-w-48 text-start text-xs font-normal whitespace-normal text-danger-foreground">{draft.error}</span> : null}
+        {draft?.error ? <FieldError id={`${key}-error`} className="mt-1 max-w-48 text-start text-xs font-normal whitespace-normal">{draft.error}</FieldError> : null}
       </>;
     }
     const display = renderValue(row, id);
@@ -342,7 +357,7 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel }: { 
 
       {showAdd ? <form onSubmit={addFund} className="mb-6 grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-x-4 gap-y-1 rounded-lg bg-sunken p-4" noValidate>
         {([ ["code", copy.addCode], ["name", copy.addName], ["invested", copy.addInvested], ["current", copy.addCurrent], ["target", copy.addTarget] ] as const).map(([key, label]) => <label key={key} className="row-span-3 mb-3 grid min-w-0 grid-rows-subgrid text-sm font-medium">
-          <span>{label}</span>{key === "code" || key === "name" ? <Input ref={(node) => { addInputRefs.current[key] = node; }} aria-label={label} aria-invalid={addErrors[key] ? true : undefined} aria-describedby={addErrors[key] ? `add-${key}-error` : undefined} className="min-h-10 w-full rounded-md border border-control-border bg-container px-3 py-2 font-normal" value={addDraft[key]} onChange={(event) => updateAddField(key, event.currentTarget.value)} /> : <DecimalInput ref={(node) => { addInputRefs.current[key] = node; }} aria-label={label} aria-invalid={addErrors[key] ? true : undefined} aria-describedby={addErrors[key] ? `add-${key}-error` : undefined} className="min-h-10 w-full rounded-md border border-control-border bg-container px-3 py-2 font-normal tabular-nums" value={addDraft[key]} onChange={(event) => updateAddField(key, event.currentTarget.value)} />}{addErrors[key] ? <span id={`add-${key}-error`} className="text-xs text-danger-foreground">{addErrors[key]}</span> : null}
+          <span>{label}</span>{key === "code" || key === "name" ? <Input ref={(node) => { addInputRefs.current[key] = node; }} aria-label={label} aria-invalid={addErrors[key] ? true : undefined} aria-describedby={addErrors[key] ? `add-${key}-error` : undefined} className="min-h-10" value={addDraft[key]} onChange={(event) => updateAddField(key, event.currentTarget.value)} /> : <DecimalInput ref={(node) => { addInputRefs.current[key] = node; }} aria-label={label} aria-invalid={addErrors[key] ? true : undefined} aria-describedby={addErrors[key] ? `add-${key}-error` : undefined} className="min-h-10 tabular-nums" value={addDraft[key]} onChange={(event) => updateAddField(key, event.currentTarget.value)} />}{addErrors[key] ? <span id={`add-${key}-error`} className="text-xs text-danger-foreground">{addErrors[key]}</span> : null}
         </label>)}
         <span role="status" aria-live="polite" className="sr-only">{addErrorAnnouncement}</span>
         <div className="col-span-full flex flex-wrap items-end gap-3"><Button type="submit">{copy.addFund}</Button><Button onClick={() => { setAddErrors({}); closeAddForm(); }} variant="ghost">{copy.cancel}</Button></div>
@@ -365,9 +380,30 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel }: { 
             header: copy.actions,
             cell: (tableRow) => {
               const row = tableRow.original;
-              return <Button aria-label={`${copy.delete} ${fundLabel(row)}`} onClick={() => { if (window.confirm(copy.deleteConfirm)) { setDeleted(row); setFunds((current) => current.filter((fund) => fund.id !== row.id)); } }} size="icon-sm" variant="ghost" className="text-secondary-foreground hover:text-danger-foreground">
-                <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 4.5h11M6.5 4.5V3a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v1.5m-6 0 .6 8.6a1 1 0 0 0 1 .9h4.8a1 1 0 0 0 1-.9l.6-8.6" /></svg>
-              </Button>;
+              return (
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button aria-label={`${copy.delete} ${fundLabel(row)}`} size="icon-sm" variant="ghost" className="text-secondary-foreground hover:text-danger-foreground">
+                      <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 4.5h11M6.5 4.5V3a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v1.5m-6 0 .6 8.6a1 1 0 0 0 1 .9h4.8a1 1 0 0 0 1-.9l.6-8.6" /></svg>
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogTitle>{copy.deleteConfirm}</AlertDialogTitle>
+                    <AlertDialogDescription>{fundLabel(row)}</AlertDialogDescription>
+                    <div className="flex flex-wrap justify-end gap-2">
+                      <AlertDialogCancel asChild><Button variant="outline">{copy.cancel}</Button></AlertDialogCancel>
+                      <AlertDialogAction asChild>
+                        <Button variant="destructive" onClick={() => {
+                          setDeleted(row);
+                          setFunds((current) => current.filter((fund) => fund.id !== row.id));
+                        }}>
+                          {copy.delete}
+                        </Button>
+                      </AlertDialogAction>
+                    </div>
+                  </AlertDialogContent>
+                </AlertDialog>
+              );
             },
           } : undefined}
         />
@@ -390,7 +426,7 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel }: { 
           </li>)}</ul>
         </section>
       </>}
-      {deleted ? <p role="status" className="mt-3 flex items-center gap-2 text-sm">{fundLabel(deleted)} <Button onClick={() => { setFunds((current) => [...current, deleted]); setDeleted(null); }} size="xs" variant="outline">{copy.undo}</Button></p> : null}
+      {deleted ? <p role="status" className="mt-3 flex items-center gap-2 text-sm">{fundLabel(deleted)} <Button ref={undoDeleteRef} onClick={() => { setFunds((current) => [...current, deleted]); setDeleted(null); }} size="xs" variant="outline">{copy.undo}</Button></p> : null}
     </main>
     <Footer label={locale === "es" ? "Diseñado por" : "Designed by"} />
   </PageShell>;

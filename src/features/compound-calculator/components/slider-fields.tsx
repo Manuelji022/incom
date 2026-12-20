@@ -81,7 +81,7 @@ export function SliderField({
               const field = document.getElementById(id);
               if (field instanceof HTMLInputElement) clearFieldValidation(field);
             }}
-            aria-valuetext={valueText ? valueText(value) : undefined}
+            aria-valuetext={valueText?.(Math.min(max, Math.max(min, value)))}
             className="h-10 w-full"
           />
           <div aria-hidden="true" className="flex justify-between text-xs tabular-nums text-tertiary-foreground">

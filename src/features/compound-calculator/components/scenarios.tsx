@@ -1,3 +1,4 @@
+import { Button } from "@/components/primitives/button";
 import type { Locale } from "@/lib/locales";
 import type { ProjectionScenario } from "@/features/compound-calculator/types/compound-interest";
 import { getCurrencyFormatter, type Currency } from "@/lib/currency";
@@ -85,20 +86,12 @@ export function Scenarios({
 
             return (
               <li key={scenario.name}>
-                <button
-                  type="button"
+                <Button
+                  variant="scenario"
+                  data-featured={isExpected || undefined}
                   aria-label={`${scenarioLabels[scenario.name]} · ${returnLabel} · ${text.nominal.replace("{amount}", nominalBalance)} · ${text.real.replace("{amount}", realBalance)}`}
                   aria-pressed={isSelected}
                   onClick={() => onSelectScenario(scenario.name)}
-                  className={`flex h-full w-full cursor-pointer flex-col items-start justify-between gap-2 rounded-lg border px-3 py-3 text-start transition-colors focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-border-focus ${
-                    isExpected
-                      ? "shadow-[inset_0_-3px_0_var(--brand-border-default)]"
-                      : ""
-                  } ${
-                    isSelected
-                      ? "border-2 border-brand-border-default bg-brand-subtle"
-                      : "border-border-default bg-card hover:bg-component-hover"
-                  }`}
                 >
                   <span className="min-w-0 max-w-full">
                     <span className="flex items-center gap-1.5 text-xs font-semibold leading-4 text-primary-foreground">
@@ -137,7 +130,7 @@ export function Scenarios({
                       {text.real.replace("{amount}", realBalance)}
                     </span>
                   </span>
-                </button>
+                </Button>
               </li>
             );
           })}

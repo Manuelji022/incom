@@ -35,6 +35,20 @@ src/
 
 Keep Next.js route files in `src/app`. Pages should compose feature entry points, and route handlers should delegate feature behavior to the owning feature folder. Add new feature code under `src/features/<feature-name>/`; keep its components, API integration, helpers, and types together. Put controls in `src/components/primitives/` only when they are reusable across features, and keep truly shared utilities in `src/lib/`. Create feature folders when they have code to hold.
 
+## UI components
+
+The shadcn CLI puts components in `src/components/primitives/`. Preview the
+files and dependencies before adding a component:
+
+```bash
+pnpm exec shadcn add dialog --dry-run
+```
+
+Run the command without `--dry-run` to install it and decline prompts to
+overwrite customized primitives such as `Button`. Adapt the new component
+using the theme tokens in `src/app/globals.css`. The existing `pnpm lint`
+command also reports shadcn design-system warnings.
+
 ## Target planning
 
 Use the **Calculators** card in the header menu to switch calculators:

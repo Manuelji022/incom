@@ -1,6 +1,19 @@
 @import "tailwindcss";
 /* Design tokens: generated from DESIGN.md by scripts/ds-theme.mts. */
 @import "./theme.generated.css";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark {
+  &:where(.dark, .dark *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not(.light), :root:not(.light) *) {
+      @slot;
+    }
+  }
+}
 
 /*
  * Page margin system. Every full-width band (header, footer, page body) pads
@@ -46,6 +59,23 @@
   --page-max: 90rem;
   /* 100vw (not %) so the value resolves identically in any container. */
   --frame-pad: max(var(--page-gutter), calc((100vw - var(--page-max)) / 2));
+
+  /* shadcn registry components read the Incom roles from theme.generated.css. */
+  --background: var(--page);
+  --foreground: var(--primary-foreground);
+  --border: var(--border-default);
+  --card-foreground: var(--primary-foreground);
+  --popover: var(--container);
+  --popover-foreground: var(--primary-foreground);
+  --primary: var(--brand-subtle);
+  --secondary: var(--component);
+  --muted: var(--sunken);
+  --muted-foreground: var(--tertiary-foreground);
+  --accent: var(--component-hover);
+  --accent-foreground: var(--primary-foreground);
+  --destructive: var(--danger-solid);
+  --input: var(--control-border);
+  --ring: var(--brand-border-focus);
 }
 
 .dark {
@@ -63,43 +93,28 @@ html.theme-changing *::after {
   transition: none !important;
 }
 
-/* Keep the dialog and its backdrop rendered until the cards finish fading out. */
-.navigation-dialog {
-  display: none;
-  transition:
-    display 200ms allow-discrete,
-    overlay 200ms allow-discrete;
+/* Radix keeps the overlay and panel mounted while their exit animations run. */
+.navigation-overlay[data-state="open"] {
+  animation: navigation-fade 200ms var(--ease-out);
 }
 
-.navigation-dialog[open] {
-  display: block;
+.navigation-overlay[data-state="closed"],
+.navigation-dialog[data-state="closed"] {
+  animation: navigation-fade 150ms var(--ease-out) reverse;
 }
 
-.navigation-dialog::backdrop {
-  background-color: rgb(0 0 0 / 0%);
-  transition:
-    background-color 200ms var(--ease-out),
-    display 200ms allow-discrete,
-    overlay 200ms allow-discrete;
-}
-
-.navigation-dialog[open]::backdrop {
-  background-color: rgb(0 0 0 / 40%);
-}
-
-@starting-style {
-  .navigation-dialog[open]::backdrop {
-    background-color: rgb(0 0 0 / 0%);
-  }
+@keyframes navigation-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /* The trigger sits under the backdrop, where it would ghost behind the close
    button; reappear only once the dialog has finished closing. */
-.navigation-trigger {
-  transition: opacity 0s 200ms;
+header [data-slot="dialog-trigger"] {
+  transition: opacity 0s 150ms;
 }
 
-.navigation-trigger[aria-expanded="true"] {
+header [data-slot="dialog-trigger"][aria-expanded="true"] {
   opacity: 0;
   transition-delay: 0s;
 }
@@ -109,19 +124,14 @@ html.theme-changing *::after {
   transition: opacity 200ms var(--ease-out);
 }
 
-.navigation-dialog:not([open]) .navigation-card {
-  opacity: 0;
-  transition-duration: 150ms;
-}
-
 @starting-style {
-  .navigation-dialog[open] .navigation-card {
+  .navigation-dialog[data-state="open"] .navigation-card {
     opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .navigation-dialog[open] .navigation-card {
+  .navigation-dialog[data-state="open"] .navigation-card {
     transition:
       opacity 360ms var(--ease-out),
       translate 360ms var(--ease-out);
@@ -129,7 +139,7 @@ html.theme-changing *::after {
   }
 
   @starting-style {
-    .navigation-dialog[open] .navigation-card {
+    .navigation-dialog[data-state="open"] .navigation-card {
       translate: 24px 0;
     }
   }
@@ -148,12 +158,12 @@ html.theme-changing *::after {
   stroke-dasharray: 61 29 60 300;
 }
 
-:is([aria-expanded="true"] > .menu-icon, .navigation-dialog[open] .menu-icon) {
+:is([aria-expanded="true"] > .menu-icon, .navigation-dialog[data-state="open"] .menu-icon) {
   translate: 6.667% -6.667%;
   rotate: 0.125turn;
 }
 
-:is([aria-expanded="true"] > .menu-icon, .navigation-dialog[open] .menu-icon)
+:is([aria-expanded="true"] > .menu-icon, .navigation-dialog[data-state="open"] .menu-icon)
   .line {
   stroke-dasharray: 60 105 60 300;
   stroke-dashoffset: -90;
@@ -174,12 +184,12 @@ html.theme-changing *::after {
 
   /* The close button mounts already open, so morph it in from the hamburger. */
   @starting-style {
-    .navigation-dialog[open] .menu-icon {
+    .navigation-dialog[data-state="open"] .menu-icon {
       translate: 0 0;
       rotate: 0turn;
     }
 
-    .navigation-dialog[open] .menu-icon .line {
+    .navigation-dialog[data-state="open"] .menu-icon .line {
       stroke-dasharray: 61 29 60 300;
       stroke-dashoffset: 0;
     }
@@ -290,78 +300,6 @@ html.theme-changing *::after {
   display: inline-flex;
 }
 
-.native-slider {
-  appearance: none;
-  background: transparent;
-  touch-action: pan-y;
-}
-
-/* Filled green up to the thumb, stone after it (the Slider sets --slider-fill). */
-.native-slider::-webkit-slider-runnable-track {
-  height: 4px;
-  border-radius: 9999px;
-  background: linear-gradient(
-    to right,
-    var(--brand-solid) var(--slider-fill, 0%),
-    var(--border-strong) var(--slider-fill, 0%)
-  );
-}
-
-.native-slider:dir(rtl)::-webkit-slider-runnable-track {
-  background: linear-gradient(
-    to left,
-    var(--brand-solid) var(--slider-fill, 0%),
-    var(--border-strong) var(--slider-fill, 0%)
-  );
-}
-
-.native-slider::-moz-range-track {
-  height: 4px;
-  border-radius: 9999px;
-  background: var(--border-strong);
-}
-
-.native-slider::-moz-range-progress {
-  height: 4px;
-  border-radius: 9999px;
-  background: var(--brand-solid);
-}
-
-.native-slider::-webkit-slider-thumb {
-  width: 20px;
-  height: 20px;
-  margin-top: -8px;
-  appearance: none;
-  border: 2px solid var(--container);
-  border-radius: 9999px;
-  background: var(--brand-solid);
-  box-shadow: 0 0 0 1px var(--brand-solid);
-}
-
-.native-slider::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
-  border: 2px solid var(--container);
-  border-radius: 9999px;
-  background: var(--brand-solid);
-  box-shadow: 0 0 0 1px var(--brand-solid);
-}
-
-.native-slider:hover::-webkit-slider-thumb {
-  background: var(--brand-solid-hover);
-}
-
-.native-slider:hover::-moz-range-thumb {
-  background: var(--brand-solid-hover);
-}
-
-@media (forced-colors: active) {
-  .native-slider {
-    appearance: auto;
-    forced-color-adjust: auto;
-  }
-}
-
 .theme-toggle__icon--moon {
   display: none;
 }
@@ -386,6 +324,24 @@ html.light .theme-toggle__icon--sun {
   }
 }
 
+@theme inline {
+  /* shadcn utilities: map the aliases above, so no shadcn colour is defined here. */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-border: var(--border);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
 @layer base {
   * {
     border-color: var(--border-default);
