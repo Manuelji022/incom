@@ -73,7 +73,8 @@ const standaloneVariants = {
     "focus-visible:z-(--z-raised)focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-border-focus",
     "data-featured:shadow-[inset_0_-3px_0_var(--brand-border-default)]",
   ],
-  "inline-link": "underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus",
+  // The ::before layer extends the hit area to at least 44px tall (and a matching width) without changing the text box or its look.
+  "inline-link": "relative underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus before:absolute before:-inset-3 before:content-['']",
   // Retry action inside an empty chart: an inline link with a padded touch area.
   "retry-link": "underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus px-2 py-1 text-brand-foreground",
   // Disclosure trigger with semibold label, used for the advanced assumptions toggle.

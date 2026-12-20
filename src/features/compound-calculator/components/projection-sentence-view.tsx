@@ -320,7 +320,7 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
           {fill(text.table.fees, { fees: money(Number(scenario.final_summary.cumulative_fees_paid), 0), years: last.year, yearWord: yearWord(last.year), percent: percent(finalBalance > 0 ? Number(scenario.final_summary.cumulative_fees_paid) / finalBalance : 0) })}
         </p>
         {/* Visual column titles only: each row carries its own labels for assistive tech, so the header sits outside the list. */}
-        <div aria-hidden="true" className="hidden border-b border-border-default pb-2 text-[12px] text-secondary-foreground sm:mt-6 sm:grid sm:grid-cols-[5rem_minmax(0,1fr)_6.5rem_6.5rem_6.5rem] sm:gap-4 sm:px-4 md:grid-cols-[6rem_minmax(0,1fr)_9rem_9rem_9rem] md:gap-6">
+        <div aria-hidden="true" className="hidden border-b border-border-default pb-2 text-[12px] text-secondary-foreground sm:mt-6 sm:grid sm:grid-cols-[5rem_minmax(0,1fr)_6.5rem_6.5rem_6.5rem] sm:gap-4 sm:px-4 lg:grid-cols-[6rem_minmax(0,1fr)_9rem_9rem_9rem] lg:gap-6">
           <span>{text.table.year}</span>
           <span>{text.table.split}</span>
           <span className="text-right">{text.table.balance}</span>
@@ -340,7 +340,7 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
                 key={point.year}
                 data-moment={isMoment ? "" : undefined}
                 className={cn(
-                  "grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 border-b border-border-subtle py-4 sm:items-center sm:gap-x-4 sm:px-4 sm:py-[18px] sm:grid-cols-[5rem_minmax(0,1fr)_6.5rem_6.5rem_6.5rem] md:gap-x-6 md:grid-cols-[6rem_minmax(0,1fr)_9rem_9rem_9rem]",
+                  "grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 border-b border-border-subtle py-4 sm:items-center sm:gap-x-4 sm:px-4 sm:py-[18px] sm:grid-cols-[5rem_minmax(0,1fr)_6.5rem_6.5rem_6.5rem] lg:gap-x-6 lg:grid-cols-[6rem_minmax(0,1fr)_9rem_9rem_9rem]",
                   isMoment && "rounded-[12px] bg-transparent-hover px-3 sm:rounded-[8px] sm:px-4 sm:py-4",
                 )}
               >
