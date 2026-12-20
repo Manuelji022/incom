@@ -26,8 +26,8 @@ function preferredLocale(header: string | null): Locale {
   return "en";
 }
 
-// Metadata image routes (src/app/apple-icon, opengraph-image) are referenced from <head> without a locale.
-const metadataImageRoutes = new Set(["/apple-icon", "/opengraph-image", "/twitter-image"]);
+// Root metadata image routes (src/app/apple-icon) are referenced from <head> without a locale.
+const metadataImageRoutes = new Set(["/apple-icon"]);
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/portfolio"
     title: text.metadata.portfolioTitle,
     description: text.metadata.portfolioDescription,
     alternates: routeAlternates(lang, "/portfolio"),
-    openGraph: { url: `/${lang}/portfolio`, title: text.metadata.portfolioTitle, description: text.metadata.portfolioDescription, images: ["/opengraph-image"] },
+    openGraph: { url: `/${lang}/portfolio`, title: text.metadata.portfolioTitle, description: text.metadata.portfolioDescription, images: [`/${lang}/opengraph-image`] },
   };
 }
 

@@ -4,13 +4,14 @@ import { fontVariables } from "@/lib/fonts";
 import { getDictionary } from "@/lib/i18n";
 import { hasLocale, locales } from "@/lib/locales";
 import { siteUrl } from "@/lib/site";
+import { themeColors } from "@/lib/theme-colors";
 import "../globals.css";
 
-// Matches --page in theme.generated.css for each scheme, so the browser chrome follows the page.
+// Browser chrome follows the OS scheme here; ThemeToggle rewrites these tags when the user picks a theme.
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FAFAFA" },
-    { media: "(prefers-color-scheme: dark)", color: "#111111" },
+    { media: "(prefers-color-scheme: light)", color: themeColors.light },
+    { media: "(prefers-color-scheme: dark)", color: themeColors.dark },
   ],
 };
 
@@ -35,13 +36,13 @@ export async function generateMetadata({
       title: text.metadata.title,
       description: text.metadata.description,
       locale: lang === "es" ? "es_ES" : "en_IE",
-      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Olive Capital" }],
+      images: [{ url: `/${lang}/opengraph-image`, width: 1200, height: 630, alt: text.metadata.title }],
     },
     twitter: {
       card: "summary_large_image",
       title: text.metadata.title,
       description: text.metadata.description,
-      images: ["/opengraph-image"],
+      images: [`/${lang}/opengraph-image`],
     },
   };
 }

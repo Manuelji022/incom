@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { Button } from "@/components/primitives/button";
+import { themeColors } from "@/lib/theme-colors";
 
 type Theme = "light" | "dark";
 
@@ -28,6 +29,25 @@ function saveTheme(theme: Theme) {
   }
 }
 
+// The layout ships two theme-color tags, one per OS scheme. A manual choice makes both describe that theme;
+// clearing it restores the scheme-specific pair.
+function syncThemeColor(theme: Theme | null) {
+  const tags = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
+  if (tags.length !== 2) return;
+  const [light, dark] = tags;
+  light.content = themeColors.light;
+  dark.content = themeColors.dark;
+  if (theme) {
+    light.content = themeColors[theme];
+    dark.content = themeColors[theme];
+    light.removeAttribute("media");
+    dark.removeAttribute("media");
+  } else {
+    light.media = "(prefers-color-scheme: light)";
+    dark.media = "(prefers-color-scheme: dark)";
+  }
+}
+
 function applyTheme(theme: Theme | null) {
   const root = document.documentElement;
   root.classList.add("theme-changing");
@@ -36,6 +56,7 @@ function applyTheme(theme: Theme | null) {
   if (theme) {
     root.classList.add(theme);
   }
+  syncThemeColor(theme);
   void root.offsetHeight;
   requestAnimationFrame(() => root.classList.remove("theme-changing"));
 }

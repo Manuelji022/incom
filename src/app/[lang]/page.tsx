@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]">): Promis
     title: text.metadata.title,
     description: text.metadata.description,
     alternates: routeAlternates(lang, ""),
-    openGraph: { url: `/${lang}`, title: text.metadata.title, description: text.metadata.description, images: ["/opengraph-image"] },
+    openGraph: { url: `/${lang}`, title: text.metadata.title, description: text.metadata.description, images: [`/${lang}/opengraph-image`] },
   };
 }
 
