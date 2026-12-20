@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { BalancePreview, CurvePreview, NavTile, ProjectionPreview } from "@/components/navigation-tile";
 import { readNavPreviewData, type NavPreviewData } from "@/components/navigation-preview-data";
 import { Button } from "@/components/primitives/button";
@@ -55,7 +55,16 @@ export function NavigationMenu({ locale }: { locale: Locale }) {
   const [preview, setPreview] = useState<NavPreviewData | null>(null);
   const [headerBottom, setHeaderBottom] = useState(0);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const navRef = useRef<HTMLElement>(null);
   const menuId = useId();
+
+  // Keep the sheet clear of the header when the viewport changes while the menu is open.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const measure = () => setHeaderBottom(triggerRef.current?.closest("header")?.getBoundingClientRect().bottom ?? 0);
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [menuOpen]);
 
   function handleOpenChange(open: boolean) {
     if (open) {
@@ -85,7 +94,7 @@ export function NavigationMenu({ locale }: { locale: Locale }) {
           label: t.projection,
           detail: t.projectionDetail,
           preview: projection
-            ? <ProjectionPreview text={fill(t.projectionPreview, { years: projection.years })} value={formatBalance} />
+            ? <ProjectionPreview text={fill(projection.years === 1 ? t.projectionPreviewOne : t.projectionPreview, { years: projection.years })} value={formatBalance} />
             : <ProjectionPreview text={t.projectionEmpty} value={null} />,
         },
         {
@@ -108,7 +117,7 @@ export function NavigationMenu({ locale }: { locale: Locale }) {
           detail: t.balancingDetail,
           preview: (
             <BalancePreview
-              text={moves > 0 ? fill(t.balancingPreview, { moves }) : t.balancedPreview}
+              text={moves > 0 ? fill(moves === 1 ? t.balancingPreviewOne : t.balancingPreview, { moves }) : t.balancedPreview}
               weights={preview?.balancing.weights ?? []}
             />
           ),
@@ -128,13 +137,18 @@ export function NavigationMenu({ locale }: { locale: Locale }) {
         variant="sheet"
         aria-describedby={undefined}
         style={{ paddingTop: headerBottom } as CSSProperties}
+        // Focus the first destination rather than the close control, which sits last in the sheet.
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          navRef.current?.querySelector<HTMLElement>("a")?.focus();
+        }}
         // The trigger doubles as the close button, so its press must toggle the sheet, not dismiss and reopen it.
         onInteractOutside={(event) => {
           if (triggerRef.current?.contains(event.target as Node)) event.preventDefault();
         }}
       >
         <DialogTitle className="sr-only">{t.menu}</DialogTitle>
-        <nav className="grid gap-8 px-5 pt-6 pb-10 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] sm:gap-4 sm:px-11 sm:pt-10">
+        <nav ref={navRef} className="grid gap-8 px-5 pt-6 pb-10 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] sm:gap-4 sm:px-11 sm:pt-10">
           {groups.map((group, groupIndex) => (
             <section key={group.key} aria-labelledby={`${menuId}-${group.key}`} className="flex flex-col gap-4">
               <h3 id={`${menuId}-${group.key}`} className="flex items-center gap-2 text-[12px] leading-4 font-medium tracking-[0.08em] text-secondary-foreground uppercase">
@@ -160,9 +174,11 @@ export function NavigationMenu({ locale }: { locale: Locale }) {
           ))}
         </nav>
         {/* The header's trigger is hidden from assistive tech while the sheet is modal, so keep a labelled close in the sheet. */}
-        <DialogClose className="sr-only focus:not-sr-only">
-          {t.close}
-        </DialogClose>
+        <div className="absolute end-5 top-5 rounded-full text-primary-foreground focus-within:bg-component focus-within:px-4 focus-within:py-2 focus-within:text-sm">
+          <DialogClose className="sr-only focus:not-sr-only">
+            {t.close}
+          </DialogClose>
+        </div>
       </DialogContent>
     </Dialog>
   );

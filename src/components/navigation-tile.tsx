@@ -27,7 +27,7 @@ export function NavTile({
       onNavigate={onNavigate}
       aria-current={current ? "page" : undefined}
       className={cn(
-        "group flex min-h-[216px] flex-col justify-between gap-6 rounded-card bg-card p-6 transition-shadow duration-200 ease-out motion-reduce:transition-none",
+        "group flex h-full min-h-[216px] flex-col justify-between gap-6 rounded-card bg-card p-6 transition-shadow duration-200 ease-out motion-reduce:transition-none",
         "shadow-[0_0_0_1px_var(--color-border-subtle),0_8px_24px_-12px_var(--color-border-default)]",
         "hover:shadow-[0_0_0_1px_var(--color-border-subtle),0_16px_48px_-12px_var(--color-control-border)]",
         "focus-visible:shadow-[0_0_0_2px_var(--color-page),0_0_0_4px_var(--color-primary-foreground)]",

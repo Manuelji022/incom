@@ -82,7 +82,7 @@ export function LanguageSwitcher({ locale, label, onBeforeLanguageChange, submit
         <Alert
           variant="destructive"
           size="sm"
-          className="absolute end-0 top-full z-30 mt-1 w-64"
+          className="absolute end-0 top-full z-(--z-popover) mt-1 w-64"
         >
           {handoffError === "pending" ? handoffText.pending : handoffText.storage}
         </Alert>

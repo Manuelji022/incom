@@ -20,6 +20,7 @@ const copy = {
     description:
       "We couldn’t find the page you’re looking for. Let’s get you back to your projection.",
     action: "Return to calculator",
+    documentTitle: "404 | Olive Capital",
     chartTitle: "Projection status",
     chartStatus: "No route",
     chartDescription: "The path ends here",
@@ -36,6 +37,7 @@ const copy = {
     description:
       "No encontramos la página que buscas. Volvamos a tu proyección.",
     action: "Volver a la calculadora",
+    documentTitle: "404 | Olive Capital",
     chartTitle: "Estado de la proyección",
     chartStatus: "Sin ruta",
     chartDescription: "El camino termina aquí",
@@ -56,7 +58,8 @@ export function NotFoundScreen({
 
   useEffect(() => {
     document.documentElement.lang = locale;
-  }, [locale]);
+    document.title = text.documentTitle;
+  }, [locale, text.documentTitle]);
 
   return (
     <PageShell>
@@ -125,12 +128,13 @@ export function NotFoundScreen({
           </Link>
         </section>
 
-        <section
-          aria-label={text.chartTitle}
-          className="w-full overflow-hidden rounded-xl border border-border-default bg-container p-4 shadow-default sm:p-6"
+        {/* Decorative status card: hidden from assistive tech so the page keeps one heading. */}
+        <div
+          aria-hidden="true"
+          className="w-full overflow-hidden rounded-xl border border-border-default bg-container p-4 sm:p-6"
         >
           <div className="flex items-start justify-between gap-3 border-b border-border-subtle pb-4">
-            <h2 className="text-sm font-semibold">{text.chartTitle}</h2>
+            <p className="text-sm font-semibold">{text.chartTitle}</p>
             <span className="rounded-sm bg-brand-subtle px-2 py-1 text-caption font-medium text-brand-foreground uppercase">
               404
             </span>
@@ -187,7 +191,7 @@ export function NotFoundScreen({
               {text.chartStatus}
             </span>
           </div>
-        </section>
+        </div>
       </main>
 
       {footer ?? <Footer label={text.footer} />}

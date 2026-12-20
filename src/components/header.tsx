@@ -12,22 +12,26 @@ type HeaderProps = {
   locale: Locale;
   languageLabel: string;
   themeLabel: string;
-  stale: boolean;
-  staleText: string;
-  onBeforeLanguageChange: (nextLocale: Locale) => LanguageChangeResult;
-  submitting: boolean;
-  languageHandoffText: { pending: string; storage: string };
+  /** Optional: only the calculator shows a stale-results notice and a language handoff. */
+  stale?: boolean;
+  staleText?: string;
+  onBeforeLanguageChange?: (nextLocale: Locale) => LanguageChangeResult;
+  submitting?: boolean;
+  languageHandoffText?: { pending: string; storage: string };
 };
+
+const noHandoff: { pending: string; storage: string } = { pending: "", storage: "" };
+const alwaysSaved = (): LanguageChangeResult => ({ status: "saved" });
 
 export function Header({
   locale,
   languageLabel,
   themeLabel,
-  stale,
-  staleText,
-  onBeforeLanguageChange,
-  submitting,
-  languageHandoffText,
+  stale = false,
+  staleText = "",
+  onBeforeLanguageChange = alwaysSaved,
+  submitting = false,
+  languageHandoffText = noHandoff,
 }: HeaderProps) {
   return (
     <header className="sticky top-0 z-40 grid min-h-16 w-full grid-cols-[1fr_auto] items-center gap-2 border-b border-border-strong bg-page page-frame py-3 text-primary-foreground sm:min-h-[72px] sm:grid-cols-[1fr_auto_1fr] sm:gap-3">
