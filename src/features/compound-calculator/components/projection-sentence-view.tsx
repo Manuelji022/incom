@@ -191,6 +191,7 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
   const assumptions = renderTemplate(text.assumptions, {
     fee: (
       <EditableSentenceValue
+        variant="pill"
         label={fieldLabel.fee}
         value={values.annual_fee_percent}
         onValueChange={(value) => onValueChange("annual_fee_percent", value)}
@@ -201,6 +202,7 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
     ),
     inflation: (
       <EditableSentenceValue
+        variant="pill"
         label={fieldLabel.inflation}
         value={values.expected_annual_inflation_percent}
         onValueChange={(value) => onValueChange("expected_annual_inflation_percent", value)}
@@ -211,6 +213,7 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
     ),
     spread: (
       <EditableSentenceValue
+        variant="pill"
         label={fieldLabel.spread}
         value={values.scenario_range_percentage_points}
         onValueChange={(value) => onValueChange("scenario_range_percentage_points", value)}
@@ -254,7 +257,7 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
         <EditableSentence
           tone={sentenceTone}
           messages={messages}
-          className="text-[15px] leading-[1.5] font-semibold tracking-[-0.01em] text-secondary-foreground sm:text-title"
+          className="text-[15px] leading-[1.5] font-semibold tracking-[-0.01em] text-secondary-foreground sm:text-title sm:leading-[1.4]"
         >
           {assumptions}
         </EditableSentence>

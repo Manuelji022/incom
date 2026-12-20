@@ -88,7 +88,7 @@ export function NotFoundScreen({
         tabIndex={-1}
       >
         <section className="max-w-2xl">
-          <p className="mb-4 font-mono text-code-sm font-medium tracking-[0.12em] text-brand-foreground uppercase">
+          <p className="mb-4 text-caption font-medium tracking-[0.12em] text-brand-foreground uppercase">
             {text.eyebrow}
           </p>
           <span
@@ -97,7 +97,7 @@ export function NotFoundScreen({
           >
             404
           </span>
-          <h1 className="mt-8 font-sans text-heading-3 font-normal sm:text-heading-2">
+          <h1 className="mt-8 font-sans text-stat font-normal sm:text-heading">
             {text.title}
           </h1>
           <p className="mt-4 max-w-lg text-body-sm text-secondary-foreground sm:text-body">
@@ -131,7 +131,7 @@ export function NotFoundScreen({
         >
           <div className="flex items-start justify-between gap-3 border-b border-border-subtle pb-4">
             <h2 className="text-sm font-semibold">{text.chartTitle}</h2>
-            <span className="rounded-sm bg-brand-subtle px-2 py-1 font-mono text-code-xs font-medium text-brand-foreground uppercase">
+            <span className="rounded-sm bg-brand-subtle px-2 py-1 text-caption font-medium text-brand-foreground uppercase">
               404
             </span>
           </div>
@@ -183,7 +183,7 @@ export function NotFoundScreen({
               <span aria-hidden="true" className="size-2 rounded-full bg-brand-solid" />
               {text.chartDescription}
             </span>
-            <span className="font-mono text-code-sm font-medium text-brand-foreground uppercase">
+            <span className="text-caption font-medium text-brand-foreground uppercase">
               {text.chartStatus}
             </span>
           </div>

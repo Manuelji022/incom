@@ -87,6 +87,15 @@ const tokenBox =
   "transition-[background-color,color] duration-150 ease-out touch-manipulation hover:bg-transparent-hover " +
   "after:pointer-events-none after:absolute after:inset-x-[0.08em] after:bottom-0 after:-z-10 " +
   "after:transition-[background-color] after:duration-(--duration-recolor) after:ease-out";
+// Paper's assumptions chip: a gray pill, 44px tall (36px on small screens), 12px side padding, text in the row's ink.
+// It keeps the value's own colour for errors (no marker) so an invalid chip reads as danger without an outlook tint.
+const pillBox = (error?: string) =>
+  cn(
+    "relative inline-flex h-9 items-center align-middle whitespace-nowrap rounded-full bg-component px-3 text-primary-foreground sm:h-11",
+    "transition-colors duration-150 ease-out touch-manipulation hover:bg-component-hover active:bg-component-active",
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus",
+    error && "bg-danger-subtle text-danger-foreground",
+  );
 const focusSelf = "focus-visible:bg-transparent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus";
 
 type EditableSentenceProps = ComponentProps<"p"> & {
@@ -174,6 +183,8 @@ type EditableSentenceValueProps = Omit<ComponentProps<"button">, "value" | "defa
   format?: (raw: string) => string;
   /** Message shown under the value; also marks it invalid. */
   error?: string;
+  /** `marker` (default) underlines the value in the outlook colour; `pill` draws a gray chip, as the assumptions row does in Paper. */
+  variant?: "marker" | "pill";
 };
 
 /**
@@ -191,6 +202,7 @@ function EditableSentenceValue({
   suffix = "",
   format = (raw) => raw,
   error,
+  variant = "marker",
   id: idProp,
   className = "",
   ...buttonProps
@@ -235,7 +247,11 @@ function EditableSentenceValue({
         aria-label={`${label}: ${shown}`}
         aria-describedby={error ? errorId : undefined}
         onClick={activate}
-        className={cn("tabular-nums", tokenBox, tokenMarker(error), focusSelf, isOpen && "bg-transparent-active", className)}
+        className={cn(
+          "tabular-nums",
+          variant === "pill" ? cn(pillBox(error), isOpen && "bg-component-active") : cn(tokenBox, tokenMarker(error), focusSelf, isOpen && "bg-transparent-active"),
+          className,
+        )}
       >
         {shown}
       </button>

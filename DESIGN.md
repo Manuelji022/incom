@@ -195,10 +195,6 @@ motion:
   fast: { duration: 150ms, timingFunction: "cubic-bezier(0.23, 1, 0.32, 1)" }
   recolor: { duration: 400ms, timingFunction: "cubic-bezier(0.23, 1, 0.32, 1)" }
 
-# Old names kept working until the screens that use them migrate. Never use them in new code.
-deprecated:
-  colors:
-    chart-balance: outlook-expected-solid
 ---
 
 # Olive Capital design system
