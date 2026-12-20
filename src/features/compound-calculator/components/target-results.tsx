@@ -64,10 +64,10 @@ export function TargetResults({ result, locale, currency, text, targetText: t, o
       <h2 id="target-schedule-title" className="text-lg font-semibold">{t.schedule} · {text.scenarios[scenario.name]}</h2>
       <p className="text-sm text-secondary-foreground">{t.scheduleHelp}</p>
       <Table
-        variant="simple"
+        variant="schedule"
         labelledBy="target-schedule-title"
-        containerClassName="max-h-[32rem] rounded-md border-border-subtle focus-visible:outline-offset-0"
-        className="min-w-[54rem] text-start tabular-nums"
+        containerClassName="max-h-[32rem]"
+        className="min-w-[54rem] text-start"
       >
         <TableCaption>{t.schedule} · {text.scenarios[scenario.name]} · {period}</TableCaption>
         <thead className="sticky top-0 bg-page text-secondary-foreground"><tr>

@@ -26,8 +26,6 @@ type FundsTableProps = {
   deviationHelp: string;
 };
 
-const numeric = "text-end tabular-nums";
-
 type SortKey = "name" | "investedCents" | "currentCents" | "growthCents" | "currentWeight" | "targetBps" | "differencePp" | "differenceCents";
 
 /** Sort value per column. Rows without a value (no weight yet, no invested amount) sort last in both directions. */
@@ -89,7 +87,9 @@ export function FundsTable({ rows, totals, transferCount, copy, fmt, label, capt
                 align={header.align ?? "start"}
                 aria-sort={direction === "asc" ? "ascending" : direction === "desc" ? "descending" : "none"}
                 // Header labels may wrap onto two lines at lg widths so the eight columns fit beside the Actions column.
-                className={cn("font-medium whitespace-normal text-secondary-foreground", header.className)}
+                tone="muted"
+                emphasis="medium"
+                className={cn("whitespace-normal", header.className)}
                 title={header.key === "differencePp" ? deviationHelp : undefined}
                 aria-describedby={header.key === "differencePp" ? "portfolio-deviation-help" : undefined}
               >
@@ -108,40 +108,40 @@ export function FundsTable({ rows, totals, transferCount, copy, fmt, label, capt
           const action = actionLabel(row, fmt, copy);
           return (
             <TableRow key={row.id}>
-              <TableRowHeader className="py-4">
+              <TableRowHeader density="comfortable">
                 <div className="flex min-w-0 flex-col gap-0.5">
                   {editing ? renderInput(row, "name", "table") : <span className="font-semibold [overflow-wrap:anywhere]">{row.name}</span>}
                   {editing ? renderInput(row, "code", "table") : row.code ? <span className="font-mono text-xs font-normal text-tertiary-foreground">{row.code}</span> : null}
                 </div>
               </TableRowHeader>
-              <TableCell className={cn(numeric, "text-secondary-foreground")}>{editing ? renderInput(row, "investedCents", "table") : fmt.money(row.investedCents)}</TableCell>
-              <TableCell className={cn(numeric, "font-semibold")}>{editing ? renderInput(row, "currentCents", "table") : fmt.money(row.currentCents)}</TableCell>
-              <TableCell className={numeric}>
+              <TableCell align="end" tabular tone="muted">{editing ? renderInput(row, "investedCents", "table") : fmt.money(row.investedCents)}</TableCell>
+              <TableCell align="end" tabular emphasis="strong">{editing ? renderInput(row, "currentCents", "table") : fmt.money(row.currentCents)}</TableCell>
+              <TableCell align="end" tabular>
                 <span className={cn("block font-semibold", growthTone(row.growthCents))}>{fmt.signedMoney(row.growthCents)}</span>
                 <span className={cn("block text-xs", growthTone(row.growthCents))}>{row.growthPercent === null ? "—" : fmt.percent(row.growthPercent, true)}</span>
               </TableCell>
-              <TableCell className={cn(numeric)}>{row.currentWeight === null ? "—" : fmt.percent(row.currentWeight)}</TableCell>
-              <TableCell className={cn(numeric, "text-secondary-foreground")}>{editing ? renderInput(row, "targetBps", "table") : fmt.targetPercent(row.targetBps)}</TableCell>
-              <TableCell className={cn(numeric, deviation.tone)}>{deviation.text}</TableCell>
-              <TableCell className={cn(numeric, action.tone)}>{action.text}</TableCell>
+              <TableCell align="end" tabular>{row.currentWeight === null ? "—" : fmt.percent(row.currentWeight)}</TableCell>
+              <TableCell align="end" tabular tone="muted">{editing ? renderInput(row, "targetBps", "table") : fmt.targetPercent(row.targetBps)}</TableCell>
+              <TableCell align="end" tabular className={deviation.tone}>{deviation.text}</TableCell>
+              <TableCell align="end" tabular className={action.tone}>{action.text}</TableCell>
               {editing ? <TableCell align="end" className="w-12">{renderDelete(row)}</TableCell> : null}
             </TableRow>
           );
         })}
       </tbody>
       <TableFooter sticky={false}>
-        <TableRow className="bg-sunken">
-          <TableCell className="font-semibold">{fmt.fill(copy.totalsRow, { count: rows.length, fundWord: fmt.fundWord(rows.length) })}</TableCell>
-          <TableCell className={cn(numeric, "text-secondary-foreground")}>{fmt.money(totals.investedCents)}</TableCell>
-          <TableCell className={cn(numeric, "font-semibold")}>{fmt.money(totals.currentCents)}</TableCell>
-          <TableCell className={numeric}>
+        <TableRow tone="sunken">
+          <TableCell emphasis="strong">{fmt.fill(copy.totalsRow, { count: rows.length, fundWord: fmt.fundWord(rows.length) })}</TableCell>
+          <TableCell align="end" tabular tone="muted">{fmt.money(totals.investedCents)}</TableCell>
+          <TableCell align="end" tabular emphasis="strong">{fmt.money(totals.currentCents)}</TableCell>
+          <TableCell align="end" tabular>
             <span className={cn("block font-semibold", growthTone(totals.growthCents))}>{fmt.signedMoney(totals.growthCents)}</span>
             <span className={cn("block text-xs", growthTone(totals.growthCents))}>{totals.growthPercent === null ? "—" : fmt.percent(totals.growthPercent, true)}</span>
           </TableCell>
-          <TableCell className={numeric}>{totals.currentCents > 0 ? fmt.percent(100) : "—"}</TableCell>
-          <TableCell className={cn(numeric, allocationComplete ? "" : "text-warning-foreground")}>{fmt.targetPercent(totals.targetBps)}</TableCell>
-          <TableCell className={numeric}>—</TableCell>
-          <TableCell className={numeric}>{transferCount > 0 ? fmt.fill("{count} {word}", { count: transferCount, word: fmt.transferWord(transferCount) }) : copy.onTarget}</TableCell>
+          <TableCell align="end" tabular>{totals.currentCents > 0 ? fmt.percent(100) : "—"}</TableCell>
+          <TableCell align="end" tabular tone={allocationComplete ? "default" : "warning"}>{fmt.targetPercent(totals.targetBps)}</TableCell>
+          <TableCell align="end" tabular>—</TableCell>
+          <TableCell align="end" tabular>{transferCount > 0 ? fmt.fill("{count} {word}", { count: transferCount, word: fmt.transferWord(transferCount) }) : copy.onTarget}</TableCell>
           {editing ? <TableCell /> : null}
         </TableRow>
       </TableFooter>

@@ -168,7 +168,7 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel, foot
         aria-describedby={draft?.error ? errorId : undefined}
         align={textField ? "start" : "end"}
         numeric={!textField}
-        className={field === "name" ? "font-semibold" : field === "code" ? "font-mono text-xs uppercase" : ""}
+        typeface={field === "name" ? "strong" : field === "code" ? "code" : "default"}
         value={editValue(row, field)}
         onFocus={() => startDraft(row, field)}
         onChange={(event) => { const value = event.currentTarget.value; setDrafts((current) => ({ ...current, [key]: { value } })); }}
