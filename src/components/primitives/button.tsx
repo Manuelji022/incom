@@ -16,17 +16,36 @@ const variantClasses = {
   destructive:
     "border-transparent bg-danger-solid text-on-danger-solid-foreground hover:bg-danger-solid-hover active:bg-danger-solid-active",
   link: "border-transparent bg-transparent text-brand-foreground underline-offset-4 hover:underline",
+  // Outline surface for a selectable option card; the pressed state uses the brand focus border and subtle fill.
+  choice:
+    "border border-border-default bg-container text-primary-foreground hover:bg-component-hover active:bg-component-active aria-pressed:border-brand-border-focus aria-pressed:bg-brand-subtle",
+  // Icon button with touch-sized hit area and a press scale; used for the theme switch.
+  "ghost-press":
+    "border-transparent bg-transparent text-primary-foreground transition-[color,background-color,transform] duration-150 ease-out hover:bg-transparent-hover active:bg-transparent-active active:scale-[0.97] motion-reduce:transition-none",
+  // Ghost icon button that reads as secondary text and turns danger on hover, e.g. the row delete control.
+  "ghost-danger":
+    "border-transparent bg-transparent text-secondary-foreground hover:bg-transparent-hover hover:text-danger-foreground active:bg-transparent-active",
 };
 
 const sizeClasses = {
   default: "min-h-10 gap-2 rounded-md px-4 py-2 text-sm font-medium",
   xs: "min-h-7 gap-1 rounded-sm px-2 py-1 text-xs font-medium",
   sm: "min-h-8 gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium",
+  // Desktop sidebar toggle: the small button drops to a tighter inline padding from lg.
+  "sidebar-toggle": "min-h-8 gap-1.5 rounded-md px-3 py-1.5 lg:px-2 text-sm font-medium",
+  // Choice card: default height and type, with the card's own 16px padding.
+  choice: "min-h-10 gap-2 rounded-md p-4 text-sm font-medium",
+  // Wider text button for the sheet trigger.
+  wide: "min-h-10 gap-2 rounded-md px-5 py-2 text-sm font-medium",
+  // Fully rounded wide button used in the sheet header.
+  pill: "min-h-10 gap-2 rounded-full px-5 py-2 text-sm font-medium",
   lg: "min-h-12 gap-2 rounded-lg px-6 py-3 text-base font-medium",
   icon: "size-10 rounded-md",
   "icon-xs": "size-7 rounded-sm",
   "icon-sm": "size-8 rounded-md",
   "icon-lg": "size-12 rounded-lg",
+  // 44px touch target on small screens, 32px box from sm with an invisible 5px hit-area extension.
+  "icon-touch": "size-8 rounded-md min-h-11 min-w-11 sm:min-h-8 sm:min-w-8",
 };
 
 const buttonVariants = cva(
@@ -55,6 +74,10 @@ const standaloneVariants = {
     "data-featured:shadow-[inset_0_-3px_0_var(--brand-border-default)]",
   ],
   "inline-link": "underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus",
+  // Retry action inside an empty chart: an inline link with a padded touch area.
+  "retry-link": "underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus px-2 py-1 text-brand-foreground",
+  // Disclosure trigger with semibold label, used for the advanced assumptions toggle.
+  "disclosure-strong": "flex w-full cursor-pointer items-center justify-between gap-3 text-start text-sm rounded-md font-semibold",
   unstyled: "",
 };
 

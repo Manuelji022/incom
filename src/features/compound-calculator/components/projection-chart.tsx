@@ -60,7 +60,7 @@ export function ProjectionChart({
       <div role="status" className="flex min-h-[320px] flex-col items-center justify-center gap-3 text-sm text-secondary-foreground">
         {text.none}
         {onRetry ? (
-          <Button variant="inline-link" className="px-2 py-1 text-brand-foreground" onClick={onRetry}>
+          <Button variant="retry-link" onClick={onRetry}>
             {text.reload}
           </Button>
         ) : null}

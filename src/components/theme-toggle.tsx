@@ -97,11 +97,11 @@ export function ThemeToggle({ label }: { label: string }) {
   return (
     <Button
       aria-label={label}
-      className="theme-toggle relative min-h-[44px] min-w-[44px] transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.97] motion-reduce:transition-none sm:min-h-8 sm:min-w-8 sm:before:absolute sm:before:-inset-[5px] sm:before:content-['']"
+      className="relative sm:before:absolute sm:before:-inset-[5px] sm:before:content-['']"
       onClick={toggleTheme}
-      size="icon-sm"
+      size="icon-touch"
       title={label}
-      variant="ghost"
+      variant="ghost-press"
     >
       <span className="theme-toggle__icon theme-toggle__icon--sun">
         <svg

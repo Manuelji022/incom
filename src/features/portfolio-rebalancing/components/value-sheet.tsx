@@ -59,7 +59,7 @@ export function ValueSheet({ funds, copy, fmt, onCommit, className = "" }: Value
       }}
     >
       <DialogTrigger asChild>
-        <Button variant="outline" className={`h-11 w-fit px-5 lg:hidden ${className}`}>{copy.updateValues}</Button>
+        <Button variant="outline" size="wide" className={`h-11 w-fit lg:hidden ${className}`}>{copy.updateValues}</Button>
       </DialogTrigger>
       <DialogContent
         aria-describedby={undefined}
@@ -75,7 +75,7 @@ export function ValueSheet({ funds, copy, fmt, onCommit, className = "" }: Value
           <DialogTitle className="text-[20px]/7 font-semibold tracking-[-0.01em]">
             {fmt.fill(copy.sheetTitle, { name: fund.name, index: Math.min(index, last) + 1, total: funds.length })}
           </DialogTitle>
-          <Button onClick={advance} className="h-11 rounded-full px-5">{index >= last ? copy.done : copy.next}</Button>
+          <Button onClick={advance} size="pill" className="h-11">{index >= last ? copy.done : copy.next}</Button>
         </div>
         <div className="flex gap-1" aria-hidden="true">
           {funds.map((item, position) => (

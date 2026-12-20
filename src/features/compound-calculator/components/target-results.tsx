@@ -34,7 +34,7 @@ export function TargetResults({ result, locale, currency, text, targetText: t, o
       <h2 id="target-contributions-title" className="text-lg font-semibold">{t.contribution}</h2>
       <dl className="text-sm"><dt className="text-secondary-foreground">{t.nominalTarget}</dt><dd className="font-medium tabular-nums text-primary-foreground">{money(inputs.nominal_target_amount)}</dd></dl>
       <div className="grid gap-3 sm:grid-cols-3">
-        {result.scenarios.map((item) => <Button key={item.name} type="button" variant="outline" aria-pressed={scenario.name === item.name} onClick={() => setSelected(item.name)} className="h-auto min-w-0 flex-col items-stretch gap-2 p-4 text-start aria-pressed:border-brand-border-focus aria-pressed:bg-brand-subtle">
+        {result.scenarios.map((item) => <Button key={item.name} type="button" variant="choice" size="choice" aria-pressed={scenario.name === item.name} onClick={() => setSelected(item.name)} className="h-auto min-w-0 flex-col items-stretch text-start">
           <span className="font-semibold">{text.scenarios[item.name]} · {item.annual_return_percent}%</span>
           <span className="flex w-full min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <span className="min-w-0 text-2xl font-semibold tabular-nums">{money(item.required_contribution_amount)}</span>

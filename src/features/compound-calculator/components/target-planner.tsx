@@ -166,12 +166,12 @@ export function TargetPlanner({ locale, text, targetText: t, saveRef, onStatusCh
           <Button
             type="button"
             variant="ghost"
-            size="sm"
+            size="sidebar-toggle"
             aria-label={collapsed ? text.sidebar.edit : text.sidebar.hide}
             aria-expanded={!collapsed}
             aria-controls="target-planner-fields"
             onClick={() => setCollapsed((value) => !value)}
-            className={`min-h-11 shrink-0 lg:min-h-8 lg:px-2 lg:before:absolute lg:before:-inset-1 lg:before:content-[''] ${collapsed ? "lg:absolute lg:start-(--frame-pad) lg:top-5 lg:z-20" : "lg:relative"}`}
+            className={`min-h-11 shrink-0 lg:min-h-8 lg:before:absolute lg:before:-inset-1 lg:before:content-[''] ${collapsed ? "lg:absolute lg:start-(--frame-pad) lg:top-5 lg:z-20" : "lg:relative"}`}
           >
             <span className="lg:hidden">{collapsed ? text.sidebar.edit : text.sidebar.hide}</span>
             <span aria-hidden="true" className={`panel-collapse-icon size-4 bg-current [mask-image:url('/assets/svgs/panel-left.svg')] [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain] ${collapsed ? "rotate-180" : ""}`} />
@@ -205,7 +205,7 @@ export function TargetPlanner({ locale, text, targetText: t, saveRef, onStatusCh
           <Collapsible asChild open={advanced} onOpenChange={setAdvanced}>
             <section className="border-t border-border-subtle pt-8 sm:pt-10">
               <CollapsibleTrigger asChild aria-controls="target-advanced-assumption-fields">
-                <Button variant="disclosure" className="min-h-11 rounded-md font-semibold lg:hidden">
+                <Button variant="disclosure-strong" className="min-h-11 lg:hidden">
                   <span>{advanced ? text.sidebar.closeAssumptions : text.sidebar.openAssumptions}</span>
                   <span aria-hidden="true">{advanced ? "−" : "+"}</span>
                 </Button>
