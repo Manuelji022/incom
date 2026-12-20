@@ -14,6 +14,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/portfolio"
     description: text.metadata.portfolioDescription,
     alternates: routeAlternates(lang, "/portfolio"),
     openGraph: { url: `/${lang}/portfolio`, title: text.metadata.portfolioTitle, description: text.metadata.portfolioDescription, images: [`/${lang}/opengraph-image`] },
+    twitter: { card: "summary_large_image", title: text.metadata.portfolioTitle, description: text.metadata.portfolioDescription, images: [`/${lang}/opengraph-image`] },
   };
 }
 
