@@ -11,7 +11,6 @@ import {
   useState,
   useSyncExternalStore,
   type ComponentProps,
-  type CSSProperties,
   type ReactNode,
   type RefObject,
 } from "react";
@@ -268,9 +267,11 @@ function EditableSentenceValue({
 const CARD_WIDTH = 352;
 const EDGE = 8;
 
-/** Places the card under its anchor, clamped to the viewport and flipped above when it would run off the bottom. */
-function useAnchoredStyle(anchorId: string, enabled: boolean, cardRef: RefObject<HTMLDivElement | null>) {
-  const [style, setStyle] = useState<CSSProperties>({ visibility: "hidden" });
+/**
+ * Places the card under its anchor, clamped to the viewport and flipped above when it would run off the bottom.
+ * Writes the position straight to the element: the card is focusable as soon as it mounts, not after a re-render.
+ */
+function useAnchoredPosition(anchorId: string, enabled: boolean, cardRef: RefObject<HTMLDivElement | null>) {
   useLayoutEffect(() => {
     if (!enabled) return;
     const place = () => {
@@ -282,7 +283,9 @@ function useAnchoredStyle(anchorId: string, enabled: boolean, cardRef: RefObject
       const left = Math.min(Math.max(EDGE, rect.left), window.innerWidth - CARD_WIDTH - EDGE);
       const below = rect.bottom + EDGE;
       const top = below + height > window.innerHeight - EDGE ? Math.max(EDGE, rect.top - EDGE - height) : below;
-      setStyle({ top, left, width: CARD_WIDTH, visibility: "visible" });
+      card.style.top = `${top}px`;
+      card.style.left = `${left}px`;
+      card.style.width = `${CARD_WIDTH}px`;
     };
     place();
     window.addEventListener("resize", place);
@@ -292,7 +295,6 @@ function useAnchoredStyle(anchorId: string, enabled: boolean, cardRef: RefObject
       window.removeEventListener("scroll", place, { capture: true });
     };
   }, [anchorId, enabled, cardRef]);
-  return style;
 }
 
 /**
@@ -320,7 +322,7 @@ function StepperCard({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
-  const anchored = useAnchoredStyle(anchorId, !coarse, ref);
+  useAnchoredPosition(anchorId, !coarse, ref);
   useEffect(() => {
     ref.current?.focus();
     const onKey = (event: KeyboardEvent) => {
@@ -353,7 +355,6 @@ function StepperCard({
         aria-labelledby={titleId}
         tabIndex={-1}
         data-slot="stepper-card"
-        style={coarse ? undefined : anchored}
         className={cn("stepper-card-enter rounded-card bg-container p-5 text-start text-body font-normal tracking-normal text-primary-foreground shadow-floating outline-none", placement)}
       >
         <div className="mb-4 flex items-center justify-between gap-4">
