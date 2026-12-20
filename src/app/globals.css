@@ -347,7 +347,9 @@ html.light .theme-toggle__icon--sun {
   }
 
   body {
+    /* 100vh first for browsers without dvh; dvh tracks the visible area when mobile toolbars show or hide. */
     min-height: 100vh;
+    min-height: 100dvh;
     @apply bg-page font-sans text-primary-foreground antialiased;
   }
 
