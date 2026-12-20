@@ -100,9 +100,18 @@ const pillBox = (error?: string) =>
   );
 const focusSelf = "focus-visible:bg-transparent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus";
 
+// Paper's three sentence sizes: the hero result sentence, the smaller assumptions paragraph, and the caption note.
+const variantClasses = {
+  hero: "text-[22px] leading-[1.36] font-semibold tracking-[-0.01em] sm:text-sentence sm:tracking-[-0.035em]",
+  assumptions: "text-[15px] leading-[1.5] font-semibold tracking-[-0.01em] text-secondary-foreground sm:text-title sm:leading-[1.4]",
+  note: "text-caption font-medium text-secondary-foreground",
+};
+
 type EditableSentenceProps = ComponentProps<"p"> & {
   /** Colours the marker under each editable value; match it to the selected outlook. */
   tone?: Tone;
+  /** Which Paper sentence size to draw; omit for the default sentence. */
+  variant?: keyof typeof variantClasses;
   messages?: Partial<Messages>;
 };
 
@@ -111,7 +120,7 @@ type EditableSentenceProps = ComponentProps<"p"> & {
  * Every value is a button. Activating one opens a stepper card: a popover beside the value with a pointer,
  * a bottom sheet with Next and Done on touch. Escape, Done or a tap outside closes it and returns focus.
  */
-function EditableSentence({ tone = "expected", messages, className = "", children, ...props }: EditableSentenceProps) {
+function EditableSentence({ tone = "expected", variant, messages, className = "", children, ...props }: EditableSentenceProps) {
   const coarse = useCoarsePointer();
   const [openId, setOpenId] = useState<string | null>(null);
   const trigger = useRef<string | null>(null);
@@ -133,7 +142,7 @@ function EditableSentence({ tone = "expected", messages, className = "", childre
     <SentenceContext.Provider value={{ coarse, openId, open, close, messages: { ...defaultMessages, ...messages } }}>
       <p
         data-slot="editable-sentence"
-        className={cn("text-sentence text-primary-foreground", toneClasses[tone], className)}
+        className={cn("text-sentence text-primary-foreground", toneClasses[tone], variant && variantClasses[variant], className)}
         {...props}
       >
         {children}

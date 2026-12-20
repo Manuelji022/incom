@@ -22,16 +22,24 @@ type OutlookPickerProps = Omit<ComponentProps<"fieldset">, "onChange" | "default
   defaultValue?: Outlook;
   onValueChange?: (value: Outlook) => void;
   name?: string;
+  /** `sentence` spaces the options apart at every width; use it in the sentence view. */
+  variant?: keyof typeof variantClasses;
   children: ReactNode;
 };
 
 /** Pick one of the three outlooks. Native radios, so arrow keys move the selection. */
-function OutlookPicker({ label, value, defaultValue = "expected", onValueChange, name, className = "", children, ...props }: OutlookPickerProps) {
+const variantClasses = {
+  default: "",
+  // Sentence view: 8px between options at every width, on top of the segmented base.
+  sentence: "gap-2",
+};
+
+function OutlookPicker({ label, value, defaultValue = "expected", onValueChange, name, variant = "default", className = "", children, ...props }: OutlookPickerProps) {
   const generatedName = useId();
   const [current, setCurrent] = useControllableState({ value, defaultValue, onChange: onValueChange });
   return (
     <PickerContext.Provider value={{ name: name ?? generatedName, value: current, select: setCurrent }}>
-      <fieldset data-slot="outlook-picker" className={`grid grid-cols-3 gap-0 rounded-full bg-component p-1 sm:flex sm:flex-wrap sm:gap-2 sm:bg-transparent sm:p-0 ${className}`} {...props}>
+      <fieldset data-slot="outlook-picker" className={`grid grid-cols-3 gap-0 rounded-full bg-component p-1 sm:flex sm:flex-wrap sm:gap-2 sm:bg-transparent sm:p-0 ${variantClasses[variant]} ${className}`} {...props}>
         <legend className="sr-only">{label}</legend>
         {children}
       </fieldset>

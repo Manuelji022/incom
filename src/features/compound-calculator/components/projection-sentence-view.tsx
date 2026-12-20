@@ -245,7 +245,7 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
         <p className="order-1 text-label text-secondary-foreground sm:hidden">{text.growsTo}</p>
         {/* The result line is the page's h1: the figure and its year say what the page answers. Tailwind preflight keeps heading size and weight inherited, so the look matches the former div. */}
         <h1 className="order-2 flex min-w-0 flex-wrap items-baseline gap-x-6 gap-y-1 sm:order-2">
-          <ResultFigure value={money(finalBalance)} className="min-w-0 w-full text-[3.75rem] sm:w-auto sm:flex-1 sm:text-figure" />{" "}
+          <ResultFigure value={money(finalBalance)} size="compact" className="min-w-0 w-full sm:w-auto sm:flex-1" />{" "}
           <span className="shrink-0 text-title font-semibold tracking-[-0.02em] sm:text-sentence sm:tracking-[-0.035em]">
             {fill(text.byYearShort, { year: endYear })}
             <span className="hidden sm:inline">.</span>
@@ -255,7 +255,8 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
         <EditableSentence
           tone={sentenceTone}
           messages={messages}
-          className="order-3 text-[22px] leading-[1.36] font-semibold tracking-[-0.01em] sm:order-1 sm:text-sentence sm:tracking-[-0.035em]"
+          variant="hero"
+          className="order-3 sm:order-1"
         >
           {hero}
           <span className="hidden sm:inline"> {text.growsTo}</span>
@@ -266,14 +267,14 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
         <EditableSentence
           tone={sentenceTone}
           messages={messages}
-          className="text-[15px] leading-[1.5] font-semibold tracking-[-0.01em] text-secondary-foreground sm:text-title sm:leading-[1.4]"
+          variant="assumptions"
         >
           {assumptions}
         </EditableSentence>
       </section>
 
       <div className="flex min-w-0 flex-col gap-6 pt-8 pb-10 sm:flex-row sm:items-center sm:justify-between sm:gap-10">
-        <OutlookPicker label={text.outlook.label} value={outlook} onValueChange={setOutlook} className="flex-wrap gap-2 sm:justify-end">
+        <OutlookPicker label={text.outlook.label} value={outlook} onValueChange={setOutlook} variant="sentence" className="flex-wrap sm:justify-end">
           {outlookOrder.map((name) => (
             <OutlookOption key={name} value={name}>
               {text.outlook[name]}
@@ -285,7 +286,7 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
       </div>
 
       <section className="flex min-w-0 flex-col gap-10">
-        <OutlookPanel tone={outlook} className="flex flex-col gap-4 rounded-card p-5 sm:gap-8 sm:rounded-panel sm:p-10">
+        <OutlookPanel tone={outlook} variant="panel" className="flex flex-col">
           <div className="flex flex-col gap-3">
             <p className="text-label font-medium">{fill(text.growth.period, { years: last.year, endYear, yearWord: yearWord(last.year) })}</p>
             <div className="flex gap-2 sm:gap-3">
@@ -370,7 +371,7 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
         </div>
         <div className="flex max-w-155 flex-col gap-2 pt-6 text-caption text-secondary-foreground">
           <p>{text.illustration}</p>
-          <EditableSentence tone={sentenceTone} messages={messages} className="text-caption font-medium text-secondary-foreground">
+          <EditableSentence tone={sentenceTone} messages={messages} variant="note">
             {renderTemplate(text.note, {
               timing: (
                 <EditableSentenceChoice
