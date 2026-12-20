@@ -123,6 +123,7 @@
   --z-popover: 50;
   --z-sheet: 50;
   --z-dialog: 50;
+  --z-skip-link: 60;
 }
 
 @theme inline {

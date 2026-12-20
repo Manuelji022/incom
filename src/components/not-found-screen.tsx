@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import type { ReactNode } from "react";
 import { Footer } from "@/components/footer";
+import { footerLabel } from "@/lib/footer-label";
 import { PageShell } from "@/components/page-shell";
 import { Header } from "@/components/header";
 
@@ -24,7 +25,7 @@ const copy = {
     chartTitle: "Projection status",
     chartStatus: "No route",
     chartDescription: "The path ends here",
-    footer: "Designed by",
+    footer: footerLabel.en,
   },
   es: {
     language: "Idioma",
@@ -41,7 +42,7 @@ const copy = {
     chartTitle: "Estado de la proyección",
     chartStatus: "Sin ruta",
     chartDescription: "El camino termina aquí",
-    footer: "Diseñado por",
+    footer: footerLabel.es,
   },
 } as const;
 
@@ -65,7 +66,7 @@ export function NotFoundScreen({
     <PageShell>
       {includeSkipLink ? (
         <a
-          className="sr-only fixed start-4 top-4 z-50 rounded-md bg-container px-4 py-3 text-base text-primary-foreground focus:not-sr-only focus:outline-2 focus:outline-offset-2 focus:outline-brand-border-focus"
+          className="sr-only fixed start-4 top-4 z-(--z-skip-link) rounded-md bg-container px-4 py-3 text-base text-primary-foreground focus:not-sr-only focus:outline-2 focus:outline-offset-2 focus:outline-brand-border-focus"
           href="#main-content"
         >
           {text.skip}

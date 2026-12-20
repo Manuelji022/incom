@@ -208,6 +208,8 @@ zIndex:
   popover: 50
   sheet: 50
   dialog: 50
+  # The skip link must stay reachable above the header and every overlay.
+  skip-link: 60
 
 ---
 
@@ -297,6 +299,7 @@ Use these tokens with `z-(--z-name)`, never a raw `z-<n>`. Lower first.
 - **header** (40): Sticky header band.
 - **scrim** (40): Dimming behind the touch stepper sheet.
 - **popover**, **sheet**, **dialog** (50): Stepper card and sheet, and modal dialogs.
+- **skip-link** (60): The skip-to-content link, above the header and every overlay.
 
 ## Shapes
 

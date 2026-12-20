@@ -1,5 +1,6 @@
 import "server-only";
 import { type Locale } from "@/lib/locales";
+import { footerLabel } from "@/lib/footer-label";
 
 const dictionaries = {
   en: {
@@ -59,7 +60,7 @@ const dictionaries = {
       portfolioTitle: "Portfolio tracker | Olive Capital",
       portfolioDescription: "Compare each fund's weight with your target allocation and see what to rebalance.",
     },
-    footer: "Designed by",
+    footer: footerLabel.en,
     language: "Language",
     languageHandoffPending: "Wait for the calculation to finish before changing language.",
     languageHandoffStorage: "Your changes could not be saved. Please try again.",
@@ -304,7 +305,7 @@ const dictionaries = {
       portfolioTitle: "Seguimiento de cartera | Olive Capital",
       portfolioDescription: "Compara el peso de cada fondo con tu reparto objetivo y mira qué ajustar.",
     },
-    footer: "Diseñado por",
+    footer: footerLabel.es,
     language: "Idioma",
     languageHandoffPending: "Espera a que termine el cálculo antes de cambiar el idioma.",
     languageHandoffStorage: "No se pudieron conservar los cambios. Inténtalo de nuevo.",

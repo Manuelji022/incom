@@ -64,7 +64,7 @@ export default async function LocaleLayout({
         />
       </head>
       <body>
-        <a className="sr-only fixed start-4 top-4 z-50 rounded-md bg-container px-4 py-3 text-base text-primary-foreground focus:not-sr-only focus:outline-2 focus:outline-offset-2 focus:outline-brand-border-focus" href="#main-content">
+        <a className="sr-only fixed start-4 top-4 z-(--z-skip-link) rounded-md bg-container px-4 py-3 text-base text-primary-foreground focus:not-sr-only focus:outline-2 focus:outline-offset-2 focus:outline-brand-border-focus" href="#main-content">
           {lang === "es" ? "Saltar al contenido principal" : "Skip to main content"}
         </a>
         {children}
