@@ -16,7 +16,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 
-import { Stepper, stepDecimal } from "@/components/primitives/stepper";
+import { Stepper } from "@/components/primitives/stepper";
 import { cn } from "@/lib/utils";
 
 type Tone = "low" | "expected" | "high";
@@ -160,7 +160,12 @@ function EditableSentenceChoice({ label, value, onValueChange, className = "", c
         aria-label={label}
         value={value}
         onChange={(event) => onValueChange(event.target.value)}
-        className={cn("cursor-pointer appearance-none bg-transparent pe-[0.55em] text-current outline-none [field-sizing:content] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus", className)}
+        // A select can't take a ::before, so its own box grows: padding plus a cancelling negative margin keeps the
+        // layout and makes the whole box tappable. Touch gets 16px text: iOS zooms the page on focus of anything smaller.
+        className={cn(
+          "cursor-pointer appearance-none bg-transparent ps-2.5 -ms-2.5 py-[2.5px] -my-[2.5px] pointer-coarse:py-1 pointer-coarse:-my-1 pe-[0.55em] text-current outline-none [field-sizing:content] pointer-coarse:text-[16px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus",
+          className,
+        )}
       >
         {children}
       </select>
@@ -297,13 +302,15 @@ function useAnchoredPosition(anchorId: string, enabled: boolean, cardRef: RefObj
       const card = cardRef.current;
       if (!anchor || !card) return;
       const rect = anchor.getBoundingClientRect();
+      // Narrower than CARD_WIDTH on small windows, so both edges stay on screen.
+      const width = Math.min(CARD_WIDTH, window.innerWidth - 2 * EDGE);
       const height = card.offsetHeight;
-      const left = Math.min(Math.max(EDGE, rect.left), window.innerWidth - CARD_WIDTH - EDGE);
+      const left = Math.min(Math.max(EDGE, rect.left), window.innerWidth - width - EDGE);
       const below = rect.bottom + EDGE;
       const top = below + height > window.innerHeight - EDGE ? Math.max(EDGE, rect.top - EDGE - height) : below;
       card.style.top = `${top}px`;
       card.style.left = `${left}px`;
-      card.style.width = `${CARD_WIDTH}px`;
+      card.style.width = `${width}px`;
     };
     place();
     window.addEventListener("resize", place);
@@ -345,6 +352,22 @@ function StepperCard({
     ref.current?.focus();
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
+      // Tab cycles inside the card: focus must not fall out to the browser chrome or the page behind it.
+      if (event.key === "Tab" && ref.current) {
+        const items = Array.from(ref.current.querySelectorAll<HTMLElement>("button:not([disabled]), input:not([disabled])"));
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (!first || !last) return;
+        const active = document.activeElement;
+        const inside = ref.current.contains(active);
+        if (event.shiftKey && (!inside || active === first || active === ref.current)) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && (!inside || active === last)) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     };
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as Element;

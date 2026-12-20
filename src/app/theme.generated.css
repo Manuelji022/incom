@@ -28,6 +28,7 @@
   --black-a10: #0000001A;
   --black-a12: #0000001F;
   --black-a20: #00000033;
+  --black-a40: #00000066;
   --black-a50: #00000080;
   --white-a06: #FFFFFF0F;
   --white-a08: #FFFFFF14;
@@ -66,6 +67,7 @@
   --component-active: light-dark(var(--gray-200), var(--dark-gray-750));
   --transparent-hover: light-dark(var(--black-a06), var(--white-a06));
   --transparent-active: light-dark(var(--black-a10), var(--white-a12));
+  --scrim: light-dark(var(--black-a40), var(--black-a40));
   --disabled: light-dark(var(--gray-100), var(--dark-gray-850));
   --primary-foreground: light-dark(var(--gray-950), var(--dark-gray-50));
   --secondary-foreground: light-dark(var(--gray-600), var(--dark-gray-300));
@@ -109,8 +111,18 @@
   --outlook-high-marker: light-dark(var(--school-bus-500), var(--school-bus-500));
 
   /* Motion */
-  --duration-fast: 150ms;
   --duration-recolor: 400ms;
+
+  /* Stacking: overlays and sheets, lowest first */
+  --z-raised: 10;
+  --z-sticky: 20;
+  --z-menu-scrim: 30;
+  --z-menu: 35;
+  --z-header: 40;
+  --z-scrim: 40;
+  --z-popover: 50;
+  --z-sheet: 50;
+  --z-dialog: 50;
 }
 
 @theme inline {
@@ -125,6 +137,7 @@
   --color-component-active: var(--component-active);
   --color-transparent-hover: var(--transparent-hover);
   --color-transparent-active: var(--transparent-active);
+  --color-scrim: var(--scrim);
   --color-disabled: var(--disabled);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary-foreground: var(--secondary-foreground);

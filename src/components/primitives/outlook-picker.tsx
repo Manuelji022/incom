@@ -65,7 +65,7 @@ function OutlookOption({ value, children, className = "", ...props }: OutlookOpt
           // Phones: a segmented track with the dot and name above the rate. Wider screens: pills.
           "flex h-12 min-w-0 flex-wrap content-center items-center justify-center gap-x-1.5 gap-y-0 rounded-full px-2 text-label font-semibold text-secondary-foreground transition-[background-color,color,box-shadow,transform] duration-150 ease-out " +
           "bg-transparent hover:text-primary-foreground active:scale-[0.97] " +
-          "peer-checked:bg-container peer-checked:text-primary-foreground peer-checked:shadow-[0_1px_2px_#00000014,0_2px_8px_-2px_#0000001F] " +
+          "peer-checked:bg-container peer-checked:text-primary-foreground peer-checked:shadow-[0_1px_2px_var(--black-a08),0_2px_8px_-2px_var(--black-a12)]" +
           "sm:h-11 sm:flex-nowrap sm:justify-start sm:gap-2 sm:whitespace-nowrap sm:ps-2 sm:pe-4 sm:font-medium sm:bg-container sm:text-primary-foreground sm:ring-1 sm:ring-border-default sm:shadow-none " +
           "sm:hover:bg-component-hover sm:peer-checked:bg-brand-solid sm:peer-checked:hover:bg-brand-solid-hover sm:peer-checked:text-on-brand-solid-foreground sm:peer-checked:ring-0 sm:peer-checked:shadow-none " +
           "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-border-focus " +

@@ -51,7 +51,7 @@ const standaloneVariants = {
   scenario: [
     "flex h-full w-full cursor-pointer flex-col items-start justify-between gap-2 rounded-lg border border-border-default bg-card px-3 py-3 text-start transition-colors hover:bg-component-hover",
     "aria-pressed:border-2 aria-pressed:border-brand-border-default aria-pressed:bg-brand-subtle aria-pressed:hover:bg-brand-subtle",
-    "focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-border-focus",
+    "focus-visible:z-(--z-raised)focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-border-focus",
     "data-featured:shadow-[inset_0_-3px_0_var(--brand-border-default)]",
   ],
   "inline-link": "underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus",

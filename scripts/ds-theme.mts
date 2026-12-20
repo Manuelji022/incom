@@ -16,6 +16,7 @@ export type Design = {
   rounded: Record<string, string>;
   shadows: Record<string, string>;
   motion: Record<string, Motion>;
+  zIndex?: Record<string, number>;
   deprecated?: Partial<Record<"colors" | "fonts" | "typography" | "rounded" | "shadows", Record<string, string>>>;
 };
 
@@ -66,6 +67,8 @@ export function generateTheme(design: Design): string {
   }
   out.push("", "  /* Motion */");
   for (const [name, m] of Object.entries(design.motion)) if (m.duration) out.push(`  --duration-${name}: ${m.duration};`);
+  out.push("", "  /* Stacking: overlays and sheets, lowest first */");
+  for (const [name, z] of Object.entries(design.zIndex ?? {})) out.push(`  --z-${name}: ${z};`);
   out.push("}", "");
 
   out.push("@theme inline {");

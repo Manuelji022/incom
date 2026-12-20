@@ -54,11 +54,6 @@
 :root {
   color-scheme: light dark;
 
-  /* Stacking scale for overlays: scrim under popovers and sheets. */
-  --z-scrim: 40;
-  --z-popover: 50;
-  --z-sheet: 50;
-
   /* Page margins */
   --page-gutter: clamp(1.25rem, 0.5rem + 2.5vw, 3rem);
   --page-max: 90rem;
@@ -270,6 +265,12 @@ header [data-slot="dialog-trigger"] {
 }
 
 :focus-visible {
+  outline: 2px solid var(--brand-border-focus);
+  outline-offset: 2px;
+}
+
+/* The projection chart is an SVG tab stop; give it the same ring as every other control. */
+.ts-chart:focus-visible {
   outline: 2px solid var(--brand-border-focus);
   outline-offset: 2px;
 }

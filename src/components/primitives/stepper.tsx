@@ -67,11 +67,16 @@ function Stepper({
   const numeric = parseDecimal(current);
   const atMin = min !== undefined && Number.isFinite(numeric) && numeric <= min;
   const atMax = max !== undefined && Number.isFinite(numeric) && numeric >= max;
-  const nudge = (direction: 1 | -1) => setCurrent(stepDecimal(current, direction, { min, max, step }));
+  // At a limit the buttons use aria-disabled, not disabled: a disabled button drops focus, which strands keyboard users.
+  const nudge = (direction: 1 | -1) => {
+    if (direction < 0 ? atMin : atMax) return;
+    setCurrent(stepDecimal(current, direction, { min, max, step }));
+  };
   const classes = sizeClasses[size];
   const button =
     `flex shrink-0 items-center justify-center rounded-full border border-border-default leading-none text-primary-foreground transition-[background-color,transform] duration-150 ease-out touch-manipulation ` +
     `hover:bg-component-hover active:scale-[0.97] active:bg-component-active disabled:pointer-events-none disabled:text-disabled-foreground ` +
+    `aria-disabled:pointer-events-none aria-disabled:text-disabled-foreground ` +
     `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus ${classes.button}`;
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -85,7 +90,7 @@ function Stepper({
 
   return (
     <div data-slot="stepper" className={`flex items-center ${classes.root} ${className}`}>
-      <button type="button" className={button} onClick={() => nudge(-1)} disabled={disabled || atMin} aria-label={decrementLabel}>
+      <button type="button" className={button} onClick={() => nudge(-1)} disabled={disabled} aria-disabled={atMin || undefined} aria-label={decrementLabel}>
         −
       </button>
       <div className={`flex min-w-0 flex-1 items-center justify-center gap-1 rounded-2xl bg-component px-3 font-semibold text-primary-foreground focus-within:outline-2 focus-within:outline-brand-border-focus ${classes.field}`}>
@@ -104,7 +109,7 @@ function Stepper({
         />
         {suffix ? <span aria-hidden="true" className="text-[0.65em] text-secondary-foreground">{suffix}</span> : null}
       </div>
-      <button type="button" className={button} onClick={() => nudge(1)} disabled={disabled || atMax} aria-label={incrementLabel}>
+      <button type="button" className={button} onClick={() => nudge(1)} disabled={disabled} aria-disabled={atMax || undefined} aria-label={incrementLabel}>
         +
       </button>
     </div>

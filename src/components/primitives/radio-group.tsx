@@ -20,8 +20,9 @@ export function RadioGroupItem({ className, children, ...props }: ComponentProps
       data-slot="radio-group-item"
       className={cn(
         "relative flex min-h-9 min-w-0 cursor-pointer items-center justify-center rounded-md px-1.5 text-center text-sm font-medium leading-tight text-secondary-foreground transition-colors hover:bg-component-hover hover:text-primary-foreground",
-        // Paper draws the option at 36px. On touch, an invisible hit area takes it to 44px; the track's 4px padding holds it.
-        "pointer-coarse:before:absolute pointer-coarse:before:-inset-y-1 pointer-coarse:before:content-['']",
+        // Paper draws the option at 36px. An invisible hit area takes it to 44px tall: the track's 4px padding holds the
+        // extra height, and inset-x-0 gives the pseudo-element a width (an empty absolute box with no width is 0px wide).
+        "before:absolute before:inset-x-0 before:-inset-y-1 before:content-['']",
         "data-checked:bg-brand-subtle data-checked:text-on-brand-subtle-foreground data-checked:font-semibold data-checked:ring-1 data-checked:ring-brand-border-default data-checked:hover:bg-brand-subtle data-checked:hover:text-on-brand-subtle-foreground",
         "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-border-focus disabled:cursor-not-allowed disabled:opacity-50 forced-colors:data-checked:outline forced-colors:data-checked:outline-2",
         className,

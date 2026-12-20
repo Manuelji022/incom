@@ -1,6 +1,5 @@
 import type { ComponentProps } from "react";
 
-import { cn } from "@/lib/utils";
 
 type ResultFigureProps = Omit<ComponentProps<"span">, "children"> & {
   /** Already formatted for the page's locale, e.g. "€1,348,376". */

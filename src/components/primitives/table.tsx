@@ -35,7 +35,7 @@ function Table({ label, labelledBy, variant = "default", containerClassName, con
       tabIndex={0}
       className={cn(
         "relative max-w-full overflow-auto rounded-xl border",
-        variant === "default" && "overscroll-contain border-border-default bg-container shadow-default contain-paint",
+        variant === "default" && "overscroll-contain border-border-default bg-container contain-paint",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus",
         containerClassName,
       )}
@@ -63,7 +63,7 @@ function TableHeader({ sticky = true, className = "", ...props }: ComponentProps
   return (
     <thead
       data-slot="table-header"
-      className={cn(sticky && "sticky top-0 z-20", "[&_th]:bg-component-active [&_th]:border-b-border-strong", className)}
+      className={cn(sticky && "sticky top-0 z-(--z-sticky)","[&_th]:bg-component-active [&_th]:border-b-border-strong", className)}
       {...props}
     />
   );
@@ -84,7 +84,7 @@ function TableFooter({ sticky = true, className = "", ...props }: ComponentProps
     <tfoot
       data-slot="table-footer"
       className={cn(
-        sticky && "sticky bottom-0 z-20",
+        sticky && "sticky bottom-0 z-(--z-sticky)",
         "[&_td]:bg-component-active [&_th]:bg-component-active [&_tr>*]:border-t-2 [&_tr>*]:border-b-0 [&_tr>*]:border-t-border-strong [&_tr>*]:font-semibold [&_tr>*]:text-primary-foreground",
         className,
       )}
@@ -151,7 +151,7 @@ function TableHead({
           ? "pt-2.5 pb-1.5 text-[0.6875rem] font-semibold tracking-[0.08em] text-secondary-foreground uppercase"
           : "py-2 text-xs font-semibold text-primary-foreground",
         cellLayoutClasses({ align, sticky, divider, numeric }),
-        sticky && "z-10",
+        sticky && "z-(--z-raised)",
         className,
       )}
       {...props}
@@ -168,7 +168,7 @@ function TableCell({ align = "start", sticky, divider, numeric, className = "", 
       className={cn(
         "border-b border-b-border-default px-3 py-2.5 transition-colors",
         cellLayoutClasses({ align, sticky, divider, numeric }),
-        sticky && "z-10",
+        sticky && "z-(--z-raised)",
         className,
       )}
       {...props}
@@ -185,7 +185,7 @@ function TableRowHeader({ align = "start", sticky, divider, numeric, className =
       className={cn(
         "border-b border-b-border-default px-3 py-2.5 font-medium transition-colors",
         cellLayoutClasses({ align, sticky, divider, numeric }),
-        sticky && "z-10",
+        sticky && "z-(--z-raised)",
         className,
       )}
       {...props}

@@ -32,6 +32,7 @@ colors:
   black-a10: "#0000001A"
   black-a12: "#0000001F"
   black-a20: "#00000033"
+  black-a40: "#00000066"
   black-a50: "#00000080"
   white-a06: "#FFFFFF0F"
   white-a08: "#FFFFFF14"
@@ -70,6 +71,7 @@ colors:
     component-active: "{colors.gray-200}"
     transparent-hover: "{colors.black-a06}"
     transparent-active: "{colors.black-a10}"
+    scrim: "{colors.black-a40}"
     disabled: "{colors.gray-100}"
     primary-foreground: "{colors.gray-950}"
     secondary-foreground: "{colors.gray-600}"
@@ -123,6 +125,7 @@ colors:
     component-active: "{colors.dark-gray-750}"
     transparent-hover: "{colors.white-a06}"
     transparent-active: "{colors.white-a12}"
+    scrim: "{colors.black-a40}"
     disabled: "{colors.dark-gray-850}"
     primary-foreground: "{colors.dark-gray-50}"
     secondary-foreground: "{colors.dark-gray-300}"
@@ -192,8 +195,19 @@ shadows:
 motion:
   ease-out: { timingFunction: "cubic-bezier(0.23, 1, 0.32, 1)" }
   ease-in-out: { timingFunction: "cubic-bezier(0.77, 0, 0.175, 1)" }
-  fast: { duration: 150ms, timingFunction: "cubic-bezier(0.23, 1, 0.32, 1)" }
   recolor: { duration: 400ms, timingFunction: "cubic-bezier(0.23, 1, 0.32, 1)" }
+
+zIndex:
+  # Stacking. Local layers (raised, sticky) stay below every overlay; the menu sheet (35) and its scrim (30) stay under the header.
+  raised: 10
+  sticky: 20
+  menu-scrim: 30
+  menu: 35
+  header: 40
+  scrim: 40
+  popover: 50
+  sheet: 50
+  dialog: 50
 
 ---
 
@@ -217,6 +231,7 @@ Surfaces
 - **component-hover / component-active**: Hover and pressed state of `component`.
 - **transparent-hover / transparent-active**: Hover and pressed state for controls with no fill (ghost buttons, rows).
 - **disabled**: Fill of a disabled control.
+- **scrim**: Dimming behind dialogs, sheets and the touch stepper.
 
 Content
 - **primary-foreground**: Body text, headings and the result figure.
@@ -272,6 +287,16 @@ Tailwind's default spacing scale. Content caps at 1360px. Layout of the projecti
 
 - **raised**: Cards. A hairline ring plus a soft drop.
 - **floating**: The stepper card and anything above the page.
+- There is no `shadow-default`. Use `shadow-raised` or `shadow-floating`; a class that names no token draws no shadow at all.
+
+## Stacking
+
+Use these tokens with `z-(--z-name)`, never a raw `z-<n>`. Lower first.
+- **raised** (10) and **sticky** (20): Layers inside a component, such as the focus lift of a button or a sticky table header. They never leave their container.
+- **menu-scrim** (30) and **menu** (35): The navigation sheet. Both sit under the header so it stays live and undimmed.
+- **header** (40): Sticky header band.
+- **scrim** (40): Dimming behind the touch stepper sheet.
+- **popover**, **sheet**, **dialog** (50): Stepper card and sheet, and modal dialogs.
 
 ## Shapes
 
@@ -281,12 +306,11 @@ Tailwind's default spacing scale. Content caps at 1360px. Layout of the projecti
 
 ## Motion
 
-- **fast** 150ms ease-out: Hover, press and colour changes on controls.
 - **recolor** 400ms ease-out: Recolouring the page when the outlook changes.
+- Hover, press and colour changes on controls run 150ms with `duration-150` and `ease-out`. There is no token for that yet; the old `fast` token had no users and was removed.
 - Every animation has a `prefers-reduced-motion` path.
 
 ## Components
 
 - Folder: `src/components/` (including `primitives/`). Every component there is part of the system.
-- Each component has a `<name>.meta.ts` next to it, typed by `src/components/component-meta.ts`: when not to use it, numeric limits, and the canonical call.
 - Product code composes these; it doesn't restyle them. `className` is for layout (width, margins, grid placement).

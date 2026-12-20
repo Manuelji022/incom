@@ -19,11 +19,11 @@ const AlertDialogAction = AlertDialogPrimitive.Action;
 function AlertDialogContent({ className, ...props }: ComponentProps<typeof AlertDialogPrimitive.Content>) {
   return (
     <AlertDialogPrimitive.Portal>
-      <AlertDialogPrimitive.Overlay data-slot="alert-dialog-overlay" className="fixed inset-0 z-50 bg-black/40" />
+      <AlertDialogPrimitive.Overlay data-slot="alert-dialog-overlay" className="fixed inset-0 z-(--z-dialog) bg-scrim" />
       <AlertDialogPrimitive.Content
         data-slot="alert-dialog-content"
         className={cn(
-          "fixed start-1/2 top-1/2 z-50 grid w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl border border-border-default bg-popover p-6 text-sm text-popover-foreground shadow-default outline-none",
+          "fixed start-1/2 top-1/2 z-(--z-dialog) grid w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl border border-border-default bg-popover p-6 text-sm text-popover-foreground outline-none",
           className,
         )}
         {...props}
