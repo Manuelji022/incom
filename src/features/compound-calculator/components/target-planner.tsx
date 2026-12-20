@@ -142,7 +142,7 @@ export function TargetPlanner({ locale, text, targetText: t, saveRef, onStatusCh
     const error = errorFor(name);
     return <Field key={name} invalid={!!error}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <Input id={id} name={name} type="text" inputMode={name === "duration_years" ? "numeric" : "decimal"} value={values[name] ?? ""} onChange={(event) => update(name, event.currentTarget.value)} placeholder={placeholder} aria-required={["target_amount", "initial_principal", "duration_years", "expected_annual_return_percent"].includes(name) || (name === "expected_annual_inflation_percent" && values.target_basis === "real")} aria-invalid={!!error} aria-describedby={[description ? `${id}-description` : "", error ? `${id}-error` : ""].filter(Boolean).join(" ") || undefined} className="tabular-nums" />
+      <Input id={id} name={name} type="text" tabular inputMode={name === "duration_years" ? "numeric" : "decimal"} value={values[name] ?? ""} onChange={(event) => update(name, event.currentTarget.value)} placeholder={placeholder} aria-required={["target_amount", "initial_principal", "duration_years", "expected_annual_return_percent"].includes(name) || (name === "expected_annual_inflation_percent" && values.target_basis === "real")} aria-invalid={!!error} aria-describedby={[description ? `${id}-description` : "", error ? `${id}-error` : ""].filter(Boolean).join(" ") || undefined} />
       {description ? <FieldDescription id={`${id}-description`}>{description}</FieldDescription> : null}
       {error ? <p id={`${id}-error`} className="text-sm text-danger-foreground">{error}</p> : null}
     </Field>;
@@ -210,7 +210,7 @@ export function TargetPlanner({ locale, text, targetText: t, saveRef, onStatusCh
                   <span aria-hidden="true">{advanced ? "−" : "+"}</span>
                 </Button>
               </CollapsibleTrigger>
-              <CollapsibleContent forceMount id="target-advanced-assumption-fields" className="hidden space-y-5 pt-4 data-open:block lg:block lg:pt-0">
+              <CollapsibleContent forceMount id="target-advanced-assumption-fields" variant="advanced" className="hidden data-open:block lg:block">
                 <p className="text-sm text-secondary-foreground">{t.defaults}</p>
                 {select("contribution_plan.timing", text.sidebar.timing, [{ value: "end", label: text.sidebar.end }, { value: "beginning", label: text.sidebar.beginning }])}
                 <NumericField id="target-inflation" name="expected_annual_inflation_percent" label={`${text.sidebar.inflation} (%)`} unit="%" defaultValue={values.expected_annual_inflation_percent ?? ""} min="-100" step="0.1" description={t.inflationHelp} error={errorFor("expected_annual_inflation_percent")} required={values.target_basis === "real"} aria-required={values.target_basis === "real"} optional={values.target_basis !== "real"} optionalLabel={text.sidebar.optional} />

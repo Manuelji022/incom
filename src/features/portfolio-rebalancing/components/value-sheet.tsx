@@ -68,11 +68,11 @@ export function ValueSheet({ funds, copy, fmt, onCommit, className = "" }: Value
           event.preventDefault();
           document.getElementById(fieldId)?.focus();
         }}
-        className="top-auto bottom-0 start-0 end-0 w-full max-w-none translate-x-0 translate-y-0 gap-3 rounded-t-card rounded-b-none border-0 bg-container px-5 pt-2 pb-6 text-primary-foreground shadow-[0_-8px_40px_-12px_var(--color-black-a50)]"
+        variant="bottom-sheet"
       >
         <span aria-hidden="true" className="mx-auto h-1.5 w-10 rounded-full bg-border-strong" />
         <div className="flex items-center justify-between gap-3">
-          <DialogTitle className="text-[20px]/7 font-semibold tracking-[-0.01em]">
+          <DialogTitle variant="sheet">
             {fmt.fill(copy.sheetTitle, { name: fund.name, index: Math.min(index, last) + 1, total: funds.length })}
           </DialogTitle>
           <Button onClick={advance} size="pill" className="h-11">{index >= last ? copy.done : copy.next}</Button>
@@ -89,7 +89,7 @@ export function ValueSheet({ funds, copy, fmt, onCommit, className = "" }: Value
             label={copy.valueToday}
             unit="€"
             value={draft}
-            className="font-semibold tracking-[-0.03em] text-heading"
+            variant="amount"
             error={error ?? undefined}
             onChange={(event) => {
               const next = event.currentTarget.value;

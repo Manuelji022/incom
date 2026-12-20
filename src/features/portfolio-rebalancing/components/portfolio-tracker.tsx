@@ -175,7 +175,7 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel, foot
         onBlur={(event) => { if (event.currentTarget.dataset.skipCommit) { delete event.currentTarget.dataset.skipCommit; return; } commitDraft(row, field); }}
         onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); commitDraft(row, field); event.currentTarget.dataset.skipCommit = "true"; event.currentTarget.blur(); } if (event.key === "Escape") { event.preventDefault(); cancelDraft(row, field); event.currentTarget.dataset.skipCommit = "true"; event.currentTarget.blur(); } }}
       />
-      {draft?.error ? <FieldError id={errorId} className="mt-1 max-w-48 text-start text-xs font-normal whitespace-normal">{draft.error}</FieldError> : null}
+      {draft?.error ? <FieldError id={errorId} variant="compact" className="mt-1 max-w-48 text-start whitespace-normal">{draft.error}</FieldError> : null}
     </>;
   }
 
@@ -292,7 +292,7 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel, foot
 
       {showAdd ? <form id="portfolio-add-form" onSubmit={addFund} className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-x-4 gap-y-1 rounded-lg bg-sunken p-4" noValidate>
         {([ ["code", copy.addCode], ["name", copy.addName], ["invested", copy.addInvested], ["current", copy.addCurrent], ["target", copy.addTarget] ] as const).map(([key, label]) => <label key={key} className="row-span-3 mb-3 grid min-w-0 grid-rows-subgrid text-sm font-medium">
-          <span>{label}</span>{key === "code" || key === "name" ? <Input ref={(node) => { addInputRefs.current[key] = node; }} aria-label={label} aria-invalid={addErrors[key] ? true : undefined} aria-describedby={addErrors[key] ? `add-${key}-error` : undefined} className="min-h-10" value={addDraft[key]} onChange={(event) => updateAddField(key, event.currentTarget.value)} /> : <DecimalInput ref={(node) => { addInputRefs.current[key] = node; }} aria-label={label} aria-invalid={addErrors[key] ? true : undefined} aria-describedby={addErrors[key] ? `add-${key}-error` : undefined} className="min-h-10 tabular-nums" value={addDraft[key]} onChange={(event) => updateAddField(key, event.currentTarget.value)} />}{addErrors[key] ? <span id={`add-${key}-error`} className="text-xs text-danger-foreground">{addErrors[key]}</span> : null}
+          <span>{label}</span>{key === "code" || key === "name" ? <Input ref={(node) => { addInputRefs.current[key] = node; }} aria-label={label} aria-invalid={addErrors[key] ? true : undefined} aria-describedby={addErrors[key] ? `add-${key}-error` : undefined} className="min-h-10" value={addDraft[key]} onChange={(event) => updateAddField(key, event.currentTarget.value)} /> : <DecimalInput ref={(node) => { addInputRefs.current[key] = node; }} aria-label={label} aria-invalid={addErrors[key] ? true : undefined} aria-describedby={addErrors[key] ? `add-${key}-error` : undefined} className="min-h-10" value={addDraft[key]} onChange={(event) => updateAddField(key, event.currentTarget.value)} />}{addErrors[key] ? <span id={`add-${key}-error`} className="text-xs text-danger-foreground">{addErrors[key]}</span> : null}
         </label>)}
         <span role="status" aria-live="polite" className="sr-only">{addErrorAnnouncement}</span>
         <div className="col-span-full flex flex-wrap items-end gap-3"><Button type="submit">{copy.addFund}</Button><Button onClick={() => { setAddErrors({}); closeAddForm(); }} variant="ghost">{copy.cancel}</Button></div>

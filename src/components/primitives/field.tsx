@@ -95,12 +95,12 @@ function FieldDescription({ className = "", ...props }: ComponentProps<"p">) {
   );
 }
 
-function FieldError({ className = "", ...props }: ComponentProps<"p">) {
+function FieldError({ variant = "default", className = "", ...props }: ComponentProps<"p"> & { variant?: "default" | "compact" }) {
   return (
     <p
       role="alert"
       data-slot="field-error"
-      className={cn("text-sm leading-5 text-danger-foreground", className)}
+      className={cn("text-sm leading-5 text-danger-foreground", variant === "compact" && "text-xs font-normal", className)}
       {...props}
     />
   );

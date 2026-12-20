@@ -4,9 +4,11 @@ import { cn } from "@/lib/utils";
 
 type InputProps = ComponentProps<"input"> & {
   variant?: "default" | "bare";
+  /** Tabular digits, so a column of amounts lines up. */
+  tabular?: boolean;
 };
 
-function Input({ className, type, variant = "default", ...props }: InputProps) {
+function Input({ className, type, variant = "default", tabular = false, ...props }: InputProps) {
   const numericInputClass =
     type === "number"
       ? "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
@@ -25,6 +27,7 @@ function Input({ className, type, variant = "default", ...props }: InputProps) {
           "file:me-3 file:border-0 file:bg-transparent file:text-base file:font-medium file:text-primary-foreground",
         ],
         numericInputClass,
+        tabular && "tabular-nums",
         className,
       )}
       {...props}

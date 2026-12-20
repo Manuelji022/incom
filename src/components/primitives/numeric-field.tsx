@@ -4,8 +4,16 @@ import { useState, type ComponentProps } from "react";
 
 import { Field, FieldDescription, FieldLabel } from "@/components/primitives/field";
 import { DecimalInput } from "@/components/primitives/decimal-input";
+import { cn } from "@/lib/utils";
+
+// The amount field in the value sheet: a semibold figure in the heading ink.
+const variantClasses = {
+  default: "",
+  amount: "font-semibold tracking-[-0.03em] text-heading",
+};
 
 type NumericFieldProps = {
+  variant?: keyof typeof variantClasses;
   id: string;
   label: string;
   name: string;
@@ -14,7 +22,7 @@ type NumericFieldProps = {
   optional?: boolean;
   optionalLabel?: string;
   error?: string;
-} & Omit<ComponentProps<typeof DecimalInput>, "id" | "name" | "type">;
+} & Omit<ComponentProps<typeof DecimalInput>, "id" | "name" | "type" | "variant">;
 
 function NumericField({
   id,
@@ -26,6 +34,7 @@ function NumericField({
   optional = false,
   optionalLabel = "Optional",
   error,
+  variant = "default",
   className = "",
   disabled,
   onWheel,
@@ -78,7 +87,8 @@ function NumericField({
           }}
           aria-describedby={describedBy}
           aria-invalid={!!error}
-          className={`pe-14 tabular-nums ${className}`.trim()}
+          unitSpace="wide"
+          className={cn(variantClasses[variant], className) || undefined}
         />
         <input type="hidden" name={name} value={rawValue} />
         <span
