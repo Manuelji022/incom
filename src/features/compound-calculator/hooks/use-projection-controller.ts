@@ -12,7 +12,7 @@ import {
   type ProjectionFormMessages,
   type ProjectionValues,
 } from "@/features/compound-calculator/lib/projection-form";
-import { consumeProjectionSession, saveProjectionSession } from "@/features/compound-calculator/lib/projection-session";
+import { peekProjectionSession, saveProjectionSession, type ProjectionSession } from "@/features/compound-calculator/lib/projection-session";
 import { isCurrency } from "@/lib/currency";
 import type { Locale } from "@/lib/locales";
 import type { CompoundInterestProjectionResponse } from "@/features/compound-calculator/types/compound-interest";
@@ -21,6 +21,19 @@ type StatusText = { calculating: string; validation: string; ready: string; inva
 
 /** Quiet time after the last edit before the projection is recalculated. */
 const RECALCULATE_DELAY_MS = 350;
+
+function sessionFor(values: ProjectionValues, projection: CompoundInterestProjectionResponse, destination: Locale, sample = false): ProjectionSession {
+  return {
+    destination,
+    values,
+    projection,
+    sample,
+    selectedName: "expected",
+    currency: isCurrency(values.currency) ? values.currency : "EUR",
+    stale: false,
+    sidebarCollapsed: false,
+  };
+}
 
 /**
  * Owns the sentence values, validates them and recalculates after each edit.
@@ -39,7 +52,8 @@ export function useProjectionController(locale: Locale, messages: ProjectionForm
   const editedSinceRestore = useRef(false);
 
   useEffect(() => {
-    const session = consumeProjectionSession(locale);
+    // Restore the last run in this tab (locale handoff included). Peek, don't take it: the navigation menu previews the same run.
+    const session = peekProjectionSession(locale);
     if (!session) return;
     queueMicrotask(() => {
       setValues({ ...projectionDefaults, ...(session.values as Partial<ProjectionValues>) });
@@ -67,6 +81,8 @@ export function useProjectionController(locale: Locale, messages: ProjectionForm
       setProjection(result);
       setSample(false);
       setStatus(text.ready);
+      // Keep the run in this tab's session so the navigation menu can preview it.
+      saveProjectionSession(sessionFor(nextValues, result, locale));
       return "success" as const;
     } catch (caught) {
       if (request !== latestRequest.current) return "stale" as const;
@@ -79,7 +95,7 @@ export function useProjectionController(locale: Locale, messages: ProjectionForm
       if (request === latestRequest.current) setSubmitting(false);
     }
     // Text is fixed per locale; messages change only with the locale.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- text is a new object each render; depending on it would restart the recalculation loop
   }, [locale]);
 
   // Recalculate after the user stops editing. Restored sessions are not edits, so they don't trigger a request.
@@ -96,16 +112,7 @@ export function useProjectionController(locale: Locale, messages: ProjectionForm
 
   const saveBeforeLocaleChange = (destination: Locale) => {
     if (submitting) return { status: "pending" as const };
-    return saveProjectionSession({
-      destination,
-      values,
-      projection,
-      sample,
-      selectedName: "expected",
-      currency: isCurrency(values.currency) ? values.currency : "EUR",
-      stale: false,
-      sidebarCollapsed: false,
-    })
+    return saveProjectionSession(sessionFor(values, projection, destination, sample))
       ? { status: "saved" as const }
       : { status: "storage" as const };
   };
