@@ -12,11 +12,11 @@ const renderTracker = () => render(<PortfolioTracker locale="en" copy={getDictio
 
 async function addFund(user: ReturnType<typeof userEvent.setup>, { code = "OWN-FUND", name = "My Fund", target = "100" } = {}) {
   await user.click(screen.getByRole("button", { name: "Add fund" }));
-  if (code) await user.type(screen.getByRole("textbox", { name: "Fund code (optional)" }), code);
-  await user.type(screen.getByRole("textbox", { name: "Fund name" }), name);
-  await user.type(screen.getByRole("textbox", { name: "Invested (€)" }), "100");
-  await user.type(screen.getByRole("textbox", { name: "Current (€)" }), "120");
-  await user.type(screen.getByRole("textbox", { name: "Target (%)" }), target);
+  if (code) await user.type(screen.getAllByRole("textbox", { name: "Fund code (optional)" })[0]!, code);
+  await user.type(screen.getAllByRole("textbox", { name: "Fund name" })[0]!, name);
+  await user.type(screen.getAllByRole("textbox", { name: "Invested (€)" })[0]!, "100");
+  await user.type(screen.getAllByRole("textbox", { name: "Current (€)" })[0]!, "120");
+  await user.type(screen.getAllByRole("textbox", { name: "Target (%)" })[0]!, target);
   await user.click(screen.getAllByRole("button", { name: "Add fund" }).at(-1)!);
 }
 
@@ -62,26 +62,26 @@ describe("portfolio tracker interactions", () => {
     expect(screen.getByRole("row", { name: /MOCK-EM/ })).toBeTruthy();
     await waitFor(() => expect(JSON.parse(localStorage.getItem(PORTFOLIO_STORAGE_KEY) ?? "{}")).toMatchObject({ version: 2, mode: "sample", funds: expect.arrayContaining([expect.objectContaining({ code: "MOCK-GLOBAL" }), expect.objectContaining({ code: "MOCK-BONDS" }), expect.objectContaining({ code: "MOCK-EM" })]) }));
     await addFund(user, { code: "ALPHA", name: "Alpha Fund" });
-    expect((await screen.findByRole("textbox", { name: "Code, ALPHA" }) as HTMLInputElement).value).toBe("ALPHA");
+    expect(((await screen.findAllByRole("textbox", { name: "Code, ALPHA" }))[0] as HTMLInputElement).value).toBe("ALPHA");
     expect(screen.queryByRole("row", { name: /MOCK-GLOBAL/ })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Add fund" }));
-    await user.type(screen.getByRole("textbox", { name: "Fund code (optional)" }), "BETA");
-    await user.type(screen.getByRole("textbox", { name: "Fund name" }), "Beta Fund");
-    await user.type(screen.getByRole("textbox", { name: "Invested (€)" }), "0");
-    await user.type(screen.getByRole("textbox", { name: "Current (€)" }), "0");
-    await user.type(screen.getByRole("textbox", { name: "Target (%)" }), "0");
+    await user.type(screen.getAllByRole("textbox", { name: "Fund code (optional)" })[0]!, "BETA");
+    await user.type(screen.getAllByRole("textbox", { name: "Fund name" })[0]!, "Beta Fund");
+    await user.type(screen.getAllByRole("textbox", { name: "Invested (€)" })[0]!, "0");
+    await user.type(screen.getAllByRole("textbox", { name: "Current (€)" })[0]!, "0");
+    await user.type(screen.getAllByRole("textbox", { name: "Target (%)" })[0]!, "0");
     await user.click(screen.getAllByRole("button", { name: "Add fund" }).at(-1)!);
     expect(screen.getByRole("row", { name: /Alpha Fund/ })).toBeTruthy();
     await user.click(screen.getAllByRole("button", { name: "Delete ALPHA" })[0]!);
     expect(screen.getByRole("alertdialog", { name: "Delete this fund?" })).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Cancel" }));
-    expect(screen.getByRole("textbox", { name: "Code, ALPHA" })).toBeTruthy();
+    expect(screen.getAllByRole("textbox", { name: "Code, ALPHA" })[0]!).toBeTruthy();
     await user.click(screen.getAllByRole("button", { name: "Delete ALPHA" })[0]!);
     await user.click(screen.getByRole("button", { name: "Delete", exact: true }));
     expect(screen.queryByRole("textbox", { name: "Code, ALPHA" })).toBeNull();
     expect(screen.getByRole("button", { name: "Undo delete" })).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Undo delete" }));
-    expect(screen.getByRole("textbox", { name: "Code, ALPHA" })).toBeTruthy();
+    expect(screen.getAllByRole("textbox", { name: "Code, ALPHA" })[0]!).toBeTruthy();
   });
 
   it("adds and persists a fund without a code", async () => {
@@ -89,11 +89,11 @@ describe("portfolio tracker interactions", () => {
     renderTracker();
     await screen.findByRole("row", { name: /MOCK-GLOBAL/ });
     await addFund(user, { code: "", name: "Uncoded Fund" });
-    expect(screen.getByRole("textbox", { name: "Fund, Uncoded Fund" })).toBeTruthy();
+    expect(screen.getAllByRole("textbox", { name: "Fund, Uncoded Fund" })[0]!).toBeTruthy();
     expect(screen.queryByRole("textbox", { name: /^Code,/ })).toBeNull();
     await waitFor(() => expect(JSON.parse(localStorage.getItem(PORTFOLIO_STORAGE_KEY) ?? "{}").funds[0].code).toBe(""));
     await addFund(user, { code: "BETA", name: "Beta Fund" });
-    expect(screen.getAllByRole("textbox", { name: /^Code,/ })).toHaveLength(2);
+    expect(screen.getAllByRole("textbox", { name: /^Code,/ })).toHaveLength(4);
   });
 
   it("keeps the fund name as the first row header", async () => {
@@ -111,20 +111,20 @@ describe("portfolio tracker interactions", () => {
     await screen.findByRole("row", { name: /MOCK-GLOBAL/ });
     await addFund(user);
     await waitFor(() => expect(JSON.parse(localStorage.getItem(PORTFOLIO_STORAGE_KEY) ?? "{}")).toMatchObject({ mode: "custom", funds: [{ code: "OWN-FUND" }] }));
-    const first = screen.getByRole("textbox", { name: "Target weight (%), OWN-FUND" });
+    const first = screen.getAllByRole("textbox", { name: "Target weight (%), OWN-FUND" })[0]!;
     await user.clear(first);
     await user.type(first, "60.00");
     await user.tab();
     await waitFor(() => expect(JSON.parse(localStorage.getItem(PORTFOLIO_STORAGE_KEY) ?? "{}").funds[0].targetBps).toBe(6000));
-    const invested = screen.getByRole("textbox", { name: "Invested capital, OWN-FUND" });
+    const invested = screen.getAllByRole("textbox", { name: "Invested capital, OWN-FUND" })[0]!;
     await user.clear(invested);
     await user.type(invested, "8500.00");
     await user.tab();
     await waitFor(() => expect(JSON.parse(localStorage.getItem(PORTFOLIO_STORAGE_KEY) ?? "{}").funds[0].investedCents).toBe(850_000));
     cleanup();
     renderTracker();
-    expect((await screen.findByRole("textbox", { name: "Target weight (%), OWN-FUND" }) as HTMLInputElement).value).toBe("60.00");
-    expect((await screen.findByRole("textbox", { name: "Invested capital, OWN-FUND" }) as HTMLInputElement).value).toBe("8500.00");
+    expect(((await screen.findAllByRole("textbox", { name: "Target weight (%), OWN-FUND" }))[0] as HTMLInputElement).value).toBe("60.00");
+    expect(((await screen.findAllByRole("textbox", { name: "Invested capital, OWN-FUND" }))[0] as HTMLInputElement).value).toBe("8500.00");
     expect(screen.getByText(/40\.00 pp below/)).toBeTruthy();
   });
 
@@ -133,11 +133,11 @@ describe("portfolio tracker interactions", () => {
     renderTracker();
     await screen.findByRole("row", { name: /MOCK-GLOBAL/ });
     await addFund(user);
-    const input = screen.getByRole("textbox", { name: "Invested capital, OWN-FUND" });
+    const input = screen.getAllByRole("textbox", { name: "Invested capital, OWN-FUND" })[0]!;
     await user.clear(input);
     await user.type(input, "12.345");
     await user.tab();
-    expect(await screen.findByText(/up to two decimal places/)).toBeTruthy();
+    expect((await screen.findAllByText(/up to two decimal places/)).length).toBeGreaterThan(0);
     expect((input as HTMLInputElement).value).toBe("12.345");
     expect(JSON.parse(localStorage.getItem(PORTFOLIO_STORAGE_KEY) ?? "{}").funds[0].investedCents).toBe(10_000);
     await user.click(input);
@@ -150,20 +150,20 @@ describe("portfolio tracker interactions", () => {
     renderTracker();
     await screen.findByRole("row", { name: /MOCK-GLOBAL/ });
     await user.click(screen.getByRole("button", { name: "Add fund" }));
-    await user.type(screen.getByRole("textbox", { name: "Fund name" }), "My fund");
-    await user.type(screen.getByRole("textbox", { name: "Invested (€)" }), "100");
-    await user.type(screen.getByRole("textbox", { name: "Current (€)" }), "100");
+    await user.type(screen.getAllByRole("textbox", { name: "Fund name" })[0]!, "My fund");
+    await user.type(screen.getAllByRole("textbox", { name: "Invested (€)" })[0]!, "100");
+    await user.type(screen.getAllByRole("textbox", { name: "Current (€)" })[0]!, "100");
     await user.click(screen.getAllByRole("button", { name: "Add fund" }).at(-1)!);
-    const code = screen.getByRole("textbox", { name: "Fund code (optional)" });
-    const target = screen.getByRole("textbox", { name: "Target (%)" });
+    const code = screen.getAllByRole("textbox", { name: "Fund code (optional)" })[0]!;
+    const target = screen.getAllByRole("textbox", { name: "Target (%)" })[0]!;
     expect(document.activeElement).toBe(target);
     expect(code.getAttribute("aria-invalid")).toBeNull();
     expect(code.getAttribute("aria-describedby")).toBeNull();
     expect(target.getAttribute("aria-invalid")).toBe("true");
     expect(target.getAttribute("aria-describedby")).toBe("add-target-error");
     expect(screen.getByText("Enter a target from 0% to 100%, with up to two decimal places.")).toBeTruthy();
-    expect(screen.getByRole("textbox", { name: "Fund name" }).getAttribute("aria-invalid")).toBeNull();
-    expect(screen.getByRole("textbox", { name: "Invested (€)" }).getAttribute("aria-invalid")).toBeNull();
+    expect(screen.getAllByRole("textbox", { name: "Fund name" })[0]!.getAttribute("aria-invalid")).toBeNull();
+    expect(screen.getAllByRole("textbox", { name: "Invested (€)" })[0]!.getAttribute("aria-invalid")).toBeNull();
     await user.type(code, "ALPHA");
     await user.type(target, "100");
     expect(target.getAttribute("aria-invalid")).toBeNull();
@@ -209,6 +209,36 @@ describe("portfolio tracker interactions", () => {
     expect(JSON.parse(localStorage.getItem(PORTFOLIO_STORAGE_KEY) ?? "{}")).toMatchObject({ mode: "sample", funds: expect.arrayContaining([expect.objectContaining({ code: "MOCK-GLOBAL", currentCents: 1_480_000 })]) });
   });
 
+  it("keeps edit and delete reachable from the mobile deck cards as well as the table", async () => {
+    const user = userEvent.setup();
+    renderTracker();
+    await screen.findByRole("row", { name: /MOCK-GLOBAL/ });
+    await addFund(user, { code: "OWN-FUND", name: "My Fund" });
+    expect(screen.getAllByRole("textbox", { name: "Invested capital, OWN-FUND" })).toHaveLength(2);
+    expect(screen.getAllByRole("textbox", { name: "Fund, OWN-FUND" })).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: "Delete OWN-FUND" })).toHaveLength(2);
+  });
+
+  it("sorts the funds table by a column, sets aria-sort, and returns to table order", async () => {
+    const user = userEvent.setup();
+    renderTracker();
+    await screen.findByRole("row", { name: /MOCK-GLOBAL/ });
+    const table = screen.getByRole("region", { name: "Portfolio table" });
+    const firstCode = () => within(table).getAllByRole("row")[1]!.textContent;
+    const invested = within(table).getByRole("button", { name: /Invested/ });
+    const header = invested.closest("th")!;
+    expect(header.getAttribute("aria-sort")).toBe("none");
+    await user.click(invested);
+    expect(header.getAttribute("aria-sort")).toBe("ascending");
+    expect(firstCode()).toContain("MOCK-EM");
+    await user.click(invested);
+    expect(header.getAttribute("aria-sort")).toBe("descending");
+    expect(firstCode()).toContain("MOCK-GLOBAL");
+    await user.click(invested);
+    expect(header.getAttribute("aria-sort")).toBe("none");
+    expect(firstCode()).toContain("MOCK-GLOBAL");
+  });
+
   it("restores focus to the add trigger after cancel and successful add", async () => {
     const user = userEvent.setup();
     renderTracker();
@@ -252,7 +282,7 @@ describe("portfolio tracker interactions", () => {
     await user.click(screen.getAllByRole("button", { name: "Añadir fondo" }).at(-1)!);
     expect(screen.queryByText("Introduce un código único.")).toBeNull();
     expect(screen.getByText("Introduce un objetivo entre 0 % y 100 %, con hasta dos decimales.")).toBeTruthy();
-    expect(screen.getByRole("textbox", { name: "Código del fondo (opcional)" }).getAttribute("aria-invalid")).toBeNull();
+    expect(screen.getAllByRole("textbox", { name: "Código del fondo (opcional)" })[0]!.getAttribute("aria-invalid")).toBeNull();
   });
 
   it("ignores malformed storage instead of crashing", async () => {

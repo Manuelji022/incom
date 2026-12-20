@@ -336,6 +336,7 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel }: { 
             fmt={fmt}
             editing={editing}
             renderDelete={renderDelete}
+            renderInput={renderInput}
             onTargetChange={(row, bps) => commitTarget(row, bps)}
           />
         </div>

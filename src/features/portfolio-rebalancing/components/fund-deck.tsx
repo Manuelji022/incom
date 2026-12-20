@@ -13,11 +13,13 @@ type FundDeckProps = {
   fmt: PortfolioFormat;
   editing: boolean;
   renderDelete: (row: PortfolioRow) => ReactNode;
+  /** Inline editor for a field (name, code, invested); the same input the desktop table uses. */
+  renderInput: (row: PortfolioRow, field: "code" | "name" | "investedCents") => ReactNode;
   onTargetChange: (row: PortfolioRow, bps: number) => void;
 };
 
 /** Mobile "Baraja": one card per fund. From the md breakpoint down, each card sticks under the previous one as the list scrolls. */
-export function FundDeck({ rows, copy, fmt, editing, renderDelete, onTargetChange }: FundDeckProps) {
+export function FundDeck({ rows, copy, fmt, editing, renderDelete, renderInput, onTargetChange }: FundDeckProps) {
   return (
     <section aria-labelledby="portfolio-deck-title" className="flex flex-col gap-4">
       <h2 id="portfolio-deck-title" className="font-sans text-sm/5 font-medium text-secondary-foreground">{copy.deckHint}</h2>
@@ -28,9 +30,9 @@ export function FundDeck({ rows, copy, fmt, editing, renderDelete, onTargetChang
           const weight = row.currentWeight ?? 0;
           const target = Math.min(100, Math.max(0, row.targetBps / 100));
           const actionTone = row.differenceCents !== null && row.differenceCents < 0
-            ? "bg-positive-foreground text-on-brand-solid-foreground"
+            ? "bg-positive-foreground text-outlook-high-on-solid"
             : row.differenceCents !== null && row.differenceCents > 0
-              ? "bg-warning-foreground text-on-brand-solid-foreground"
+              ? "bg-primary-foreground text-page"
               : "bg-sunken text-secondary-foreground";
           return (
             // Each card sticks 12px lower than the one before it, so the stack reads as a deck.
@@ -43,20 +45,20 @@ export function FundDeck({ rows, copy, fmt, editing, renderDelete, onTargetChang
                 <div className="flex items-start gap-3">
                   <span aria-hidden="true" className="mt-1 size-3 shrink-0 rounded-full bg-brand-solid" />
                   <div className="flex min-w-0 grow flex-col gap-0.5">
-                    <span id={`deck-${row.id}-name`} className="font-sans text-[20px]/6 font-semibold tracking-[-0.01em] [overflow-wrap:anywhere]">{row.name}</span>
-                    {row.code ? <span className="font-mono text-xs text-tertiary-foreground">{row.code}</span> : null}
+                    {editing ? renderInput(row, "name") : <span id={`deck-${row.id}-name`} className="font-sans text-[20px]/6 font-semibold tracking-[-0.01em] [overflow-wrap:anywhere]">{row.name}</span>}
+                    {editing ? renderInput(row, "code") : row.code ? <span className="font-mono text-xs text-tertiary-foreground">{row.code}</span> : null}
                   </div>
                   {editing ? renderDelete(row) : null}
                 </div>
 
                 <div className="flex">
-                  <span className={`inline-flex h-7 items-center rounded-full px-3 font-sans text-xs font-semibold tabular-nums ${actionTone}`}>{action.text}</span>
+                  <span className={`inline-flex h-7 items-center rounded-full px-3 font-sans text-[13px]/4 font-semibold tabular-nums ${actionTone}`}>{action.text}</span>
                 </div>
 
                 <dl className="grid grid-cols-3 gap-3">
                   <div className="flex min-w-0 flex-col gap-0.5">
                     <dt className="font-sans text-xs text-secondary-foreground">{copy.investedShort}</dt>
-                    <dd className="font-sans text-sm/5 tabular-nums text-secondary-foreground">{fmt.money(row.investedCents)}</dd>
+                    <dd className="font-sans text-sm/5 tabular-nums text-secondary-foreground">{editing ? renderInput(row, "investedCents") : fmt.money(row.investedCents)}</dd>
                   </div>
                   <div className="flex min-w-0 flex-col gap-0.5">
                     <dt className="font-sans text-xs text-secondary-foreground">{copy.valueNow}</dt>

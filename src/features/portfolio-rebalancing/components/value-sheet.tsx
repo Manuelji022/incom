@@ -59,7 +59,7 @@ export function ValueSheet({ funds, copy, fmt, onCommit, className = "" }: Value
       }}
     >
       <DialogTrigger asChild>
-        <Button variant="outline" className={`w-full md:hidden ${className}`} >{copy.updateValues}</Button>
+        <Button variant="outline" className={`h-11 w-fit px-5 md:hidden ${className}`}>{copy.updateValues}</Button>
       </DialogTrigger>
       <DialogContent
         aria-describedby={undefined}

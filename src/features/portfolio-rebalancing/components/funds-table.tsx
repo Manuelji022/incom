@@ -1,6 +1,6 @@
-import type { ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 
-import { Table, TableCell, TableFooter, TableHead, TableHeader, TableRow, TableRowHeader } from "@/components/primitives/table";
+import { Table, TableCell, TableFooter, TableHead, TableHeader, TableRow, TableRowHeader, TableSortButton, type TableSortDirection } from "@/components/primitives/table";
 import { cn } from "@/lib/utils";
 import type { PortfolioRow, PortfolioTotals } from "../lib/portfolio";
 import type { PortfolioFormat, PortfolioCopy } from "./portfolio-format";
@@ -26,35 +26,79 @@ type FundsTableProps = {
 
 const numeric = "text-end tabular-nums";
 
+type SortKey = "name" | "investedCents" | "currentCents" | "growthCents" | "currentWeight" | "targetBps" | "differencePp" | "differenceCents";
+
+/** Sort value per column. Rows without a value (no weight yet, no invested amount) sort last in both directions. */
+function sortValue(row: PortfolioRow, key: SortKey): number | string | null {
+  return key === "name" ? row.name.toLocaleLowerCase() : row[key];
+}
+
+function compareRows(a: PortfolioRow, b: PortfolioRow, key: SortKey, direction: "asc" | "desc") {
+  const va = sortValue(a, key);
+  const vb = sortValue(b, key);
+  if (va === null && vb === null) return 0;
+  if (va === null) return 1;
+  if (vb === null) return -1;
+  const order = typeof va === "string" && typeof vb === "string" ? va.localeCompare(vb) : Number(va) - Number(vb);
+  return direction === "asc" ? order : -order;
+}
+
 /** Desktop funds table: one row per fund, totals in the footer. Mobile reads the same data as cards. */
 export function FundsTable({ rows, totals, transferCount, copy, fmt, label, caption, editing, renderInput, renderDelete, deviationHelp }: FundsTableProps) {
   const allocationComplete = totals.targetBps === 10_000;
-  const headers: Array<{ key: string; label: string; className?: string; align?: "start" | "end" }> = [
-    { key: "fund", label: copy.fund, className: "w-[30%]" },
-    { key: "invested", label: copy.investedShort },
-    { key: "current", label: copy.valueNow },
-    { key: "return", label: copy.returnLabel },
-    { key: "weight", label: copy.weightLabel, align: "end" },
-    { key: "target", label: copy.targetCol, align: "end" },
-    { key: "deviation", label: copy.deviation, align: "end" },
-    { key: "action", label: copy.whatToDo, align: "end" },
+  // Sorting is per column: first click ascending, second descending, third back to the table's own order.
+  const [sort, setSort] = useState<{ key: SortKey; direction: "asc" | "desc" } | null>(null);
+  const sortedRows = useMemo(
+    () => (sort ? [...rows].sort((a, b) => compareRows(a, b, sort.key, sort.direction)) : rows),
+    [rows, sort],
+  );
+  function toggleSort(key: SortKey) {
+    setSort((current) => {
+      if (!current || current.key !== key) return { key, direction: "asc" };
+      if (current.direction === "asc") return { key, direction: "desc" };
+      return null;
+    });
+  }
+  const headers: Array<{ key: SortKey; label: string; className?: string; align?: "start" | "end" }> = [
+    { key: "name", label: copy.fund, className: "w-[30%]" },
+    { key: "investedCents", label: copy.investedShort, align: "end" },
+    { key: "currentCents", label: copy.valueNow, align: "end" },
+    { key: "growthCents", label: copy.returnLabel, align: "end" },
+    { key: "currentWeight", label: copy.weightLabel, align: "end" },
+    { key: "targetBps", label: copy.targetCol, align: "end" },
+    { key: "differencePp", label: copy.deviation, align: "end" },
+    { key: "differenceCents", label: copy.whatToDo, align: "end" },
   ];
+  function sortDirection(key: SortKey): TableSortDirection {
+    return sort?.key === key ? sort.direction : false;
+  }
 
   return (
     <Table label={label} containerDescribedBy="portfolio-table-caption" containerClassName="w-full">
       <caption id="portfolio-table-caption" className="sr-only">{caption}</caption>
       <TableHeader sticky={false}>
         <TableRow>
-          {headers.map((header) => (
-            <TableHead key={header.key} align={header.align ?? "start"} className={header.className} title={header.key === "deviation" ? deviationHelp : undefined}>
-              {header.label}
-            </TableHead>
-          ))}
+          {headers.map((header) => {
+            const direction = sortDirection(header.key);
+            return (
+              <TableHead
+                key={header.key}
+                align={header.align ?? "start"}
+                aria-sort={direction === "asc" ? "ascending" : direction === "desc" ? "descending" : "none"}
+                className={cn("font-medium text-secondary-foreground", header.className)}
+                title={header.key === "differencePp" ? deviationHelp : undefined}
+              >
+                <TableSortButton direction={direction} align={header.align ?? "start"} onClick={() => toggleSort(header.key)}>
+                  {header.label}
+                </TableSortButton>
+              </TableHead>
+            );
+          })}
           {editing ? <TableHead align="end"><span className="sr-only">{copy.actions}</span></TableHead> : null}
         </TableRow>
       </TableHeader>
       <tbody>
-        {rows.map((row) => {
+        {sortedRows.map((row) => {
           const deviation = deviationLabel(row, fmt, copy);
           const action = actionLabel(row, fmt, copy);
           return (
@@ -81,7 +125,7 @@ export function FundsTable({ rows, totals, transferCount, copy, fmt, label, capt
         })}
       </tbody>
       <TableFooter sticky={false}>
-        <TableRow>
+        <TableRow className="bg-sunken">
           <TableCell className="font-semibold">{fmt.fill(copy.totalsRow, { count: rows.length, fundWord: fmt.fundWord(rows.length) })}</TableCell>
           <TableCell className={cn(numeric, "text-secondary-foreground")}>{fmt.money(totals.investedCents)}</TableCell>
           <TableCell className={cn(numeric, "font-semibold")}>{fmt.money(totals.currentCents)}</TableCell>

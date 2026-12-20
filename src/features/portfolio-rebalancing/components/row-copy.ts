@@ -14,8 +14,8 @@ export function deviationLabel(row: PortfolioRow, fmt: PortfolioFormat, copy: Po
 export function actionLabel(row: PortfolioRow, fmt: PortfolioFormat, copy: PortfolioCopy) {
   const cents = row.differenceCents ?? 0;
   if (cents === 0 || row.differenceCents === null) return { text: copy.onTarget, tone: "text-tertiary-foreground" };
-  if (cents < 0) return { text: fmt.fill(copy.receives, { amount: fmt.money(-cents) }), tone: "font-semibold text-positive-foreground" };
-  return { text: fmt.fill(copy.gives, { amount: fmt.money(cents) }), tone: "font-semibold text-warning-foreground" };
+  if (cents < 0) return { text: fmt.fill(copy.receives, { amount: fmt.money(-cents) }), tone: "font-semibold text-danger-solid" };
+  return { text: fmt.fill(copy.gives, { amount: fmt.money(cents) }), tone: "font-semibold text-primary-foreground" };
 }
 
 export function growthTone(cents: number) {
