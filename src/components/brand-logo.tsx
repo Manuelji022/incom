@@ -1,7 +1,8 @@
 export function BrandLogo() {
   return (
     <span className="inline-flex items-center gap-[1px] font-sans text-xl leading-none font-bold tracking-[0.08em] uppercase">
-      Olive Capital
+      {/* Narrow screens wrap the wordmark onto two lines, as in the Paper mobile header. */}
+      <span className="w-[100px] whitespace-normal sm:w-auto sm:whitespace-nowrap">Olive Capital</span>
       <svg
         aria-hidden="true"
         className="hidden h-10 w-10 shrink-0 -translate-y-0.5 rotate-[13deg] text-brand-solid sm:block"

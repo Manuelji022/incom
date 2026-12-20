@@ -44,7 +44,7 @@ const buttonVariants = cva(
 // These variants own the complete surface, so they don't inherit the default
 // button padding, hover background, or focus ring.
 const standaloneVariants = {
-  language: "min-h-10 min-w-10 rounded-sm px-2 py-2 text-secondary-foreground underline-offset-4 hover:underline aria-pressed:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus",
+  language: "min-h-10 rounded-sm px-2 py-2 text-secondary-foreground underline-offset-4 hover:underline aria-pressed:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus",
   menu: "inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus",
   disclosure: "flex w-full cursor-pointer items-center justify-between gap-3 text-start text-sm",
   scenario: [
