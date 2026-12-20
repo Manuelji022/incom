@@ -112,7 +112,7 @@ export function Scenarios({
 
                   <span className="min-w-0 max-w-full tabular-nums">
                     <span
-                      className={`block font-display leading-tight [overflow-wrap:anywhere] ${
+                      className={`block font-sans leading-tight [overflow-wrap:anywhere] ${
                         isExpected
                           ? "text-3xl font-medium text-brand-foreground sm:text-2xl xl:text-3xl"
                           : "text-xl text-secondary-foreground"

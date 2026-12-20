@@ -105,7 +105,7 @@ export function NavigationMenu({ locale }: { locale: Locale }) {
               <Card key={card.title} asChild size="menu">
                 <section className="navigation-card" aria-labelledby={`${menuId}-card-${index}`} style={{ "--i": index } as CSSProperties}>
                   <div className="mb-8 flex items-start justify-between gap-4">
-                    <h3 id={`${menuId}-card-${index}`} className="font-display text-heading-5 font-normal sm:text-heading-4">{card.title}</h3>
+                    <h3 id={`${menuId}-card-${index}`} className="font-sans text-heading-5 font-normal sm:text-heading-4">{card.title}</h3>
                     <span className="mt-1 text-tertiary-foreground">{card.icon}</span>
                   </div>
                   <ul>

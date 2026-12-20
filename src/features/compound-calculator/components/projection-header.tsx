@@ -55,7 +55,7 @@ export function ProjectionHeader({
           >
             {text.portfolio}
           </h2>
-          <p className="mt-4 max-w-[22ch] font-display text-display font-normal text-balance text-primary-foreground [overflow-wrap:anywhere]">
+          <p className="mt-4 max-w-[22ch] font-sans text-display font-normal text-balance text-primary-foreground [overflow-wrap:anywhere]">
             {text.headline.replace("{initial}", initial)}{" "}
             <span className="italic text-brand-foreground">{balance}</span>
           </p>

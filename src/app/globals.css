@@ -67,13 +67,14 @@
   --card-foreground: var(--primary-foreground);
   --popover: var(--container);
   --popover-foreground: var(--primary-foreground);
-  --primary: var(--brand-subtle);
+  --primary: var(--brand-solid);
   --secondary: var(--component);
   --muted: var(--sunken);
   --muted-foreground: var(--tertiary-foreground);
   --accent: var(--component-hover);
   --accent-foreground: var(--primary-foreground);
   --destructive: var(--danger-solid);
+  --destructive-foreground: var(--on-danger-solid-foreground);
   --input: var(--control-border);
   --ring: var(--brand-border-focus);
 }

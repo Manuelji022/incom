@@ -61,12 +61,12 @@
   --container: light-dark(var(--gray-0), var(--dark-gray-900));
   --card: light-dark(var(--gray-0), var(--dark-gray-900));
   --sunken: light-dark(var(--gray-100), var(--dark-gray-1000));
-  --component: light-dark(var(--gray-100), var(--dark-gray-900));
-  --component-hover: light-dark(var(--gray-150), var(--dark-gray-850));
-  --component-active: light-dark(var(--gray-200), var(--dark-gray-800));
+  --component: light-dark(var(--gray-100), var(--dark-gray-850));
+  --component-hover: light-dark(var(--gray-150), var(--dark-gray-800));
+  --component-active: light-dark(var(--gray-200), var(--dark-gray-750));
   --transparent-hover: light-dark(var(--black-a06), var(--white-a06));
   --transparent-active: light-dark(var(--black-a10), var(--white-a12));
-  --disabled: light-dark(var(--gray-100), var(--dark-gray-900));
+  --disabled: light-dark(var(--gray-100), var(--dark-gray-850));
   --primary-foreground: light-dark(var(--gray-950), var(--dark-gray-50));
   --secondary-foreground: light-dark(var(--gray-600), var(--dark-gray-300));
   --tertiary-foreground: light-dark(var(--gray-600), var(--dark-gray-300));
@@ -77,7 +77,7 @@
   --brand-subtle: light-dark(var(--gray-150), var(--dark-gray-800));
   --brand-subtle-hover: light-dark(var(--gray-200), var(--dark-gray-750));
   --brand-foreground: light-dark(var(--gray-950), var(--dark-gray-50));
-  --on-brand-solid-foreground: light-dark(var(--gray-50), var(--dark-gray-950));
+  --on-brand-solid-foreground: light-dark(var(--gray-50), var(--gray-950));
   --on-brand-subtle-foreground: light-dark(var(--gray-950), var(--dark-gray-50));
   --positive-foreground: light-dark(var(--fern-600), var(--fern-300));
   --warning-foreground: light-dark(var(--amber-700), var(--amber-300));
@@ -86,7 +86,7 @@
   --danger-solid-active: light-dark(var(--crimson-800), var(--crimson-500));
   --danger-subtle: light-dark(var(--crimson-50), var(--crimson-950));
   --danger-foreground: light-dark(var(--crimson-600), var(--crimson-300));
-  --on-danger-solid-foreground: light-dark(var(--gray-0), var(--dark-gray-950));
+  --on-danger-solid-foreground: light-dark(var(--gray-0), var(--gray-950));
   --border-subtle: light-dark(var(--black-a08), var(--white-a08));
   --border-default: light-dark(var(--black-a12), var(--white-a14));
   --border-strong: light-dark(var(--black-a20), var(--white-a24));

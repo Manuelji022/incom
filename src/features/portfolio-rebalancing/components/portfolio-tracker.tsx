@@ -343,7 +343,7 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel }: { 
     <Header locale={locale} languageLabel={languageLabel} themeLabel={themeLabel} stale={false} staleText="" onBeforeLanguageChange={() => ({ status: "saved" })} submitting={false} languageHandoffText={{ pending: "", storage: "" }} />
     <main id="main-content" tabIndex={-1} className="@container/portfolio w-full min-w-0 page-frame flex-1 py-8 focus-visible:outline-none">
       <header className="mb-7">
-        <h1 className="font-display text-heading-6 font-normal sm:text-heading-5">{copy.title}</h1>
+        <h1 className="font-sans text-heading-6 font-normal sm:text-heading-5">{copy.title}</h1>
       </header>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
