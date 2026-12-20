@@ -300,7 +300,8 @@ type TableCellInputProps = Omit<ComponentProps<"input">, "type"> & {
 const typefaceClasses = {
   default: "",
   strong: "font-semibold",
-  code: "font-mono text-xs uppercase",
+  // Touch gets 16px (iOS zooms on focus of smaller inputs); the desktop 12px applies to fine pointers only.
+  code: "font-mono text-base uppercase pointer-fine:text-xs",
 };
 
 /** Borderless input that edits a value in place; it reveals its frame on hover and focus. */
@@ -313,7 +314,7 @@ function TableCellInput({ align = "start", numeric = false, typeface = "default"
       inputMode={numeric ? "decimal" : undefined}
       className={cn(
         // Fills its column; on desktop it bleeds 8px so its text lines up with the header while the frame hangs outside.
-        "h-9 w-full min-w-0 rounded-md border border-transparent bg-transparent px-0 text-base text-inherit sm:text-sm transition-colors md:-mx-2 md:w-[calc(100%+1rem)] md:px-2",
+        "h-9 w-full min-w-0 rounded-md border border-transparent bg-transparent px-0 text-base text-inherit pointer-fine:text-sm transition-colors md:-mx-2 md:w-[calc(100%+1rem)] md:px-2",
         "hover:border-border-default hover:bg-container focus-visible:border-brand-border-focus focus-visible:bg-container focus-visible:ring-2 focus-visible:ring-brand-border-focus/30 focus-visible:outline-none",
         "aria-invalid:border-danger-border-default aria-invalid:bg-danger-subtle",
         numeric && "tabular-nums",

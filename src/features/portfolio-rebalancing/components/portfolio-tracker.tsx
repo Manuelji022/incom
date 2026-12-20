@@ -166,6 +166,8 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel, foot
         aria-label={`${labels[field]}, ${fundLabel(row)}`}
         aria-invalid={draft?.error ? true : undefined}
         aria-describedby={draft?.error ? errorId : undefined}
+        // Long fund names scroll inside the narrow column; the title shows the whole name on hover.
+        title={field === "name" ? editValue(row, field) : undefined}
         align={textField ? "start" : "end"}
         numeric={!textField}
         typeface={field === "name" ? "strong" : field === "code" ? "code" : "default"}
@@ -277,7 +279,7 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel, foot
   const { totals } = computed;
 
   return <PageShell>
-    <Header locale={locale} languageLabel={languageLabel} themeLabel={themeLabel} stale={false} staleText="" onBeforeLanguageChange={() => ({ status: "saved" })} submitting={false} languageHandoffText={{ pending: "", storage: "" }} />
+    <Header locale={locale} languageLabel={languageLabel} themeLabel={themeLabel} />
     <main id="main-content" tabIndex={-1} className="@container/portfolio flex w-full min-w-0 page-frame flex-1 flex-col gap-6 py-8 focus-visible:outline-none md:gap-12 md:py-12">
       <h1 className="sr-only">{copy.title}</h1>
 
