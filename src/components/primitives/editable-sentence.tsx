@@ -6,30 +6,38 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
   type ComponentProps,
+  type CSSProperties,
   type ReactNode,
+  type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
 
 import { Stepper, stepDecimal } from "@/components/primitives/stepper";
-import { useControllableState } from "@/hooks/use-controllable-state";
+import { cn } from "@/lib/utils";
 
 type Tone = "low" | "expected" | "high";
 
+/** Button and label templates. `{label}` is replaced with the value's name, so translations can reorder it. */
 type Messages = {
   done: string;
-  decrease: (label: string) => string;
-  increase: (label: string) => string;
+  next: string;
+  decrease: string;
+  increase: string;
 };
 
 const defaultMessages: Messages = {
   done: "Done",
-  decrease: (label) => `Decrease ${label.toLowerCase()}`,
-  increase: (label) => `Increase ${label.toLowerCase()}`,
+  next: "Next",
+  decrease: "Decrease {label}",
+  increase: "Increase {label}",
 };
+
+const fill = (template: string, label: string) => template.replace("{label}", label.toLowerCase());
 
 // Static strings so Tailwind can see them. Each token's marker reads the variable.
 const toneClasses: Record<Tone, string> = {
@@ -45,7 +53,7 @@ const tokenMarker = (error?: string) =>
 type SentenceContextValue = {
   coarse: boolean;
   openId: string | null;
-  open: (id: string, trigger: HTMLButtonElement) => void;
+  open: (id: string) => void;
   close: () => void;
   messages: Messages;
 };
@@ -76,12 +84,10 @@ function useCoarsePointer() {
 // Shared look of an editable value: a marker under the whole value (€ and % included), drawn behind the glyphs
 // and above the hover tint (isolate keeps the -z marker inside the box). Tight leading so the marker hugs the glyphs.
 const tokenBox =
-  "relative isolate inline-flex items-baseline whitespace-nowrap rounded-sm px-[0.08em] leading-none " +
+  "relative isolate inline-flex items-baseline whitespace-nowrap rounded-sm px-[0.08em] leading-none bg-transparent " +
   "transition-[background-color,color] duration-150 ease-out touch-manipulation hover:bg-transparent-hover " +
   "after:pointer-events-none after:absolute after:inset-x-[0.08em] after:bottom-0 after:-z-10 " +
   "after:transition-[background-color] after:duration-(--duration-recolor) after:ease-out";
-const focusWithin =
-  "has-focus-visible:bg-transparent-hover has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-border-focus";
 const focusSelf = "focus-visible:bg-transparent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus";
 
 type EditableSentenceProps = ComponentProps<"p"> & {
@@ -92,26 +98,32 @@ type EditableSentenceProps = ComponentProps<"p"> & {
 
 /**
  * A sentence whose values are the inputs: "Start with €40,000, add €1,000 every month…".
- * Fine pointer: values are inline inputs. Coarse pointer: tapping a value opens a stepper card.
+ * Every value is a button. Activating one opens a stepper card: a popover beside the value with a pointer,
+ * a bottom sheet with Next and Done on touch. Escape, Done or a tap outside closes it and returns focus.
  */
 function EditableSentence({ tone = "expected", messages, className = "", children, ...props }: EditableSentenceProps) {
   const coarse = useCoarsePointer();
   const [openId, setOpenId] = useState<string | null>(null);
-  const trigger = useRef<HTMLButtonElement | null>(null);
-  const open = useCallback((id: string, element: HTMLButtonElement) => {
-    trigger.current = element;
+  const trigger = useRef<string | null>(null);
+  const open = useCallback((id: string) => {
     setOpenId((current) => (current === id ? null : id));
   }, []);
   const close = useCallback(() => {
+    const returnTo = trigger.current;
     setOpenId(null);
-    trigger.current?.focus();
+    if (returnTo) document.getElementById(returnTo)?.focus();
   }, []);
+
+  // Remember which value opened, so focus can return to it after the card closes.
+  useEffect(() => {
+    if (openId) trigger.current = openId;
+  }, [openId]);
 
   return (
     <SentenceContext.Provider value={{ coarse, openId, open, close, messages: { ...defaultMessages, ...messages } }}>
       <p
         data-slot="editable-sentence"
-        className={`text-sentence text-primary-foreground ${toneClasses[tone]} ${className}`}
+        className={cn("text-sentence text-primary-foreground", toneClasses[tone], className)}
         {...props}
       >
         {children}
@@ -120,12 +132,40 @@ function EditableSentence({ tone = "expected", messages, className = "", childre
   );
 }
 
-type EditableSentenceValueProps = Omit<ComponentProps<"input">, "value" | "defaultValue" | "onChange" | "type" | "min" | "max" | "step" | "prefix"> & {
-  /** Accessible name, and the title of the stepper card on touch. */
+type EditableSentenceChoiceProps = Omit<ComponentProps<"select">, "value" | "defaultValue" | "onChange"> & {
   label: string;
-  value?: string;
-  defaultValue?: string;
-  onValueChange?: (value: string) => void;
+  value: string;
+  onValueChange: (value: string) => void;
+  /** `<option>` elements. A native select, so phones get their own picker. */
+  children: ReactNode;
+};
+
+/** A value picked from a short list, e.g. "month". Uses a native select so phones get their own picker. */
+function EditableSentenceChoice({ label, value, onValueChange, className = "", children, ...props }: EditableSentenceChoiceProps) {
+  useSentence("EditableSentenceChoice");
+  return (
+    <span data-slot="sentence-token" className={cn("relative inline-flex items-baseline whitespace-nowrap rounded-sm px-[0.08em] leading-none", "after:pointer-events-none after:absolute after:inset-x-[0.08em] after:bottom-0 after:-z-10 after:h-[0.2em] after:bg-(--sentence-tone)")}>
+      <select
+        {...props}
+        aria-label={label}
+        value={value}
+        onChange={(event) => onValueChange(event.target.value)}
+        className={cn("cursor-pointer appearance-none bg-transparent pe-[0.55em] text-current outline-none [field-sizing:content] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus", className)}
+      >
+        {children}
+      </select>
+      <svg aria-hidden="true" viewBox="0 0 10 6" className="pointer-events-none absolute end-[0.08em] top-1/2 w-[0.32em] -translate-y-1/4">
+        <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </span>
+  );
+}
+
+type EditableSentenceValueProps = Omit<ComponentProps<"button">, "value" | "defaultValue" | "onChange" | "prefix" | "type"> & {
+  /** Accessible name, and the title of the stepper card. */
+  label: string;
+  value: string;
+  onValueChange: (value: string) => void;
   min?: number;
   max?: number;
   step?: number;
@@ -137,10 +177,13 @@ type EditableSentenceValueProps = Omit<ComponentProps<"input">, "value" | "defau
   error?: string;
 };
 
+/**
+ * One editable value. Its id is the anchor for the stepper card. Opening it shows the card; the card's Stepper
+ * writes straight back through `onValueChange`, so the sentence and the card never disagree.
+ */
 function EditableSentenceValue({
   label,
   value,
-  defaultValue = "",
   onValueChange,
   min,
   max,
@@ -151,19 +194,29 @@ function EditableSentenceValue({
   error,
   id: idProp,
   className = "",
-  onFocus,
-  onBlur,
-  onKeyDown,
-  ...inputProps
+  ...buttonProps
 }: EditableSentenceValueProps) {
   const { coarse, openId, open, close, messages } = useSentence("EditableSentenceValue");
   const generatedId = useId();
   const id = idProp ?? generatedId;
   const errorId = `${id}-error`;
-  const [current, setCurrent] = useControllableState({ value, defaultValue, onChange: onValueChange });
-  const [editing, setEditing] = useState(false);
-  const shown = `${prefix}${format(current)}${suffix}`;
+  const shown = `${prefix}${format(value)}${suffix}`;
   const isOpen = openId === id;
+
+  // Next moves to the following value in the document, even when it sits in another sentence.
+  const next = () => {
+    const values = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-editable-value]"));
+    const following = values[values.indexOf(document.getElementById(id) as HTMLButtonElement) + 1];
+    close();
+    following?.click();
+  };
+  // Decided on activation, so the server render never touches `document`.
+  const [hasNext, setHasNext] = useState(false);
+  const activate = () => {
+    const values = document.querySelectorAll<HTMLElement>("[data-editable-value]");
+    setHasNext(values[values.length - 1]?.id !== id);
+    open(id);
+  };
 
   const errorText = error ? (
     <span id={errorId} role="alert" className="absolute start-0 top-full mt-1 whitespace-nowrap text-caption text-danger-foreground">
@@ -171,129 +224,104 @@ function EditableSentenceValue({
     </span>
   ) : null;
 
-  if (coarse) {
-    return (
-      <span data-slot="sentence-token" className="relative inline-block whitespace-nowrap">
-        <button
-          type="button"
-          aria-haspopup="dialog"
-          aria-expanded={isOpen}
-          aria-label={`${label}: ${shown}`}
-          aria-describedby={error ? errorId : undefined}
-          onClick={(event) => open(id, event.currentTarget)}
-          className={`tabular-nums ${tokenBox} ${tokenMarker(error)} ${focusSelf} ${isOpen ? "bg-transparent-active" : ""} ${className}`}
-        >
-          {shown}
-        </button>
-        {errorText}
-        {isOpen ? (
-          <StepperCard label={label} onClose={close} doneLabel={messages.done}>
-            <Stepper
-              id={id}
-              size="lg"
-              value={current}
-              onValueChange={setCurrent}
-              min={min}
-              max={max}
-              step={step}
-              prefix={prefix}
-              suffix={suffix}
-              aria-invalid={error ? true : undefined}
-              aria-describedby={error ? errorId : undefined}
-              decrementLabel={messages.decrease(label)}
-              incrementLabel={messages.increase(label)}
-            />
-            {error ? <p className="mt-2 text-center text-caption text-danger-foreground">{error}</p> : null}
-          </StepperCard>
-        ) : null}
-      </span>
-    );
-  }
-
   return (
-    // A label, so the whole value (€, digits, %) is one underlined target and clicking the € focuses the input.
-    <label
-      htmlFor={id}
-      data-slot="sentence-token"
-      className={`cursor-text ${tokenBox} ${tokenMarker(error)} ${focusWithin}`}
-    >
-      {prefix}
-      <input
-        {...inputProps}
+    <span data-slot="sentence-token" className="relative inline-block whitespace-nowrap">
+      <button
+        {...buttonProps}
+        type="button"
         id={id}
-        aria-label={label}
-        type="text"
-        inputMode="decimal"
-        autoComplete="off"
-        spellCheck={false}
-        value={editing ? current : format(current)}
-        aria-invalid={error ? true : undefined}
+        data-editable-value=""
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
+        aria-label={`${label}: ${shown}`}
         aria-describedby={error ? errorId : undefined}
-        onFocus={(event) => {
-          setEditing(true);
-          const input = event.currentTarget;
-          requestAnimationFrame(() => input.select());
-          onFocus?.(event);
-        }}
-        onBlur={(event) => {
-          setEditing(false);
-          onBlur?.(event);
-        }}
-        onChange={(event) => setCurrent(event.target.value)}
-        onKeyDown={(event) => {
-          onKeyDown?.(event);
-          if (event.defaultPrevented) return;
-          if (event.key === "ArrowUp" || event.key === "ArrowDown") {
-            event.preventDefault();
-            setCurrent(stepDecimal(current, event.key === "ArrowUp" ? 1 : -1, { min, max, step }));
-          } else if (event.key === "Enter") {
-            event.currentTarget.blur();
-          }
-        }}
-        className={`min-w-[1ch] bg-transparent text-center tabular-nums text-current outline-none [field-sizing:content] ${className}`}
-      />
-      {suffix}
-      {errorText}
-    </label>
-  );
-}
-
-type EditableSentenceChoiceProps = Omit<ComponentProps<"select">, "value" | "defaultValue" | "onChange"> & {
-  label: string;
-  value?: string;
-  defaultValue?: string;
-  onValueChange?: (value: string) => void;
-  /** `<option>` elements. A native select, so phones get their own picker. */
-  children: ReactNode;
-};
-
-function EditableSentenceChoice({ label, value, defaultValue = "", onValueChange, className = "", children, ...props }: EditableSentenceChoiceProps) {
-  useSentence("EditableSentenceChoice");
-  const [current, setCurrent] = useControllableState({ value, defaultValue, onChange: onValueChange });
-  return (
-    <span data-slot="sentence-token" className={`${tokenBox} ${tokenMarker()} ${focusWithin}`}>
-      <select
-        {...props}
-        aria-label={label}
-        value={current}
-        onChange={(event) => setCurrent(event.target.value)}
-        className={`cursor-pointer appearance-none bg-transparent pe-[0.55em] text-current outline-none [field-sizing:content] ${className}`}
+        onClick={activate}
+        className={cn("tabular-nums", tokenBox, tokenMarker(error), focusSelf, isOpen && "bg-transparent-active", className)}
       >
-        {children}
-      </select>
-      <svg aria-hidden="true" viewBox="0 0 10 6" className="pointer-events-none absolute end-[0.08em] top-1/2 w-[0.32em] -translate-y-1/4">
-        <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+        {shown}
+      </button>
+      {errorText}
+      {isOpen ? (
+        <StepperCard anchorId={id} label={label} coarse={coarse} doneLabel={messages.done} nextLabel={messages.next} onClose={close} onNext={hasNext ? next : undefined}>
+          <Stepper
+            size="lg"
+            value={value}
+            onValueChange={onValueChange}
+            min={min}
+            max={max}
+            step={step}
+            prefix={prefix}
+            suffix={suffix}
+            aria-label={label}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? errorId : undefined}
+            decrementLabel={fill(messages.decrease, label)}
+            incrementLabel={fill(messages.increase, label)}
+          />
+          {error ? <p className="mt-2 text-center text-caption text-danger-foreground">{error}</p> : null}
+        </StepperCard>
+      ) : null}
     </span>
   );
 }
 
-/** Floating card near the thumb. Moves focus in on open; Escape, Done or a tap outside closes it. */
-function StepperCard({ label, doneLabel, onClose, children }: { label: string; doneLabel: string; onClose: () => void; children: ReactNode }) {
+const CARD_WIDTH = 352;
+const EDGE = 8;
+
+/** Places the card under its anchor, clamped to the viewport and flipped above when it would run off the bottom. */
+function useAnchoredStyle(anchorId: string, enabled: boolean, cardRef: RefObject<HTMLDivElement | null>) {
+  const [style, setStyle] = useState<CSSProperties>({ visibility: "hidden" });
+  useLayoutEffect(() => {
+    if (!enabled) return;
+    const place = () => {
+      const anchor = document.getElementById(anchorId);
+      const card = cardRef.current;
+      if (!anchor || !card) return;
+      const rect = anchor.getBoundingClientRect();
+      const height = card.offsetHeight;
+      const left = Math.min(Math.max(EDGE, rect.left), window.innerWidth - CARD_WIDTH - EDGE);
+      const below = rect.bottom + EDGE;
+      const top = below + height > window.innerHeight - EDGE ? Math.max(EDGE, rect.top - EDGE - height) : below;
+      setStyle({ top, left, width: CARD_WIDTH, visibility: "visible" });
+    };
+    place();
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, { capture: true, passive: true });
+    return () => {
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, { capture: true });
+    };
+  }, [anchorId, enabled, cardRef]);
+  return style;
+}
+
+/**
+ * Floating card for one value. Pointer: anchored beside the value. Touch: a bottom sheet over a scrim.
+ * Moves focus in on open (not the input, which would pop the keyboard). Escape, Done or a tap outside closes it.
+ */
+function StepperCard({
+  anchorId,
+  label,
+  coarse,
+  doneLabel,
+  nextLabel,
+  onClose,
+  onNext,
+  children,
+}: {
+  anchorId: string;
+  label: string;
+  coarse: boolean;
+  doneLabel: string;
+  nextLabel: string;
+  onClose: () => void;
+  onNext?: () => void;
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  const anchored = useAnchoredStyle(anchorId, !coarse, ref);
   useEffect(() => {
-    // Focus the card, not the input: focusing the input would pop the keyboard open.
     ref.current?.focus();
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
@@ -310,28 +338,37 @@ function StepperCard({ label, doneLabel, onClose, children }: { label: string; d
     };
   }, [onClose]);
 
+  const primary = coarse && onNext ? { label: nextLabel, action: onNext } : { label: doneLabel, action: onClose };
+  const placement = coarse
+    ? "fixed inset-x-3 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-[26rem]"
+    : "fixed z-50";
+
   // Portalled: the sentence is a <p>, which can't contain the card's <div> and <h2>.
   return createPortal(
-    <div
-      ref={ref}
-      role="dialog"
-      aria-labelledby={titleId}
-      tabIndex={-1}
-      data-slot="stepper-card"
-      className="stepper-card-enter fixed inset-x-3 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-[26rem] whitespace-normal rounded-card bg-container p-5 text-start text-body font-normal tracking-normal text-primary-foreground shadow-floating outline-none"
-    >
-      <div className="mb-4 flex items-center justify-between gap-4">
-        <h2 id={titleId} className="text-body-sm font-semibold">{label}</h2>
-        <button
-          type="button"
-          onClick={onClose}
-          className="h-11 rounded-full bg-brand-solid px-4 text-body-sm font-semibold text-on-brand-solid-foreground touch-manipulation hover:bg-brand-solid-hover active:bg-brand-solid-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus"
-        >
-          {doneLabel}
-        </button>
+    <>
+      {coarse ? <div aria-hidden="true" className="fixed inset-0 z-40 bg-transparent-active" /> : null}
+      <div
+        ref={ref}
+        role="dialog"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        data-slot="stepper-card"
+        style={coarse ? undefined : anchored}
+        className={cn("stepper-card-enter rounded-card bg-container p-5 text-start text-body font-normal tracking-normal text-primary-foreground shadow-floating outline-none", placement)}
+      >
+        <div className="mb-4 flex items-center justify-between gap-4">
+          <h2 id={titleId} className="text-body-sm font-semibold">{label}</h2>
+          <button
+            type="button"
+            onClick={primary.action}
+            className="h-11 rounded-full bg-brand-solid px-4 text-body-sm font-semibold text-on-brand-solid-foreground touch-manipulation hover:bg-brand-solid-hover active:bg-brand-solid-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus"
+          >
+            {primary.label}
+          </button>
+        </div>
+        {children}
       </div>
-      {children}
-    </div>,
+    </>,
     document.body,
   );
 }

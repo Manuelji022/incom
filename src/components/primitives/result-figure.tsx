@@ -1,5 +1,7 @@
 import type { ComponentProps } from "react";
 
+import { cn } from "@/lib/utils";
+
 type ResultFigureProps = Omit<ComponentProps<"span">, "children"> & {
   /** Already formatted for the page's locale, e.g. "€1,348,376". */
   value: string;
@@ -13,7 +15,7 @@ function ResultFigure({ value, className = "", ...props }: ResultFigureProps) {
   // Width per character at this tracking is about 0.6em; shrink below the token when the column is narrower.
   const fit = `min(1em, calc(100cqi / ${(Math.max(value.length, 1) * 0.6).toFixed(2)}))`;
   return (
-    <span data-slot="result-figure" className={`block text-figure @container ${className}`} {...props}>
+    <span data-slot="result-figure" className={cn("block text-figure @container", className)} {...props}>
       <span className="block overflow-hidden" style={{ fontSize: fit }}>
         <span key={value} className="result-figure-tick inline-block tabular-nums">
           {value}

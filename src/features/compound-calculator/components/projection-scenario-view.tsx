@@ -2,16 +2,13 @@
 
 import { Alert } from "@/components/primitives/alert";
 import { Button } from "@/components/primitives/button";
-import { Skeleton } from "@/components/primitives/skeleton";
-import { Suspense, use, useEffect, useRef, useState, type FormEvent, type SyntheticEvent } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AnimatedAlert } from "@/components/animated-alert";
 import { Header } from "@/components/header";
-import { ProjectionResults } from "@/features/compound-calculator/components/projection-results";
-import { CompoundInputSidebar } from "@/features/compound-calculator/components/compound-input-sidebar";
+import { ProjectionSentenceView } from "@/features/compound-calculator/components/projection-sentence-view";
 import type { Locale } from "@/lib/locales";
 import type { getDictionary } from "@/lib/i18n";
-import { clearFieldValidation, showFieldValidation } from "@/features/compound-calculator/lib/field-validation";
 import { useProjectionController } from "@/features/compound-calculator/hooks/use-projection-controller";
 import { TargetPlanner } from "@/features/compound-calculator/components/target-planner";
 import type { getTargetText } from "@/features/compound-calculator/lib/target-i18n";
@@ -52,24 +49,6 @@ function CalculatorRouteMode({ mode, onModeChange }: { mode: "projection" | "tar
   return null;
 }
 
-function RequestGate({ promise }: { promise: Promise<void> | null }) {
-  if (promise) use(promise);
-  return null;
-}
-
-function ProjectionSkeleton() {
-  return <Skeleton variant="group">
-    <div className="grid grid-cols-1 gap-4 px-5 py-5 sm:grid-cols-2">
-      {[0, 1].map((item) => <div key={item} className="h-24 rounded-md bg-container" />)}
-    </div>
-    <div className="px-5 py-4"><div className="h-[330px] rounded-md bg-container" /></div>
-    <div className="space-y-3 px-5 pb-6 pt-4">
-      <div className="h-6 w-1/3 rounded bg-container" />
-      {[0, 1, 2, 3].map((item) => <div key={item} className="h-12 rounded-md bg-container" />)}
-    </div>
-  </Skeleton>;
-}
-
 export function ProjectionScenarioView({ locale, languageLabel, themeLabel, text, targetText, dictionary }: ProjectionScenarioViewProps) {
   const controller = useProjectionController(locale, text.validationMessages, {
     calculating: text.sidebar.calculating,
@@ -79,95 +58,39 @@ export function ProjectionScenarioView({ locale, languageLabel, themeLabel, text
     unavailable: text.unavailable,
     rateLimited: text.rateLimited,
   });
-  const { projection, sample, pendingPromise, selectedName, setSelectedName, currency, setCurrency, sidebarCollapsed, setSidebarCollapsed, submitting, error, stale, setStale, status, restoredValues, formVersion } = controller;
-  const [advancedOpen, setAdvancedOpen] = useState(false);
+  const { projection, sample, values, updateValue, errors, submitting, error, status, saveBeforeLocaleChange, retry } = controller;
   const [mode, setMode] = useState<"projection" | "target">("projection");
   const [targetStatus, setTargetStatus] = useState({ submitting: false });
-  const formRef = useRef<HTMLFormElement>(null);
   const targetSaveRef = useRef<() => boolean>(() => true);
-  const resultsRef = useRef<HTMLElement>(null);
-  const revealResults = useRef(false);
-  const selectedScenario = projection?.scenarios.find((scenario) => scenario.name === selectedName);
-
-  useEffect(() => {
-    if (submitting || pendingPromise || !revealResults.current) return;
-    revealResults.current = false;
-    if (!window.matchMedia("(min-width: 64rem)").matches) {
-      // Scroll after the collapsed form and resolved Suspense content commit.
-      resultsRef.current?.focus({ preventScroll: true });
-      resultsRef.current?.scrollIntoView({ behavior: "instant", block: "start" });
-    }
-  }, [submitting, pendingPromise]);
-
-  const clearValidation = (event: SyntheticEvent<HTMLFormElement>) => {
-    const target = event.target;
-    if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement)) return;
-    if (submitting) return;
-    clearFieldValidation(target);
-    if (target instanceof HTMLInputElement && target.type === "number") {
-      showFieldValidation(target, locale);
-    }
-  };
-
-  const saveBeforeLocaleChange = (destination: Locale) => controller.saveBeforeLocaleChange(destination, formRef.current);
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    void controller.submit(form, (invalid) => {
-      for (const field of invalid) {
-        showFieldValidation(field, locale);
-      }
-      const firstInvalid = invalid[0];
-      if (firstInvalid?.closest("#advanced-assumption-fields")) setAdvancedOpen(true);
-      if (sidebarCollapsed) setSidebarCollapsed(false);
-      window.requestAnimationFrame(() => firstInvalid?.focus());
-    }, () => { revealResults.current = true; });
-  };
 
   return (
     <>
     <Suspense fallback={null}><CalculatorRouteMode mode={mode} onModeChange={setMode} /></Suspense>
-    <Header locale={locale} languageLabel={languageLabel} themeLabel={themeLabel} stale={mode === "projection" && stale} staleText={text.staleResults} onBeforeLanguageChange={(destination) => {
+    <Header locale={locale} languageLabel={languageLabel} themeLabel={themeLabel} stale={false} staleText={text.staleResults} onBeforeLanguageChange={(destination) => {
       if (submitting || targetStatus.submitting) return { status: "pending" };
       const projectionSave = saveBeforeLocaleChange(destination);
       if (projectionSave.status !== "saved") return projectionSave;
       return targetSaveRef.current() ? { status: "saved" } : { status: "storage" };
     }} submitting={mode === "target" ? targetStatus.submitting : submitting} languageHandoffText={{ pending: text.languageHandoffPending, storage: text.languageHandoffStorage }} />
     <TargetPlanner locale={locale} text={dictionary} targetText={targetText} saveRef={targetSaveRef} onStatusChange={setTargetStatus} active={mode === "target"} />
-    <main id={mode === "projection" ? "main-content" : undefined} hidden={mode !== "projection"} tabIndex={-1} className={`grid flex-1 grid-cols-1 lg:min-h-[65.125rem] ${sidebarCollapsed ? "lg:grid-cols-[calc(var(--frame-pad)+2.5rem)_minmax(0,1fr)]" : "lg:grid-cols-[calc(var(--frame-pad)+16.25rem)_minmax(0,1fr)]"}`}>
-    <form key={formVersion} ref={formRef} noValidate onSubmit={handleSubmit} onInput={(event) => {
-      const target = event.target;
-      clearValidation(event);
-      if (target instanceof HTMLSelectElement && target.id === "display-currency") return;
-      if (projection) setStale(true);
-    }} className="contents">
-      <CompoundInputSidebar advancedOpen={advancedOpen} onToggleAdvanced={() => setAdvancedOpen((value) => !value)} text={text.sidebar} locale={locale} submitting={submitting} calculatingLabel={text.sidebar.calculating} collapsed={sidebarCollapsed} onToggleCollapsed={() => setSidebarCollapsed((value) => !value)} currency={currency} onCurrencyChange={setCurrency} initialValues={restoredValues} onProjectionChange={() => { if (projection) setStale(true); }} />
-      <section ref={resultsRef} tabIndex={-1} aria-label={text.header.portfolio} className={`min-w-0 bg-page focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${sidebarCollapsed ? "lg:border-s lg:border-border-subtle" : ""}`}>
-        <p aria-live="polite" aria-atomic="true" className="sr-only">{status}</p>
-        {sample ? <Alert role="status" variant="info" className="mx-(--page-gutter) lg:ms-8 lg:me-(--frame-pad) mt-3">
-          <span aria-hidden="true" className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border border-current text-[0.625rem] font-bold leading-none">i</span>
-          <span>{text.sampleData}</span>
-        </Alert> : null}
-        <AnimatedAlert visible={error} size="banner" className="mx-(--page-gutter) lg:ms-8 lg:me-(--frame-pad) mt-3">
-          {status} <Button type="submit" variant="inline-link" className="ms-2">{text.retry}</Button>
-        </AnimatedAlert>
-        <Suspense fallback={<ProjectionSkeleton />}>
-          <RequestGate promise={pendingPromise} />
-          {selectedScenario ? <ProjectionResults
-            scenarios={projection.scenarios}
-            selectedName={selectedName}
-            onSelectScenario={setSelectedName}
-            scenarioText={text.scenarios}
-            selectedScenario={selectedScenario}
-            durationYears={projection.resolved_inputs.duration_years}
-            locale={locale}
-            currency={currency}
-            text={{ header: text.header, chart: text.chart, summary: text.summary, scenarioLabel: text.scenarios[selectedName] }}
-          /> : null}
-        </Suspense>
-      </section>
-    </form>
+    <main id={mode === "projection" ? "main-content" : undefined} hidden={mode !== "projection"} tabIndex={-1} className="flex min-w-0 flex-1 flex-col bg-page">
+      <p aria-live="polite" aria-atomic="true" className="sr-only">{status}</p>
+      {sample ? <Alert role="status" variant="info" className="mx-(--page-gutter) mt-3 sm:mx-10">
+        <span aria-hidden="true" className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border border-current text-[0.625rem] font-bold leading-none">i</span>
+        <span>{text.sampleData}</span>
+      </Alert> : null}
+      <AnimatedAlert visible={error} size="banner" className="mx-(--page-gutter) mt-3 sm:mx-10">
+        {status} <Button type="button" variant="inline-link" className="ms-2" onClick={retry}>{text.retry}</Button>
+      </AnimatedAlert>
+      <ProjectionSentenceView
+        locale={locale}
+        text={dictionary.projection}
+        chartDisclaimer={text.chart.disclaimer}
+        values={values}
+        errors={errors}
+        onValueChange={updateValue}
+        projection={projection}
+      />
     </main>
     </>
   );
