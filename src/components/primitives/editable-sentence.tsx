@@ -104,7 +104,8 @@ const focusSelf = "focus-visible:bg-transparent-hover focus-visible:outline-2 fo
 const variantClasses = {
   hero: "text-[22px] leading-[1.36] font-semibold tracking-[-0.01em] sm:text-sentence sm:tracking-[-0.035em]",
   assumptions: "text-[15px] leading-[1.5] font-semibold tracking-[-0.01em] text-secondary-foreground sm:text-title sm:leading-[1.4]",
-  note: "text-caption font-medium text-secondary-foreground",
+  // Touch only: a 24px line pitch leaves room for the 24px hit area of the inline values (the fine-pointer pitch stays as Paper draws it).
+  note: "text-caption font-medium text-secondary-foreground pointer-coarse:leading-6",
 };
 
 type EditableSentenceProps = ComponentProps<"p"> & {

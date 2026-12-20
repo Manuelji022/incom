@@ -97,6 +97,8 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
 
   const currency = isCurrency(values.currency) ? values.currency : "EUR";
   const symbol = getCurrencySymbol(currency);
+  // Follow the locale's own currency layout: "€1000" in en, "1000 €" in es.
+  const symbolFirst = getCurrencyFormatter(locale, currency).formatToParts(1).findIndex((part) => part.type === "currency") === 0;
   const money = (amount: number, fractionDigits = 0) =>
     getCurrencyFormatter(locale, currency, { minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits }).format(amount);
   const percent = (amount: number) => new Intl.NumberFormat(getIntlLocale(locale), { style: "percent", maximumFractionDigits: 0 }).format(amount);
@@ -156,7 +158,8 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
         label={fieldLabel.contribution}
         value={values["recurring_contribution.amount"]}
         onValueChange={(value) => onValueChange("recurring_contribution.amount", value)}
-        prefix={symbol}
+        prefix={symbolFirst ? symbol : ""}
+        suffix={symbolFirst ? "" : `\u00a0${symbol}`}
         format={(raw) => groupDigits(locale, raw)}
         {...bounds("recurring_contribution.amount")}
         error={errors["recurring_contribution.amount"]}
@@ -316,14 +319,15 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
         <p className="pt-1 text-caption text-secondary-foreground sm:hidden">
           {fill(text.table.fees, { fees: money(Number(scenario.final_summary.cumulative_fees_paid), 0), years: last.year, yearWord: yearWord(last.year), percent: percent(finalBalance > 0 ? Number(scenario.final_summary.cumulative_fees_paid) / finalBalance : 0) })}
         </p>
-        <ul className="mt-3 flex flex-col sm:mt-6">
-          <li aria-hidden="true" className="hidden border-b border-border-default pb-2 text-[12px] text-secondary-foreground sm:grid sm:grid-cols-[6rem_minmax(0,1fr)_9rem_9rem_9rem] sm:gap-6 sm:px-4">
-            <span>{text.table.year}</span>
-            <span>{text.table.split}</span>
-            <span className="text-right">{text.table.balance}</span>
-            <span className="text-right">{text.table.put}</span>
-            <span className="text-right">{text.table.grew}</span>
-          </li>
+        {/* Visual column titles only: each row carries its own labels for assistive tech, so the header sits outside the list. */}
+        <div aria-hidden="true" className="hidden border-b border-border-default pb-2 text-[12px] text-secondary-foreground sm:mt-6 sm:grid sm:grid-cols-[6rem_minmax(0,1fr)_9rem_9rem_9rem] sm:gap-6 sm:px-4">
+          <span>{text.table.year}</span>
+          <span>{text.table.split}</span>
+          <span className="text-right">{text.table.balance}</span>
+          <span className="text-right">{text.table.put}</span>
+          <span className="text-right">{text.table.grew}</span>
+        </div>
+        <ul className="mt-3 flex flex-col sm:mt-0">
           {rowIndexes.map((index) => {
             const point = points[index]!;
             const isMoment = index === overtake || index === million;
@@ -391,8 +395,9 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
                   onValueChange={(value) => onValueChange("recurring_contribution.annual_increase_percent", value)}
                   suffix="%"
                   format={(raw) => groupDigits(locale, raw)}
-                  // Caption-size line (18.2px pitch): the largest invisible hit area that does not reach the lines above or below.
-                  className="before:-inset-x-3 before:-inset-y-[2.5px]"
+                  // Caption line: on fine pointers the 18.2px pitch only allows an 18px hit area. On touch the note's 24px
+                  // line pitch lets the hit area reach the 24px minimum (WCAG 2.5.8) without touching the lines above or below.
+                  className="before:-inset-x-3 before:-inset-y-[2.5px] pointer-coarse:before:-inset-y-[5.5px]"
                   {...bounds("recurring_contribution.annual_increase_percent")}
                   error={errors["recurring_contribution.annual_increase_percent"]}
                 />
