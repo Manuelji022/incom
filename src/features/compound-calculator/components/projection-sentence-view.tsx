@@ -10,7 +10,7 @@ import { ResultFigure } from "@/components/primitives/result-figure";
 import { getTotalInvested } from "@/features/compound-calculator/lib/projection-point-metrics";
 import { projectionBounds, type ProjectionFieldErrors, type ProjectionFieldName, type ProjectionValues } from "@/features/compound-calculator/lib/projection-form";
 import type { CompoundInterestProjectionResponse, ProjectionPoint, ProjectionScenario } from "@/features/compound-calculator/types/compound-interest";
-import { getCurrencyFormatter } from "@/lib/currency";
+import { currencies, getCurrencyFormatter, getCurrencySymbol, isCurrency } from "@/lib/currency";
 import { getIntlLocale, type Locale } from "@/lib/locales";
 import type { getDictionary } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -21,7 +21,6 @@ type ProjectionText = Dictionary["projection"];
 type ProjectionSentenceViewProps = {
   locale: Locale;
   text: ProjectionText;
-  chartDisclaimer: string;
   values: ProjectionValues;
   errors: ProjectionFieldErrors;
   onValueChange: (name: ProjectionFieldName, value: string) => void;
@@ -77,7 +76,7 @@ function computeMilestones(points: readonly ProjectionPoint[]) {
  * One tree for every width; the layout switches with responsive classes. Desktop gets the Paper 1440 sizes,
  * phones the 390 sizes from the mobile artboards.
  */
-export function ProjectionSentenceView({ locale, text, chartDisclaimer, values, errors, onValueChange, projection }: ProjectionSentenceViewProps) {
+export function ProjectionSentenceView({ locale, text, values, errors, onValueChange, projection }: ProjectionSentenceViewProps) {
   const [outlook, setOutlook] = useState<Outlook>("expected");
   const [showAll, setShowAll] = useState(false);
   const [startYear] = useState(() => new Date().getFullYear());
@@ -95,8 +94,10 @@ export function ProjectionSentenceView({ locale, text, chartDisclaimer, values, 
   const { indexes, overtake, million } = computeMilestones(points);
   const rowIndexes = showAll ? points.map((_, index) => index) : indexes;
 
+  const currency = isCurrency(values.currency) ? values.currency : "EUR";
+  const symbol = getCurrencySymbol(currency);
   const money = (amount: number, fractionDigits = 0) =>
-    getCurrencyFormatter(locale, "EUR", { minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits }).format(amount);
+    getCurrencyFormatter(locale, currency, { minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits }).format(amount);
   const percent = (amount: number) => new Intl.NumberFormat(getIntlLocale(locale), { style: "percent", maximumFractionDigits: 0 }).format(amount);
   const ratePercent = (raw: string) => `${Number(raw)}%`;
   const share = (amount: number) => (finalBalance > 0 ? `${((amount / finalBalance) * 100).toFixed(2)}%` : "0%");
@@ -111,23 +112,36 @@ export function ProjectionSentenceView({ locale, text, chartDisclaimer, values, 
   const messages = text.editing;
 
   // Stepper limits come from the shared bounds, so the card and the validation never disagree.
-  const bounds = (name: Exclude<ProjectionFieldName, "recurring_contribution.frequency">) => ({
+  const bounds = (name: Exclude<ProjectionFieldName, "currency" | "recurring_contribution.frequency" | "recurring_contribution.timing">) => ({
     min: projectionBounds[name].min,
     max: projectionBounds[name].max,
     step: projectionBounds[name].step,
   });
 
+  const frequencyKey = (["monthly", "quarterly", "annual"] as const).find((key) => key === values["recurring_contribution.frequency"]) ?? "monthly";
   const frequencyOptions = (["monthly", "quarterly", "annual"] as const).map((key) => (
     <option key={key} value={key}>{text.frequency[key]}</option>
   ));
 
   const hero = renderTemplate(text.sentence, {
+    currency: (
+      <span className="whitespace-nowrap">
+        <EditableSentenceChoice
+          label={fieldLabel.currency}
+          value={currency}
+          onValueChange={(value) => onValueChange("currency", value)}
+        >
+          {currencies.map((code) => (
+            <option key={code} value={code}>{getCurrencySymbol(code)} {code}</option>
+          ))}
+        </EditableSentenceChoice>
+      </span>
+    ),
     principal: (
       <EditableSentenceValue
         label={fieldLabel.principal}
         value={values.initial_principal}
         onValueChange={(value) => onValueChange("initial_principal", value)}
-        prefix="€"
         format={(raw) => groupDigits(locale, raw)}
         {...bounds("initial_principal")}
         error={errors.initial_principal}
@@ -138,7 +152,7 @@ export function ProjectionSentenceView({ locale, text, chartDisclaimer, values, 
         label={fieldLabel.contribution}
         value={values["recurring_contribution.amount"]}
         onValueChange={(value) => onValueChange("recurring_contribution.amount", value)}
-        prefix="€"
+        prefix={symbol}
         format={(raw) => groupDigits(locale, raw)}
         {...bounds("recurring_contribution.amount")}
         error={errors["recurring_contribution.amount"]}
@@ -209,6 +223,7 @@ export function ProjectionSentenceView({ locale, text, chartDisclaimer, values, 
   });
 
   const summary = renderTemplate(text.summary, {
+    unit: symbol,
     multiple: <span className="font-semibold text-primary-foreground">{money(multiple, 2)}</span>,
     real: <span className="font-semibold text-primary-foreground">{money(realBalance)}</span>,
   });
@@ -289,7 +304,7 @@ export function ProjectionSentenceView({ locale, text, chartDisclaimer, values, 
           {fill(text.table.fees, { fees: money(Number(scenario.final_summary.cumulative_fees_paid), 0), years: last.year, percent: percent(finalBalance > 0 ? Number(scenario.final_summary.cumulative_fees_paid) / finalBalance : 0) })}
         </p>
         <ul className="mt-3 flex flex-col sm:mt-6">
-          <li aria-hidden="true" className="hidden border-b border-border-default pb-2 text-caption text-secondary-foreground sm:grid sm:grid-cols-[6rem_minmax(0,1fr)_9rem_9rem_9rem] sm:gap-6 sm:px-4">
+          <li aria-hidden="true" className="hidden border-b border-border-default pb-2 text-[12px] text-secondary-foreground sm:grid sm:grid-cols-[6rem_minmax(0,1fr)_9rem_9rem_9rem] sm:gap-6 sm:px-4">
             <span>{text.table.year}</span>
             <span>{text.table.split}</span>
             <span className="text-right">{text.table.balance}</span>
@@ -309,11 +324,11 @@ export function ProjectionSentenceView({ locale, text, chartDisclaimer, values, 
                 data-moment={isMoment ? "" : undefined}
                 className={cn(
                   "grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 border-b border-border-subtle py-4 sm:items-center sm:gap-x-6 sm:px-4 sm:py-[18px] sm:grid-cols-[6rem_minmax(0,1fr)_9rem_9rem_9rem]",
-                  isMoment && "rounded-lg bg-transparent-hover sm:py-4",
+                  isMoment && "rounded-[12px] bg-transparent-hover px-3 sm:rounded-[8px] sm:px-4 sm:py-4",
                 )}
               >
-                <span className="font-semibold tabular-nums text-primary-foreground sm:col-start-1 sm:row-start-1">{label}</span>
-                <span className="justify-self-end font-semibold tabular-nums text-primary-foreground sm:col-start-3 sm:row-start-1 sm:justify-self-end">{money(Number(point.nominal_balance))}</span>
+                <span className="text-title font-semibold tabular-nums text-primary-foreground sm:col-start-1 sm:row-start-1 sm:text-label">{label}</span>
+                <span className="justify-self-end text-title font-semibold tabular-nums text-primary-foreground sm:col-start-3 sm:row-start-1 sm:text-label">{money(Number(point.nominal_balance))}</span>
                 <div className="col-span-2 flex min-w-0 flex-col gap-1.5 sm:col-span-1 sm:col-start-2 sm:row-start-1">
                   <div aria-hidden="true" className="flex h-2 overflow-clip rounded-full bg-component">
                     <div className="h-full bg-primary-foreground" style={{ width: share(pointInvested) }} />
@@ -321,10 +336,10 @@ export function ProjectionSentenceView({ locale, text, chartDisclaimer, values, 
                   </div>
                   {note ? <span className="text-caption font-semibold text-primary-foreground sm:text-[12px]">{note}</span> : null}
                 </div>
-                <span className="text-body-sm tabular-nums text-secondary-foreground sm:col-start-4 sm:row-start-1 sm:text-label sm:text-primary-foreground sm:justify-self-end">
+                <span className="text-caption tabular-nums text-secondary-foreground sm:col-start-4 sm:row-start-1 sm:text-label sm:text-primary-foreground sm:justify-self-end">
                   <span className="sm:hidden">{text.table.put} </span>{money(pointInvested)}
                 </span>
-                <span className="justify-self-end text-body-sm tabular-nums text-secondary-foreground sm:col-start-5 sm:row-start-1 sm:text-label sm:text-primary-foreground">
+                <span className="justify-self-end text-caption tabular-nums text-secondary-foreground sm:col-start-5 sm:row-start-1 sm:text-label sm:text-primary-foreground">
                   <span className="sm:hidden">{text.table.grew} </span>{money(pointGrew)}
                 </span>
               </li>
@@ -341,7 +356,34 @@ export function ProjectionSentenceView({ locale, text, chartDisclaimer, values, 
             {showAll ? text.table.showMilestones : fill(text.table.showAll, { count: points.length - 1 })}
           </button>
         </div>
-        <p className="max-w-155 pt-6 text-caption text-secondary-foreground">{chartDisclaimer}</p>
+        <div className="flex max-w-155 flex-col gap-2 pt-6 text-caption text-secondary-foreground">
+          <p>{text.illustration}</p>
+          <EditableSentence tone={sentenceTone} messages={messages} className="text-caption font-medium text-secondary-foreground">
+            {renderTemplate(text.note, {
+              timing: (
+                <EditableSentenceChoice
+                  label={fieldLabel.timing}
+                  value={values["recurring_contribution.timing"]}
+                  onValueChange={(value) => onValueChange("recurring_contribution.timing", value)}
+                >
+                  <option value="beginning">{text.timing.beginning}</option>
+                  <option value="end">{text.timing.end}</option>
+                </EditableSentenceChoice>
+              ),
+              period: text.frequency[frequencyKey],
+              increase: (
+                <EditableSentenceValue
+                  label={fieldLabel.increase}
+                  value={values["recurring_contribution.annual_increase_percent"]}
+                  onValueChange={(value) => onValueChange("recurring_contribution.annual_increase_percent", value)}
+                  suffix="%"
+                  {...bounds("recurring_contribution.annual_increase_percent")}
+                  error={errors["recurring_contribution.annual_increase_percent"]}
+                />
+              ),
+            })}
+          </EditableSentence>
+        </div>
       </section>
     </div>
   );

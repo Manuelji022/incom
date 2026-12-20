@@ -2,9 +2,12 @@ import type { CompoundInterestProjectionInput } from "@/features/compound-calcul
 import { isValidDecimalInput, normalizeDecimalInput } from "@/features/compound-calculator/lib/decimal-input";
 
 export type ProjectionFieldName =
+  | "currency"
   | "initial_principal"
   | "recurring_contribution.amount"
   | "recurring_contribution.frequency"
+  | "recurring_contribution.timing"
+  | "recurring_contribution.annual_increase_percent"
   | "duration_years"
   | "expected_annual_return_percent"
   | "annual_fee_percent"
@@ -22,9 +25,12 @@ export type ProjectionFormMessages = {
 };
 
 export const projectionDefaults: ProjectionValues = {
+  currency: "EUR",
   initial_principal: "40000",
   "recurring_contribution.amount": "1000",
   "recurring_contribution.frequency": "monthly",
+  "recurring_contribution.timing": "beginning",
+  "recurring_contribution.annual_increase_percent": "2",
   duration_years: "25",
   expected_annual_return_percent: "8",
   annual_fee_percent: "0.05",
@@ -35,9 +41,10 @@ export const projectionDefaults: ProjectionValues = {
 type Bounds = { min: number; max: number; step: number };
 
 /** Limits shared by the sentence steppers and validation. The API validates again on submit. */
-export const projectionBounds: Record<Exclude<ProjectionFieldName, "recurring_contribution.frequency">, Bounds> = {
+export const projectionBounds: Record<Exclude<ProjectionFieldName, "currency" | "recurring_contribution.frequency" | "recurring_contribution.timing">, Bounds> = {
   initial_principal: { min: 0, max: 100_000_000, step: 0.01 },
   "recurring_contribution.amount": { min: 0, max: 1_000_000, step: 0.01 },
+  "recurring_contribution.annual_increase_percent": { min: 0, max: 20, step: 0.1 },
   duration_years: { min: 1, max: 100, step: 1 },
   expected_annual_return_percent: { min: -100, max: 100, step: 0.1 },
   annual_fee_percent: { min: 0, max: 10, step: 0.01 },
@@ -68,7 +75,8 @@ export function parseProjectionValues(values: ProjectionValues): CompoundInteres
     input.recurring_contribution = {
       amount,
       frequency: frequency === "quarterly" || frequency === "annual" ? frequency : "monthly",
-      timing: "end",
+      timing: values["recurring_contribution.timing"] === "end" ? "end" : "beginning",
+      ...(decimal("recurring_contribution.annual_increase_percent") === "" ? {} : { annual_increase_percent: decimal("recurring_contribution.annual_increase_percent") }),
     };
   }
   return input;
@@ -83,7 +91,7 @@ export function validateProjectionValues(values: ProjectionValues, messages: Pro
     const normalized = normalizeDecimalInput(raw);
     const numeric = Number(normalized);
     // The contribution may be blank: that means no recurring contributions.
-    const optional = name === "recurring_contribution.amount";
+    const optional = name === "recurring_contribution.amount" || name === "recurring_contribution.annual_increase_percent";
     if (raw === "") {
       if (!optional) errors[name] = messages.decimalInput;
       continue;

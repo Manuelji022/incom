@@ -13,6 +13,7 @@ import {
   type ProjectionValues,
 } from "@/features/compound-calculator/lib/projection-form";
 import { consumeProjectionSession, saveProjectionSession } from "@/features/compound-calculator/lib/projection-session";
+import { isCurrency } from "@/lib/currency";
 import type { Locale } from "@/lib/locales";
 import type { CompoundInterestProjectionResponse } from "@/features/compound-calculator/types/compound-interest";
 
@@ -101,7 +102,7 @@ export function useProjectionController(locale: Locale, messages: ProjectionForm
       projection,
       sample,
       selectedName: "expected",
-      currency: "EUR",
+      currency: isCurrency(values.currency) ? values.currency : "EUR",
       stale: false,
       sidebarCollapsed: false,
     })

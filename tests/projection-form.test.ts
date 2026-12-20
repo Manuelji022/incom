@@ -13,7 +13,7 @@ describe("projection values", () => {
   it("parses the sentence defaults into the API request, with contributions and no timing override", () => {
     expect(parseProjectionValues(projectionDefaults)).toEqual({
       initial_principal: "40000",
-      recurring_contribution: { amount: "1000", frequency: "monthly", timing: "end" },
+      recurring_contribution: { amount: "1000", frequency: "monthly", timing: "beginning", annual_increase_percent: "2" },
       duration_years: 25,
       expected_annual_return_percent: "8",
       annual_fee_percent: "0.05",

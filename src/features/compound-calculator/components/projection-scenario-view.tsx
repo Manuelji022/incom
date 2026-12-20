@@ -85,7 +85,6 @@ export function ProjectionScenarioView({ locale, languageLabel, themeLabel, text
       <ProjectionSentenceView
         locale={locale}
         text={dictionary.projection}
-        chartDisclaimer={text.chart.disclaimer}
         values={values}
         errors={errors}
         onValueChange={updateValue}

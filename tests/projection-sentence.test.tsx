@@ -25,7 +25,6 @@ function renderView(options: { values?: Partial<ProjectionValues>; errors?: Proj
     <ProjectionSentenceView
       locale="en"
       text={text.projection}
-      chartDisclaimer={text.chart.disclaimer}
       values={values}
       errors={options.errors ?? {}}
       onValueChange={onValueChange}
@@ -44,12 +43,20 @@ describe("projection sentence", () => {
   it("reads every value from the inputs and marks each one as editable", () => {
     setPointer(false);
     renderView();
-    expect(screen.getByRole("button", { name: "Starting amount: €40,000" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Starting amount: 40,000" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Years: 25" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Expected return: 8%" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Yearly fee: 0.05%" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Outlook spread: ±2 pts" })).toBeTruthy();
     expect(screen.getByRole("combobox", { name: "Contribution frequency" })).toBeTruthy();
+  });
+
+  it("uses the chosen currency for the sentence, the money values and the summary", () => {
+    setPointer(false);
+    renderView({ values: { currency: "USD" } });
+    expect((screen.getByRole("combobox", { name: "Display currency" }) as HTMLSelectElement).value).toBe("USD");
+    expect(screen.getByRole("button", { name: "Regular amount: $1,000" })).toBeTruthy();
+    expect(document.body.textContent).toContain("for every $1");
   });
 
   it("shows the selected outlook's figure and changes it with the picker", () => {
@@ -88,7 +95,9 @@ describe("projection sentence", () => {
     // Done replaces Next on the last value of the page.
     fireEvent.click(within(next).getByRole("button", { name: "Next" }));
     fireEvent.click(within(screen.getByRole("dialog", { name: "Expected inflation" })).getByRole("button", { name: "Next" }));
-    fireEvent.click(within(screen.getByRole("dialog", { name: "Outlook spread" })).getByRole("button", { name: "Done" }));
+    fireEvent.click(within(screen.getByRole("dialog", { name: "Outlook spread" })).getByRole("button", { name: "Next" }));
+    // The footnote's increase is the last editable value, so Next becomes Done there.
+    fireEvent.click(within(screen.getByRole("dialog", { name: "Annual contribution increase" })).getByRole("button", { name: "Done" }));
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
@@ -114,9 +123,10 @@ describe("projection sentence", () => {
     setPointer(false);
     renderView();
     await act(async () => undefined);
-    expect(screen.getByText(text.chart.disclaimer)).toBeTruthy();
+    expect(screen.getByText(text.projection.illustration)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Yearly fee: 0.05%" })).toBeTruthy();
     const order = screen.getAllByRole("button").map((button) => button.getAttribute("aria-label") ?? button.textContent);
-    expect(order.indexOf("Starting amount: €40,000")).toBeLessThan(order.indexOf("Expected return: 8%"));
+    expect(order.indexOf("Starting amount: 40,000")).toBeLessThan(order.indexOf("Expected return: 8%"));
     expect(order.indexOf("Expected return: 8%")).toBeLessThan(order.indexOf("Yearly fee: 0.05%"));
   });
 });
