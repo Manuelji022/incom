@@ -142,3 +142,34 @@ export const SAMPLE_FUNDS: PortfolioFund[] = [
 
 /** @deprecated Use SAMPLE_FUNDS for the three-fund sample portfolio. */
 export const DEMO_FUNDS = SAMPLE_FUNDS;
+
+export type PortfolioTransfer = { fromId: string; toId: string; cents: number };
+
+/**
+ * Pairs overweight funds (they give) with underweight funds (they receive), largest first.
+ * Each transfer moves whole cents; the list is what the "Qué hacer" plan shows.
+ */
+export function calculateTransfers(rows: readonly PortfolioRow[]): PortfolioTransfer[] {
+  const givers = rows
+    .filter((row) => (row.differenceCents ?? 0) > 0)
+    .map((row) => ({ id: row.id, cents: Math.round(row.differenceCents ?? 0) }))
+    .sort((a, b) => b.cents - a.cents);
+  const receivers = rows
+    .filter((row) => (row.differenceCents ?? 0) < 0)
+    .map((row) => ({ id: row.id, cents: Math.round(-(row.differenceCents ?? 0)) }))
+    .sort((a, b) => b.cents - a.cents);
+  const transfers: PortfolioTransfer[] = [];
+  let g = 0;
+  let r = 0;
+  while (g < givers.length && r < receivers.length) {
+    const giver = givers[g]!;
+    const receiver = receivers[r]!;
+    const cents = Math.min(giver.cents, receiver.cents);
+    if (cents > 0) transfers.push({ fromId: giver.id, toId: receiver.id, cents });
+    giver.cents -= cents;
+    receiver.cents -= cents;
+    if (giver.cents === 0) g += 1;
+    if (receiver.cents === 0) r += 1;
+  }
+  return transfers;
+}

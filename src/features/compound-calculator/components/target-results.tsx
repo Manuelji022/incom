@@ -1,5 +1,6 @@
 "use client";
 
+import { Table, TableCaption } from "@/components/primitives/table";
 import { useState } from "react";
 import { Button } from "@/components/primitives/button";
 import { ProjectionChart } from "@/features/compound-calculator/components/projection-chart";
@@ -9,8 +10,8 @@ import type { getTargetText } from "@/features/compound-calculator/lib/target-i1
 import type { Locale } from "@/lib/locales";
 import type { TargetResponse } from "@/features/compound-calculator/types/compound-interest-target";
 
-type Props = { result: TargetResponse; locale: Locale; currency: Currency; text: ReturnType<typeof getDictionary>; targetText: ReturnType<typeof getTargetText> };
-export function TargetResults({ result, locale, currency, text, targetText: t }: Props) {
+type Props = { result: TargetResponse; locale: Locale; currency: Currency; text: ReturnType<typeof getDictionary>; targetText: ReturnType<typeof getTargetText>; onRetry?: () => void };
+export function TargetResults({ result, locale, currency, text, targetText: t, onRetry }: Props) {
   const [selected, setSelected] = useState("expected");
   const scenario = result.scenarios.find((item) => item.name === selected) ?? result.scenarios[1];
   const inputs = result.resolved_inputs;
@@ -33,7 +34,7 @@ export function TargetResults({ result, locale, currency, text, targetText: t }:
       <h2 id="target-contributions-title" className="text-lg font-semibold">{t.contribution}</h2>
       <dl className="text-sm"><dt className="text-secondary-foreground">{t.nominalTarget}</dt><dd className="font-medium tabular-nums text-primary-foreground">{money(inputs.nominal_target_amount)}</dd></dl>
       <div className="grid gap-3 sm:grid-cols-3">
-        {result.scenarios.map((item) => <Button key={item.name} type="button" variant="outline" aria-pressed={scenario.name === item.name} onClick={() => setSelected(item.name)} className="h-auto min-w-0 flex-col items-stretch gap-2 p-4 text-start aria-pressed:border-brand-border-focus aria-pressed:bg-brand-subtle">
+        {result.scenarios.map((item) => <Button key={item.name} type="button" variant="choice" size="choice" aria-pressed={scenario.name === item.name} onClick={() => setSelected(item.name)} className="h-auto min-w-0 flex-col items-stretch text-start">
           <span className="font-semibold">{text.scenarios[item.name]} · {item.annual_return_percent}%</span>
           <span className="flex w-full min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <span className="min-w-0 text-2xl font-semibold tabular-nums">{money(item.required_contribution_amount)}</span>
@@ -46,34 +47,37 @@ export function TargetResults({ result, locale, currency, text, targetText: t }:
         {summaryMetrics.map(([label, value]) => (
           <div
             key={label}
-            className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,45%)] items-baseline gap-x-4 gap-y-1 py-3 lg:flex lg:flex-col lg:gap-0 lg:px-3"
+            className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 py-3 lg:flex lg:flex-col lg:gap-0 lg:px-3"
           >
             <dt className="min-h-5 text-xs leading-normal text-secondary-foreground lg:grid lg:min-h-[2lh] lg:content-end">
               {label}
             </dt>
-            <dd className="min-w-0 text-end [overflow-wrap:anywhere] text-base font-semibold leading-7 tracking-[-0.025em] tabular-nums text-primary-foreground lg:text-start lg:text-[clamp(1rem,5vw,1.25rem)]">
+            <dd className="min-w-0 whitespace-nowrap text-end text-base font-semibold leading-7 tracking-[-0.025em] tabular-nums text-primary-foreground lg:text-start lg:text-[clamp(1rem,5vw,1.25rem)]">
               {money(value)}
             </dd>
           </div>
         ))}
       </dl>
     </section>
-    <ProjectionChart points={scenario.annual_points} locale={locale} currency={currency} text={{ ...text.chart, scenario: text.chart.scenario.replace("{scenario}", text.scenarios[scenario.name]), aria: text.chart.aria.replace("{scenario}", text.scenarios[scenario.name]) }} />
+    <ProjectionChart points={scenario.annual_points} locale={locale} currency={currency} onRetry={onRetry} text={{ ...text.chart, scenario: text.chart.scenario.replace("{scenario}", text.scenarios[scenario.name]), aria: text.chart.aria.replace("{scenario}", text.scenarios[scenario.name]) }} />
     <section aria-labelledby="target-schedule-title" className="space-y-3 results-pad border-b border-border-strong py-4 sm:py-6">
       <h2 id="target-schedule-title" className="text-lg font-semibold">{t.schedule} · {text.scenarios[scenario.name]}</h2>
       <p className="text-sm text-secondary-foreground">{t.scheduleHelp}</p>
-      <div tabIndex={0} role="region" aria-labelledby="target-schedule-title" className="max-h-[32rem] overflow-auto rounded-md border border-border-subtle focus-visible:outline-2 focus-visible:outline-brand-border-focus">
-        <table className="w-full min-w-[54rem] text-start text-sm tabular-nums">
-          <caption className="sr-only">{t.schedule} · {text.scenarios[scenario.name]} · {period}</caption>
-          <thead className="sticky top-0 bg-page text-secondary-foreground"><tr>
-            {[text.summary.year, t.annualContributions, t.cumulativeContributions, t.nominalBalance, t.realBalance, t.annualFees].map((label) => <th key={label} scope="col" className="px-4 py-3 text-start font-medium">{label}</th>)}
-          </tr></thead>
-          <tbody>{scenario.annual_points.map((point) => <tr key={point.year} className="border-t border-border-subtle">
-            <th scope="row" className="px-4 py-3 text-start font-medium">{point.year}</th>
-            {[point.contributions_during_year, point.cumulative_contributions, point.nominal_balance, point.inflation_adjusted_balance, point.fees_during_year].map((value, index) => <td key={index} className="whitespace-nowrap px-4 py-3">{money(value)}</td>)}
-          </tr>)}</tbody>
-        </table>
-      </div>
+      <Table
+        variant="schedule"
+        labelledBy="target-schedule-title"
+        containerClassName="max-h-[32rem]"
+        className="min-w-[54rem] text-start"
+      >
+        <TableCaption>{t.schedule} · {text.scenarios[scenario.name]} · {period}</TableCaption>
+        <thead className="sticky top-0 bg-page text-secondary-foreground"><tr>
+          {[text.summary.year, t.annualContributions, t.cumulativeContributions, t.nominalBalance, t.realBalance, t.annualFees].map((label) => <th key={label} scope="col" className="px-4 py-3 text-start font-medium">{label}</th>)}
+        </tr></thead>
+        <tbody>{scenario.annual_points.map((point) => <tr key={point.year} className="border-t border-border-subtle">
+          <th scope="row" className="px-4 py-3 text-start font-medium">{point.year}</th>
+          {[point.contributions_during_year, point.cumulative_contributions, point.nominal_balance, point.inflation_adjusted_balance, point.fees_during_year].map((value, index) => <td key={index} className="whitespace-nowrap px-4 py-3">{money(value)}</td>)}
+        </tr>)}</tbody>
+      </Table>
     </section>
   </>;
 }

@@ -143,7 +143,7 @@ export function ProjectionChartCanvas({
     const last = rows.at(-1);
     if (!last) return [];
     const series = [
-      { id: "portfolio-balance", value: last.balance, color: "var(--chart-balance)", weight: 700, radius: 5 },
+      { id: "portfolio-balance", value: last.balance, color: "var(--outlook-expected-solid)", weight: 700, radius: 5 },
       { id: "today-money", value: last.realBalance, color: "var(--secondary-foreground)", weight: 600, radius: 4 },
       { id: "total-invested", value: last.invested, color: "var(--tertiary-foreground)", weight: 600, radius: 4 },
     ];
@@ -201,7 +201,7 @@ export function ProjectionChartCanvas({
             id: "portfolio-balance",
             x: "year",
             y: "balance",
-            stroke: "var(--chart-balance)",
+            stroke: "var(--outlook-expected-solid)",
             strokeWidth: 3.5,
           }),
           ...endLabels.map((label) =>

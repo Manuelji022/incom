@@ -11,14 +11,17 @@ import fixture from "./fixtures/target-response.json";
 
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(window.location.search) }));
 
-vi.mock("@/features/compound-calculator/hooks/use-projection-controller", () => ({
-  useProjectionController: () => ({
-    projection: null, sample: false, pendingPromise: null, selectedName: "expected", setSelectedName: vi.fn(),
-    currency: "EUR", setCurrency: vi.fn(), sidebarCollapsed: false, setSidebarCollapsed: vi.fn(),
-    submitting: false, error: null, stale: false, setStale: vi.fn(), status: "", restoredValues: {}, formVersion: 0,
-    saveBeforeLocaleChange: () => ({ status: "saved" }), submit: vi.fn(),
-  }),
-}));
+vi.mock("@/features/compound-calculator/hooks/use-projection-controller", async () => {
+  const { mockProjection } = await import("@/features/compound-calculator/lib/mock-projection");
+  const { projectionDefaults } = await import("@/features/compound-calculator/lib/projection-form");
+  return {
+    useProjectionController: () => ({
+      values: projectionDefaults, updateValue: vi.fn(), errors: {}, projection: mockProjection,
+      sample: false, submitting: false, error: false, status: "", formVersion: 0,
+      saveBeforeLocaleChange: () => ({ status: "saved" }), retry: vi.fn(),
+    }),
+  };
+});
 vi.mock("@/components/header", () => ({ Header: ({ stale, staleText }: { stale: boolean; staleText: string }) => <div data-testid="header-stale">{stale ? staleText : ""}</div> }));
 
 // Chart canvas depends on browser layout; schedule and all actual result markup remain real.
@@ -58,7 +61,7 @@ describe("target planner", () => {
       expect(screen.getByRole("heading", { level: 1, name: targetText.title }).closest("main")?.hidden).toBe(false);
     } else {
       await waitFor(() => expect(document.querySelector("main#main-content")?.hidden).toBe(false));
-      expect(screen.getByRole("heading", { level: 2, name: text.sidebar.title })).toBeTruthy();
+      expect(screen.getByRole("group", { name: text.projection.outlook.label })).toBeTruthy();
     }
     expect(sessionStorage.getItem("incom:calculator-mode:v1")).toBe(mode);
     expect(screen.queryByRole("group", { name: "Calculation mode" })).toBeNull();
@@ -82,11 +85,8 @@ describe("target planner", () => {
     expect(targetMain?.id).toBe("main-content");
     expect(document.querySelectorAll("main")).toHaveLength(2);
     expect(Array.from(document.querySelectorAll("main")).find((main) => main !== targetMain)?.hidden).toBe(true);
-    expect(document.querySelectorAll("#duration-years")).toHaveLength(1);
     expect(document.querySelectorAll("#target-duration-years")).toHaveLength(1);
-    expect(document.querySelectorAll("#scenario-range")).toHaveLength(1);
     expect(document.querySelectorAll("#target-scenario-range")).toHaveLength(1);
-    expect(document.querySelectorAll("#expected-annual-return")).toHaveLength(1);
     expect(document.querySelectorAll("#target-expected-annual-return")).toHaveLength(1);
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(fixture)));
     change(/Target amount/, "120000");
@@ -123,7 +123,7 @@ describe("target planner", () => {
     expect(screen.getByRole("rowheader", { name: "0" })).toBeTruthy();
     expect(screen.getByRole("rowheader", { name: "2" })).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Assumptions and disclosures" })).toBeNull();
-    expect(screen.getAllByText("Balance in today's money").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Balance in today’s money").length).toBeGreaterThan(0);
     await userEvent.click(screen.getByRole("button", { name: /Cautious · 5%/ }));
     expect(screen.getByText("Annual contribution schedule · Cautious")).toBeTruthy();
     const table = screen.getByRole("table");
@@ -190,9 +190,9 @@ describe("target planner", () => {
     }
     expect(screen.getByText("Choose a supported duration.")).toBeTruthy();
     expect(screen.getByText("Enter inflation.")).toBeTruthy();
-    fireEvent.change(screen.getByRole("slider", { name: /Investment horizon/ }), { target: { value: "22" } });
+    fireEvent.keyDown(screen.getByRole("slider", { name: /Investment horizon/ }), { key: "ArrowRight" });
     expect(screen.queryByText("Choose a supported duration.")).toBeNull();
-    fireEvent.change(screen.getByRole("slider", { name: "Scenario range" }), { target: { value: "3" } });
+    fireEvent.keyDown(screen.getByRole("slider", { name: "Scenario range" }), { key: "ArrowRight" });
     expect(screen.queryByText("Choose a supported range.")).toBeNull();
   });
   it.each(["500", "network", "malformed"]) ("uses a friendly generic error for %s", async (kind) => {

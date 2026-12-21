@@ -8,7 +8,7 @@ import type { TargetInput } from "@/features/compound-calculator/types/compound-
 const input: TargetInput = { target_amount: "100000.00", initial_principal: "0", duration_years: 2, expected_annual_return_percent: "7", contribution_plan: { frequency: "monthly" } };
 const problem = (status: number) => ({ type: "about:blank", title: "Cannot calculate target", status, detail: "This target cannot be reached with these assumptions.", instance: "/api/v1/compound-interest/targets", code: "UNREACHABLE_TARGET", errors: [{ field: "target_amount", reason: "Try a longer horizon or a smaller target." }] });
 const request = (body: unknown) => new Request("http://localhost/api/compound-interest/targets", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-beforeEach(() => vi.stubEnv("OLIVE_CAP_API_URL", "https://incom-api.manuelji.dev/api/v1"));
+beforeEach(() => vi.stubEnv("OLIVE_CAP_API_URL", "https://olivecap-api.manuelji.dev/api/v1"));
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
 describe("target input serialization and validation", () => {
@@ -90,11 +90,11 @@ describe("client request and proxy", () => {
     await expect(fetchTarget(input)).rejects.toBeInstanceOf(TargetApiError);
   });
   it("returns the raw backend 200 through the same-origin POST proxy without changing decimals", async () => {
-    vi.stubEnv("OLIVE_CAP_API_URL", "https://incom-api.manuelji.dev/api/v1/");
+    vi.stubEnv("OLIVE_CAP_API_URL", "https://olivecap-api.manuelji.dev/api/v1/");
     const mock = vi.fn().mockResolvedValue(Response.json(fixture)); vi.stubGlobal("fetch", mock);
     const response = await POST(request(input));
     expect(response.status).toBe(200); expect(await response.json()).toEqual(fixture);
-    expect(mock).toHaveBeenCalledWith("https://incom-api.manuelji.dev/api/v1/compound-interest/targets", expect.objectContaining({ body: JSON.stringify(input) }));
+    expect(mock).toHaveBeenCalledWith("https://olivecap-api.manuelji.dev/api/v1/compound-interest/targets", expect.objectContaining({ body: JSON.stringify(input) }));
   });
   it.each([400, 422])("preserves backend status %s, problem code, detail and errors", async (status) => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(problem(status), { status })));

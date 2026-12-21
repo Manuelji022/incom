@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import type { ReactNode } from "react";
 import { Footer } from "@/components/footer";
+import { footerLabel } from "@/lib/footer-label";
 import { PageShell } from "@/components/page-shell";
 import { Header } from "@/components/header";
 
@@ -20,10 +21,11 @@ const copy = {
     description:
       "We couldn’t find the page you’re looking for. Let’s get you back to your projection.",
     action: "Return to calculator",
+    documentTitle: "404 | Olive Capital",
     chartTitle: "Projection status",
     chartStatus: "No route",
     chartDescription: "The path ends here",
-    footer: "Designed by",
+    footer: footerLabel.en,
   },
   es: {
     language: "Idioma",
@@ -36,10 +38,11 @@ const copy = {
     description:
       "No encontramos la página que buscas. Volvamos a tu proyección.",
     action: "Volver a la calculadora",
+    documentTitle: "404 | Olive Capital",
     chartTitle: "Estado de la proyección",
     chartStatus: "Sin ruta",
     chartDescription: "El camino termina aquí",
-    footer: "Diseñado por",
+    footer: footerLabel.es,
   },
 } as const;
 
@@ -56,13 +59,14 @@ export function NotFoundScreen({
 
   useEffect(() => {
     document.documentElement.lang = locale;
-  }, [locale]);
+    document.title = text.documentTitle;
+  }, [locale, text.documentTitle]);
 
   return (
     <PageShell>
       {includeSkipLink ? (
         <a
-          className="sr-only fixed start-4 top-4 z-50 rounded-md bg-container px-4 py-3 text-base text-primary-foreground focus:not-sr-only focus:outline-2 focus:outline-offset-2 focus:outline-brand-border-focus"
+          className="sr-only fixed start-4 top-4 z-(--z-skip-link) rounded-md bg-container px-4 py-3 text-base text-primary-foreground focus:not-sr-only focus:outline-2 focus:outline-offset-2 focus:outline-brand-border-focus"
           href="#main-content"
         >
           {text.skip}
@@ -88,7 +92,7 @@ export function NotFoundScreen({
         tabIndex={-1}
       >
         <section className="max-w-2xl">
-          <p className="mb-4 font-mono text-code-sm font-medium tracking-[0.12em] text-brand-foreground uppercase">
+          <p className="mb-4 text-caption font-medium tracking-[0.12em] text-brand-foreground uppercase">
             {text.eyebrow}
           </p>
           <span
@@ -97,7 +101,7 @@ export function NotFoundScreen({
           >
             404
           </span>
-          <h1 className="mt-8 font-display text-heading-3 font-normal sm:text-heading-2">
+          <h1 className="mt-8 font-sans text-stat font-normal sm:text-heading">
             {text.title}
           </h1>
           <p className="mt-4 max-w-lg text-body-sm text-secondary-foreground sm:text-body">
@@ -125,13 +129,14 @@ export function NotFoundScreen({
           </Link>
         </section>
 
-        <section
-          aria-label={text.chartTitle}
-          className="w-full overflow-hidden rounded-xl border border-border-default bg-container p-4 shadow-default sm:p-6"
+        {/* Decorative status card: hidden from assistive tech so the page keeps one heading. */}
+        <div
+          aria-hidden="true"
+          className="w-full overflow-hidden rounded-xl border border-border-default bg-container p-4 sm:p-6"
         >
           <div className="flex items-start justify-between gap-3 border-b border-border-subtle pb-4">
-            <h2 className="text-sm font-semibold">{text.chartTitle}</h2>
-            <span className="rounded-sm bg-brand-subtle px-2 py-1 font-mono text-code-xs font-medium text-brand-foreground uppercase">
+            <p className="text-sm font-semibold">{text.chartTitle}</p>
+            <span className="rounded-sm bg-brand-subtle px-2 py-1 text-caption font-medium text-brand-foreground uppercase">
               404
             </span>
           </div>
@@ -155,24 +160,24 @@ export function NotFoundScreen({
               />
               <path
                 d="M38 185c35-2 38-30 70-31s36 15 67 5 41-57 72-54 42 30 68 5 30-40 47-47"
-                stroke="var(--chart-balance)"
+                stroke="var(--color-outlook-expected-solid)"
                 strokeLinecap="round"
                 strokeWidth="3"
               />
               <path
                 d="m363 63 44-30"
-                stroke="var(--chart-balance)"
+                stroke="var(--color-outlook-expected-solid)"
                 strokeDasharray="5 7"
                 strokeLinecap="round"
                 strokeWidth="3"
               />
-              <circle cx="362" cy="63" r="6" fill="var(--chart-balance)" />
+              <circle cx="362" cy="63" r="6" fill="var(--color-outlook-expected-solid)" />
               <circle
                 cx="408"
                 cy="32"
                 r="6"
                 fill="var(--container)"
-                stroke="var(--chart-balance)"
+                stroke="var(--color-outlook-expected-solid)"
                 strokeDasharray="2 3"
                 strokeWidth="2"
               />
@@ -183,11 +188,11 @@ export function NotFoundScreen({
               <span aria-hidden="true" className="size-2 rounded-full bg-brand-solid" />
               {text.chartDescription}
             </span>
-            <span className="font-mono text-code-sm font-medium text-brand-foreground uppercase">
+            <span className="text-caption font-medium text-brand-foreground uppercase">
               {text.chartStatus}
             </span>
           </div>
-        </section>
+        </div>
       </main>
 
       {footer ?? <Footer label={text.footer} />}

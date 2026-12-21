@@ -81,7 +81,7 @@ export function SliderField({
               const field = document.getElementById(id);
               if (field instanceof HTMLInputElement) clearFieldValidation(field);
             }}
-            aria-valuetext={valueText ? valueText(value) : undefined}
+            aria-valuetext={valueText?.(Math.min(max, Math.max(min, value)))}
             className="h-10 w-full"
           />
           <div aria-hidden="true" className="flex justify-between text-xs tabular-nums text-tertiary-foreground">
@@ -113,7 +113,7 @@ export function SliderField({
               )
                 setValue(parsed);
             }}
-            className="pe-14 tabular-nums"
+            unitSpace="wide"
           />
           <span
             aria-hidden="true"
@@ -235,7 +235,7 @@ export function ScenarioRangeField({
               setDraft(next);
               updateSpread(next);
             }}
-            className="pe-10 tabular-nums"
+            unitSpace="narrow"
           />
           <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 end-3 flex items-center text-sm text-tertiary-foreground">pp</span>
         </div>
@@ -334,7 +334,7 @@ export function ProjectionSliderFields({
               const draft = event.currentTarget.value;
               setReturnDraft(draft);
             }}
-            className="pe-14 tabular-nums"
+            unitSpace="wide"
           />
           <span
             aria-hidden="true"

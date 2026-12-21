@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculatePortfolio, loadPortfolio, loadPortfolioState, SAMPLE_FUNDS, parseMoneyToCents, parseTargetToBps, validateFunds, type PortfolioFund } from "@/features/portfolio-rebalancing/lib/portfolio";
+import { calculatePortfolio, calculateTransfers, loadPortfolio, loadPortfolioState, SAMPLE_FUNDS, parseMoneyToCents, parseTargetToBps, validateFunds, type PortfolioFund } from "@/features/portfolio-rebalancing/lib/portfolio";
 
 const fixture: PortfolioFund[] = [
   { id: "fund-a", code: "FUND-A", name: "Fund A", investedCents: 800_000, currentCents: 900_000, targetBps: 5_000 },
@@ -76,5 +76,26 @@ describe("portfolio input and persistence validation", () => {
     expect(loadPortfolio(JSON.stringify({ version: 1, funds: fixture }))).toEqual(fixture);
     expect(loadPortfolioState(JSON.stringify({ version: 1, funds: fixture }))).toEqual({ funds: fixture, mode: "custom" });
     expect(loadPortfolioState(JSON.stringify({ version: 1, funds: [] }))).toEqual({ funds: [], mode: "sample" });
+  });
+});
+
+describe("rebalancing transfers", () => {
+  it("pairs the overweight funds with the underweight fund, largest first", () => {
+    const { rows } = calculatePortfolio(SAMPLE_FUNDS);
+    const northstar = rows.find((row) => row.code === "MOCK-GLOBAL")!.id;
+    const harbor = rows.find((row) => row.code === "MOCK-BONDS")!.id;
+    const clover = rows.find((row) => row.code === "MOCK-EM")!.id;
+    expect(calculateTransfers(rows)).toEqual([
+      { fromId: clover, toId: northstar, cents: 56_000 },
+      { fromId: harbor, toId: northstar, cents: 15_000 },
+    ]);
+  });
+
+  it("returns no transfers when every fund is on target", () => {
+    const onTarget: PortfolioFund[] = [
+      { id: "a", code: "A", name: "A", investedCents: 100, currentCents: 5_000, targetBps: 5_000 },
+      { id: "b", code: "B", name: "B", investedCents: 100, currentCents: 5_000, targetBps: 5_000 },
+    ];
+    expect(calculateTransfers(calculatePortfolio(onTarget).rows)).toEqual([]);
   });
 });

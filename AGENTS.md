@@ -10,12 +10,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Compound-interest API integration
 
-The compound-interest API is deployed at `https://incom-api.manuelji.dev/`. Use it to submit projection inputs and display the returned scenarios.
+The compound-interest API is deployed at `https://olivecap-api.manuelji.dev/`. Use it to submit projection inputs and display the returned scenarios.
 
 ### Endpoint
 
 ```text
-POST https://incom-api.manuelji.dev/api/v1/compound-interest/projections
+POST https://olivecap-api.manuelji.dev/api/v1/compound-interest/projections
 Content-Type: application/json
 ```
 
@@ -68,7 +68,7 @@ The scenario range is an absolute number of percentage points. For example, an e
 Use this request to verify the basic no-contribution flow:
 
 ```bash
-curl -X POST 'https://incom-api.manuelji.dev/api/v1/compound-interest/projections' \
+curl -X POST 'https://olivecap-api.manuelji.dev/api/v1/compound-interest/projections' \
   -H 'Content-Type: application/json' \
   -d '{
     "initial_principal": "10000.00",
@@ -79,7 +79,7 @@ curl -X POST 'https://incom-api.manuelji.dev/api/v1/compound-interest/projection
 
 Also test a request with recurring contributions, and validation failures such as an unsupported contribution frequency or a duration outside 1–100. Invalid fields generally return 422; inconsistent inputs, such as a zero initial principal with no recurring contribution, return 400. Error responses use `application/problem+json`.
 
-Interactive API documentation may be available at <https://incom-api.manuelji.dev/docs>; the OpenAPI document may be at <https://incom-api.manuelji.dev/openapi.json>.
+Interactive API documentation may be available at <https://olivecap-api.manuelji.dev/docs>; the OpenAPI document may be at <https://olivecap-api.manuelji.dev/openapi.json>.
 
 ## Browser verification with Orca
 

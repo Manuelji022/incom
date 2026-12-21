@@ -26,6 +26,9 @@ function preferredLocale(header: string | null): Locale {
   return "en";
 }
 
+// Root metadata image routes (src/app/apple-icon) are referenced from <head> without a locale.
+const metadataImageRoutes = new Set(["/apple-icon"]);
+
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (hasLocale(pathname.split("/")[1] ?? ""))
@@ -33,7 +36,8 @@ export function proxy(request: NextRequest) {
   if (
     pathname.startsWith("/api/") ||
     pathname.startsWith("/_next/") ||
-    pathname.includes(".")
+    pathname.includes(".") ||
+    metadataImageRoutes.has(pathname)
   )
     return NextResponse.next();
   const cookieLocale = request.cookies.get("incom-locale")?.value;

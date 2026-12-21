@@ -3,10 +3,11 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type MutableRefObject } from "react";
 import { AnimatedAlert } from "@/components/animated-alert";
 import { TargetResults } from "@/features/compound-calculator/components/target-results";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/primitives/collapsible";
 import { Button } from "@/components/primitives/button";
 import { Input } from "@/components/primitives/input";
 import { NumericField } from "@/components/primitives/numeric-field";
-import { Select } from "@/components/primitives/select";
+import { NativeSelect } from "@/components/primitives/native-select";
 import { SegmentedControl } from "@/components/primitives/segmented-control";
 import { Field, FieldDescription, FieldLabel } from "@/components/primitives/field";
 import { fetchTarget, TargetApiError, parseTargetResponse, targetInputFromForm, validateTargetInput } from "@/features/compound-calculator/lib/compound-interest-target";
@@ -16,7 +17,7 @@ import type { getTargetText } from "@/features/compound-calculator/lib/target-i1
 import type { Locale } from "@/lib/locales";
 import type { ProblemDetail, TargetResponse } from "@/features/compound-calculator/types/compound-interest-target";
 import { ProjectionSliderFields, ScenarioRangeField } from "@/features/compound-calculator/components/slider-fields";
-import { SidebarGroup } from "@/features/compound-calculator/components/compound-input-sidebar";
+import { PlannerGroup } from "@/features/compound-calculator/components/planner-group";
 import { mockTarget } from "@/features/compound-calculator/lib/mock-target";
 import { usePresence } from "@/hooks/use-presence";
 
@@ -141,7 +142,7 @@ export function TargetPlanner({ locale, text, targetText: t, saveRef, onStatusCh
     const error = errorFor(name);
     return <Field key={name} invalid={!!error}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <Input id={id} name={name} type="text" inputMode={name === "duration_years" ? "numeric" : "decimal"} value={values[name] ?? ""} onChange={(event) => update(name, event.currentTarget.value)} placeholder={placeholder} aria-required={["target_amount", "initial_principal", "duration_years", "expected_annual_return_percent"].includes(name) || (name === "expected_annual_inflation_percent" && values.target_basis === "real")} aria-invalid={!!error} aria-describedby={[description ? `${id}-description` : "", error ? `${id}-error` : ""].filter(Boolean).join(" ") || undefined} className="tabular-nums" />
+      <Input id={id} name={name} type="text" tabular inputMode={name === "duration_years" ? "numeric" : "decimal"} value={values[name] ?? ""} onChange={(event) => update(name, event.currentTarget.value)} placeholder={placeholder} aria-required={["target_amount", "initial_principal", "duration_years", "expected_annual_return_percent"].includes(name) || (name === "expected_annual_inflation_percent" && values.target_basis === "real")} aria-invalid={!!error} aria-describedby={[description ? `${id}-description` : "", error ? `${id}-error` : ""].filter(Boolean).join(" ") || undefined} />
       {description ? <FieldDescription id={`${id}-description`}>{description}</FieldDescription> : null}
       {error ? <p id={`${id}-error`} className="text-sm text-danger-foreground">{error}</p> : null}
     </Field>;
@@ -151,9 +152,9 @@ export function TargetPlanner({ locale, text, targetText: t, saveRef, onStatusCh
     const error = errorFor(name);
     return <Field invalid={!!error}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <Select id={id} name={name} value={values[name]} onChange={(event) => update(name, event.currentTarget.value)} aria-invalid={!!error} aria-describedby={[description ? `${id}-description` : "", error ? `${id}-error` : ""].filter(Boolean).join(" ") || undefined}>
+      <NativeSelect id={id} name={name} value={values[name]} onChange={(event) => update(name, event.currentTarget.value)} aria-invalid={!!error} aria-describedby={[description ? `${id}-description` : "", error ? `${id}-error` : ""].filter(Boolean).join(" ") || undefined}>
         {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-      </Select>
+      </NativeSelect>
       {description ? <FieldDescription id={`${id}-description`}>{description}</FieldDescription> : null}
       {error ? <p id={`${id}-error`} className="text-sm text-danger-foreground">{error}</p> : null}
     </Field>;
@@ -165,28 +166,28 @@ export function TargetPlanner({ locale, text, targetText: t, saveRef, onStatusCh
           <Button
             type="button"
             variant="ghost"
-            size="sm"
+            size="sidebar-toggle"
             aria-label={collapsed ? text.sidebar.edit : text.sidebar.hide}
             aria-expanded={!collapsed}
             aria-controls="target-planner-fields"
             onClick={() => setCollapsed((value) => !value)}
-            className={`min-h-11 shrink-0 lg:min-h-8 lg:px-2 ${collapsed ? "lg:absolute lg:start-(--frame-pad) lg:top-5 lg:z-20" : ""}`}
+            className={`min-h-11 shrink-0 lg:min-h-8 lg:before:absolute lg:before:-inset-1 lg:before:content-[''] ${collapsed ? "lg:absolute lg:start-(--frame-pad) lg:top-5 lg:z-20" : "lg:relative"}`}
           >
             <span className="lg:hidden">{collapsed ? text.sidebar.edit : text.sidebar.hide}</span>
             <span aria-hidden="true" className={`panel-collapse-icon size-4 bg-current [mask-image:url('/assets/svgs/panel-left.svg')] [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain] ${collapsed ? "rotate-180" : ""}`} />
           </Button>
         </header>
         <fieldset id="target-planner-fields" disabled={submitting} inert={collapsed} aria-hidden={collapsed} className={`sidebar-pad space-y-8 py-6 sm:space-y-10 sm:py-8 ${panelContentClass} ${panelContentRendered ? "" : "hidden"}`}>
-          <SidebarGroup as="h2" title={text.sidebar.startingPoint} className="space-y-5">
-          <Field><FieldLabel htmlFor="target-currency">{text.sidebar.currency}</FieldLabel><Select id="target-currency" value={currency} onChange={(event) => { if (isCurrency(event.currentTarget.value)) setCurrency(event.currentTarget.value); }} aria-describedby="target-currency-help">{currencies.map((value) => <option key={value} value={value}>{value} ({getCurrencySymbol(value)})</option>)}</Select><FieldDescription id="target-currency-help">{t.currencyHelp}</FieldDescription></Field>
+          <PlannerGroup as="h2" title={text.sidebar.startingPoint} className="space-y-5">
+          <Field><FieldLabel htmlFor="target-currency">{text.sidebar.currency}</FieldLabel><NativeSelect id="target-currency" value={currency} onChange={(event) => { if (isCurrency(event.currentTarget.value)) setCurrency(event.currentTarget.value); }} aria-describedby="target-currency-help">{currencies.map((value) => <option key={value} value={value}>{value} ({getCurrencySymbol(value)})</option>)}</NativeSelect><FieldDescription id="target-currency-help">{t.currencyHelp}</FieldDescription></Field>
           <NumericField id="target-target_amount" name="target_amount" label={`${t.target} (${getCurrencySymbol(currency)})`} unit={getCurrencySymbol(currency)} value={values.target_amount} onChange={(event) => update("target_amount", event.currentTarget.value)} error={errorFor("target_amount")} />
           {select("target_basis", t.basis, [{ value: "nominal", label: t.nominal }, { value: "real", label: t.real }], t.basisHelp)}
           <NumericField id="target-initial_principal" name="initial_principal" label={`${text.sidebar.initial} (${getCurrencySymbol(currency)})`} unit={getCurrencySymbol(currency)} value={values.initial_principal} onChange={(event) => update("initial_principal", event.currentTarget.value)} error={errorFor("initial_principal")} />
-          </SidebarGroup>
-          <SidebarGroup as="h2" title={text.sidebar.assumptions} className="space-y-5">
+          </PlannerGroup>
+          <PlannerGroup as="h2" title={text.sidebar.assumptions} className="space-y-5">
           <ProjectionSliderFields text={text.sidebar} locale={locale} initialValues={values} idPrefix="target" errors={Object.fromEntries(errors.map((error) => [error.field, error.reason]))} onValueChange={update} />
-          </SidebarGroup>
-          <SidebarGroup as="h2" title={text.sidebar.contributions} className="space-y-5">
+          </PlannerGroup>
+          <PlannerGroup as="h2" title={text.sidebar.contributions} className="space-y-5">
           <SegmentedControl
             label={text.sidebar.frequency}
             name="contribution_plan.frequency"
@@ -200,39 +201,37 @@ export function TargetPlanner({ locale, text, targetText: t, saveRef, onStatusCh
             aria-describedby={errorFor("contribution_plan.frequency") ? "target-contribution_plan-frequency-error" : undefined}
           />
           {errorFor("contribution_plan.frequency") ? <p id="target-contribution_plan-frequency-error" className="text-sm text-danger-foreground">{errorFor("contribution_plan.frequency")}</p> : null}
-          </SidebarGroup>
-          <section className="border-t border-border-subtle pt-8 sm:pt-10">
-            <button
-              type="button"
-              aria-expanded={advanced}
-              aria-controls="target-advanced-assumption-fields"
-              onClick={() => setAdvanced((open) => !open)}
-              className="flex min-h-11 w-full items-center justify-between gap-3 rounded-md text-start text-sm font-semibold lg:hidden"
-            >
-              <span>{advanced ? text.sidebar.closeAssumptions : text.sidebar.openAssumptions}</span>
-              <span aria-hidden="true">{advanced ? "−" : "+"}</span>
-            </button>
-            <div id="target-advanced-assumption-fields" className={`${advanced ? "" : "hidden"} space-y-5 pt-4 lg:block lg:pt-0`}>
-              <p className="text-sm text-secondary-foreground">{t.defaults}</p>
-              {select("contribution_plan.timing", text.sidebar.timing, [{ value: "end", label: text.sidebar.end }, { value: "beginning", label: text.sidebar.beginning }])}
-              <NumericField id="target-inflation" name="expected_annual_inflation_percent" label={`${text.sidebar.inflation} (%)`} unit="%" defaultValue={values.expected_annual_inflation_percent ?? ""} min="-100" step="0.1" description={t.inflationHelp} error={errorFor("expected_annual_inflation_percent")} required={values.target_basis === "real"} aria-required={values.target_basis === "real"} optional={values.target_basis !== "real"} optionalLabel={text.sidebar.optional} />
-              <NumericField id="target-fee" name="annual_fee_percent" label={`${text.sidebar.fee} (%)`} unit="%" defaultValue={values.annual_fee_percent ?? ""} min="0" step="0.01" description={t.feeHelp} error={errorFor("annual_fee_percent")} optional optionalLabel={text.sidebar.optional} />
-              <ScenarioRangeField id="scenario-range" idPrefix="target" name="scenario_range_percentage_points" label={text.sidebar.range} expectedReturn={Number(values.expected_annual_return_percent)} text={text.sidebar} locale={locale} initialValues={values} error={errorFor("scenario_range_percentage_points")} onValueChange={update} />
-              {field("contribution_plan.annual_increase_percent", `${text.sidebar.increase} (%)`, t.increaseHelp, "0")}
-            </div>
-          </section>
+          </PlannerGroup>
+          <Collapsible asChild open={advanced} onOpenChange={setAdvanced}>
+            <section className="border-t border-border-subtle pt-8 sm:pt-10">
+              <CollapsibleTrigger asChild aria-controls="target-advanced-assumption-fields">
+                <Button variant="disclosure-strong" className="min-h-11 lg:hidden">
+                  <span>{advanced ? text.sidebar.closeAssumptions : text.sidebar.openAssumptions}</span>
+                  <span aria-hidden="true">{advanced ? "−" : "+"}</span>
+                </Button>
+              </CollapsibleTrigger>
+              <CollapsibleContent forceMount id="target-advanced-assumption-fields" variant="advanced" className="hidden data-open:block lg:block">
+                <p className="text-sm text-secondary-foreground">{t.defaults}</p>
+                {select("contribution_plan.timing", text.sidebar.timing, [{ value: "end", label: text.sidebar.end }, { value: "beginning", label: text.sidebar.beginning }])}
+                <NumericField id="target-inflation" name="expected_annual_inflation_percent" label={`${text.sidebar.inflation} (%)`} unit="%" defaultValue={values.expected_annual_inflation_percent ?? ""} min="-100" step="0.1" description={t.inflationHelp} error={errorFor("expected_annual_inflation_percent")} required={values.target_basis === "real"} aria-required={values.target_basis === "real"} optional={values.target_basis !== "real"} optionalLabel={text.sidebar.optional} />
+                <NumericField id="target-fee" name="annual_fee_percent" label={`${text.sidebar.fee} (%)`} unit="%" defaultValue={values.annual_fee_percent ?? ""} min="0" step="0.01" description={t.feeHelp} error={errorFor("annual_fee_percent")} optional optionalLabel={text.sidebar.optional} />
+                <ScenarioRangeField id="scenario-range" idPrefix="target" name="scenario_range_percentage_points" label={text.sidebar.range} expectedReturn={Number(values.expected_annual_return_percent)} text={text.sidebar} locale={locale} initialValues={values} error={errorFor("scenario_range_percentage_points")} onValueChange={update} />
+                {field("contribution_plan.annual_increase_percent", `${text.sidebar.increase} (%)`, t.increaseHelp, "0")}
+              </CollapsibleContent>
+            </section>
+          </Collapsible>
           <Button type="submit" disabled={submitting} className="min-h-12 w-full">{submitting ? text.sidebar.calculating : t.calculate}</Button>
         </fieldset>
       </form>
       <section ref={resultRef} tabIndex={-1} aria-label={t.title} aria-busy={submitting} className="min-w-0 bg-page focus-visible:outline-2 focus-visible:outline-brand-border-focus">
         <p role="status" aria-atomic="true" className={status ? "results-pad py-4 text-sm text-secondary-foreground" : "sr-only"}>{status}</p>
-        <AnimatedAlert visible={!!failure} className="mx-(--page-gutter) lg:ms-8 lg:me-(--frame-pad) my-4 space-y-2 rounded-md border border-danger-border-default p-4 text-sm">
+        <AnimatedAlert visible={!!failure} variant="destructive" size="panel" className="mx-(--page-gutter) lg:ms-8 lg:me-(--frame-pad) my-4">
           <p>{failure}</p>
           {errors.length ? <ul className="list-disc ps-5">{errors.map((error, index) => <li key={`${error.field}-${index}`}>{fieldLabels[error.field] ? `${fieldLabels[error.field]}: ` : ""}{error.reason}</li>)}</ul> : null}
           <Button type="button" variant="outline" onClick={() => formRef.current?.requestSubmit()}>{text.retry}</Button>
         </AnimatedAlert>
         {sample ? <p className="results-pad pt-3 text-xs text-secondary-foreground">{t.sampleData}</p> : null}
-        {result ? <div key={result.metadata.calculated_at} className="projection-results-enter"><TargetResults result={result} locale={locale} currency={currency} text={text} targetText={t} /></div> : <div className="mx-auto flex min-h-80 max-w-xl flex-col justify-center gap-4 p-6"><h2 className="text-xl font-semibold">{t.title}</h2><p className="text-secondary-foreground">{t.empty}</p><p className="text-sm text-secondary-foreground">{t.caveat}</p></div>}
+        {result ? <div key={result.metadata.calculated_at} className="projection-results-enter"><TargetResults result={result} locale={locale} currency={currency} text={text} targetText={t} onRetry={() => formRef.current?.requestSubmit()} /></div> : <div className="mx-auto flex min-h-80 max-w-xl flex-col justify-center gap-4 p-6"><h2 className="text-xl font-semibold">{t.title}</h2><p className="text-secondary-foreground">{t.empty}</p><p className="text-sm text-secondary-foreground">{t.caveat}</p></div>}
       </section>
     </main>;
 }

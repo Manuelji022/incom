@@ -1,5 +1,8 @@
 "use client";
 
+import { Button } from "@/components/primitives/button";
+import { Card } from "@/components/primitives/card";
+import { Skeleton } from "@/components/primitives/skeleton";
 import dynamic from "next/dynamic";
 import type { ProjectionPoint } from "@/features/compound-calculator/types/compound-interest";
 import type { Currency } from "@/lib/currency";
@@ -9,6 +12,8 @@ type ProjectionChartProps = {
   points: readonly ProjectionPoint[];
   locale: Locale;
   currency: Currency;
+  /** Recalculates the projection after an empty result. Without it the empty state only explains itself. */
+  onRetry?: () => void;
   text: {
     none: string;
     reload: string;
@@ -38,10 +43,7 @@ const ProjectionChartCanvas = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div
-        aria-hidden="true"
-        className="h-[330px] motion-safe:animate-pulse rounded-md bg-card"
-      />
+      <Skeleton variant="chart" className="h-[330px]" />
     ),
   },
 );
@@ -50,15 +52,18 @@ export function ProjectionChart({
   points,
   locale,
   currency,
+  onRetry,
   text,
 }: ProjectionChartProps) {
   if (points.length === 0) {
     return (
       <div role="status" className="flex min-h-[320px] flex-col items-center justify-center gap-3 text-sm text-secondary-foreground">
         {text.none}
-        <button type="button" className="rounded-sm px-2 py-1 text-brand-foreground underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus" onClick={() => window.location.reload()}>
-          {text.reload}
-        </button>
+        {onRetry ? (
+          <Button variant="retry-link" onClick={onRetry}>
+            {text.reload}
+          </Button>
+        ) : null}
       </div>
     );
   }
@@ -75,9 +80,9 @@ export function ProjectionChart({
           {text.scenario}
         </span>
       </div>
-      <div className="rounded-sm border border-border-subtle bg-card p-2 sm:p-3">
+      <Card size="chart">
         <ProjectionChartCanvas points={points} locale={locale} currency={currency} text={text} />
-      </div>
+      </Card>
       <p className="mx-auto mt-4 max-w-2xl text-xs leading-5 text-secondary-foreground">
         {text.disclaimer}
       </p>

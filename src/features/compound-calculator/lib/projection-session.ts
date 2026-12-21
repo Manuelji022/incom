@@ -56,15 +56,13 @@ export function saveProjectionSession(session: ProjectionSession): boolean {
   }
 }
 
-export function consumeProjectionSession(locale: Locale): ProjectionSession | null {
+// Read without clearing: the calculator restores it on mount and the navigation menu previews the same run.
+export function peekProjectionSession(locale: Locale): ProjectionSession | null {
   try {
     const raw = window.sessionStorage.getItem(storageKey);
     if (raw === null) return null;
-    const parsed: unknown = JSON.parse(raw);
-    const session = parseProjectionSession(parsed);
-    if (!session || session.destination !== locale) return null;
-    window.sessionStorage.removeItem(storageKey);
-    return session;
+    const session = parseProjectionSession(JSON.parse(raw));
+    return session && session.destination === locale ? session : null;
   } catch {
     return null;
   }

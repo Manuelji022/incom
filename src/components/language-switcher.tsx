@@ -2,6 +2,8 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { Alert } from "@/components/primitives/alert";
+import { Button } from "@/components/primitives/button";
 import { locales, type Locale } from "@/lib/locales";
 
 type LanguageSwitcherProps = {
@@ -52,35 +54,38 @@ export function LanguageSwitcher({ locale, label, onBeforeLanguageChange, submit
     <div className="relative">
       <div
         aria-label={label}
-        className="flex items-center gap-1 font-mono text-code-sm"
+        className="flex items-center gap-1 font-mono text-caption"
         role="group"
       >
-        <button
+        <Button
+          variant="language"
           aria-label="English"
           aria-pressed={locale === "en"}
-          className={`min-h-10 min-w-10 rounded-sm px-2 py-2 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus ${locale === "en" ? "text-primary-foreground" : "text-secondary-foreground"}`}
           onClick={() => changeLanguage("en")}
           type="button"
+          className="before:-left-2 before:right-0 min-[390px]:before:-left-3"
         >
           EN
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="language"
           aria-label="Español"
           aria-pressed={locale === "es"}
-          className={`min-h-10 min-w-10 rounded-sm px-2 py-2 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus ${locale === "es" ? "text-primary-foreground" : "text-secondary-foreground"}`}
           onClick={() => changeLanguage("es")}
           type="button"
+          className="before:left-0 before:-right-2 min-[390px]:before:-left-[3px]"
         >
           ES
-        </button>
+        </Button>
       </div>
       {handoffError === "storage" || (handoffError === "pending" && submitting) ? (
-        <span
-          role="alert"
-          className="absolute end-0 top-full z-30 mt-1 w-64 rounded border border-danger-border-default bg-container p-2 text-xs text-danger-foreground"
+        <Alert
+          variant="destructive"
+          size="sm"
+          className="absolute end-0 top-full z-(--z-popover) mt-1 w-64"
         >
           {handoffError === "pending" ? handoffText.pending : handoffText.storage}
-        </span>
+        </Alert>
       ) : null}
     </div>
   );

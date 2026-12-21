@@ -1,4 +1,19 @@
 @import "tailwindcss";
+/* Design tokens: generated from DESIGN.md by scripts/ds-theme.mts. */
+@import "./theme.generated.css";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark {
+  &:where(.dark, .dark *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not(.light), :root:not(.light) *) {
+      @slot;
+    }
+  }
+}
 
 /*
  * Page margin system. Every full-width band (header, footer, page body) pads
@@ -45,197 +60,23 @@
   /* 100vw (not %) so the value resolves identically in any container. */
   --frame-pad: max(var(--page-gutter), calc((100vw - var(--page-max)) / 2));
 
-  /* Reference palette primitives */
-  --cream: #e9e9e9;
-  --paper: #dddddd;
-  --charcoal: #1b1917;
-  --stone: #aeada9;
-  --green: #007354;
-  /* Lighter green for dark mode; #007354 is only 3:1 on charcoal. */
-  --green-bright: #3dbd96;
-  /* Dark-mode panel surface: lifted from the charcoal page so panels read as separate. */
-  --raised: #24211f;
-
-  /* Surfaces */
-  --page: light-dark(var(--cream), var(--charcoal));
-  --shell: light-dark(
-    color-mix(in srgb, var(--cream) 97%, var(--charcoal)),
-    color-mix(in srgb, var(--charcoal) 95%, black)
-  );
-  --container: light-dark(var(--paper), var(--raised));
-  --card: var(--container);
-  --sunken: light-dark(
-    color-mix(in srgb, var(--cream) 94%, var(--charcoal)),
-    color-mix(in srgb, var(--charcoal) 95%, black)
-  );
-  --modal: light-dark(
-    color-mix(in srgb, var(--cream) 88%, var(--paper)),
-    color-mix(in srgb, var(--charcoal) 92%, var(--cream))
-  );
-  --standout: light-dark(var(--charcoal), var(--cream));
-
-  /* Components */
-  --component: light-dark(
-    color-mix(in srgb, var(--cream) 92%, var(--charcoal)),
-    color-mix(in srgb, var(--charcoal) 92%, var(--cream))
-  );
-  --component-hover: light-dark(
-    color-mix(in srgb, var(--cream) 88%, var(--charcoal)),
-    color-mix(in srgb, var(--charcoal) 88%, var(--cream))
-  );
-  --component-active: light-dark(
-    color-mix(in srgb, var(--cream) 84%, var(--charcoal)),
-    color-mix(in srgb, var(--charcoal) 84%, var(--cream))
-  );
-  --component-on-sunken: light-dark(
-    var(--cream),
-    color-mix(in srgb, var(--charcoal) 76%, var(--cream))
-  );
-  --component-on-inverted: light-dark(
-    var(--cream),
-    color-mix(in srgb, var(--charcoal) 90%, black)
-  );
-  --component-on-container-subtle: light-dark(
-    var(--cream),
-    color-mix(in srgb, var(--charcoal) 90%, var(--cream))
-  );
-  --component-on-container-strong: light-dark(
-    var(--cream),
-    color-mix(in srgb, var(--charcoal) 84%, var(--cream))
-  );
-
-  /* Transparent component states */
-  --transparent-hover: light-dark(rgb(0 0 0 / 4%), rgb(255 255 255 / 6%));
-  --transparent-active: light-dark(rgb(0 0 0 / 8%), rgb(255 255 255 / 12%));
-
-  /* Foreground */
-  --primary-foreground: light-dark(var(--charcoal), var(--cream));
-  --secondary-foreground: light-dark(
-    color-mix(in srgb, var(--charcoal) 84%, var(--cream)),
-    color-mix(in srgb, var(--cream) 80%, var(--charcoal))
-  );
-  --tertiary-foreground: light-dark(
-    color-mix(in srgb, var(--charcoal) 76%, var(--cream)),
-    color-mix(in srgb, var(--cream) 72%, var(--charcoal))
-  );
-  --disabled-foreground: light-dark(
-    color-mix(in srgb, var(--charcoal) 38%, var(--cream)),
-    color-mix(in srgb, var(--cream) 42%, var(--charcoal))
-  );
-
-  /* Brand */
-  --brand-solid: light-dark(var(--green), var(--green-bright));
-  --brand-solid-hover: light-dark(
-    color-mix(in srgb, var(--green) 85%, var(--charcoal)),
-    color-mix(in srgb, var(--green-bright) 85%, var(--cream))
-  );
-  --brand-solid-active: light-dark(
-    color-mix(in srgb, var(--green) 74%, var(--charcoal)),
-    color-mix(in srgb, var(--green-bright) 74%, var(--cream))
-  );
-  --chart-balance: light-dark(var(--green), var(--green-bright));
-  --brand-subtle: light-dark(
-    color-mix(in srgb, var(--cream) 90%, var(--green)),
-    color-mix(in srgb, var(--charcoal) 80%, var(--green-bright))
-  );
-  --brand-subtle-hover: light-dark(
-    color-mix(in srgb, var(--cream) 82%, var(--green)),
-    color-mix(in srgb, var(--charcoal) 70%, var(--green-bright))
-  );
-  --brand-foreground: light-dark(var(--green), var(--green-bright));
-  /* Cream on green is 4.83:1; charcoal on green is 2.99:1. */
-  --on-brand-solid-foreground: light-dark(var(--cream), var(--charcoal));
-  --on-brand-subtle-foreground: light-dark(
-    color-mix(in srgb, var(--green) 90%, var(--charcoal)),
-    color-mix(in srgb, var(--green-bright) 50%, var(--cream))
-  );
-
-  /* Positive shares the brand green so gains don't introduce a second, near-identical green. */
-  --positive-solid: var(--brand-solid);
-  --positive-solid-hover: var(--brand-solid-hover);
-  --positive-subtle: var(--brand-subtle);
-  --positive-foreground: var(--brand-foreground);
-  --on-positive-solid-foreground: var(--on-brand-solid-foreground);
-  --on-positive-subtle-foreground: var(--on-brand-subtle-foreground);
-
-  /* Warning */
-  --warning-solid: #eb762f;
-  --warning-solid-hover: #f77d34;
-  --warning-subtle: light-dark(#fff1e5, #342110);
-  --warning-foreground: light-dark(#98440f, #f28a40);
-  --on-warning-solid-foreground: #ffffff;
-  --on-warning-subtle-foreground: light-dark(#a74916, #ffa15c);
-
-  /* Danger */
-  --danger-solid: #d8583d;
-  --danger-solid-hover: #df6a50;
-  --danger-solid-active: #fa987d;
-  --danger-subtle: light-dark(#fff0ec, #301b18);
-  --danger-subtle-hover: light-dark(#ffe3dc, #45231d);
-  --danger-foreground: light-dark(
-    color-mix(in srgb, #c84d34 88%, var(--charcoal)),
-    color-mix(in srgb, #df6952 90%, var(--cream))
-  );
-  --on-danger-solid-foreground: #ffffff;
-  --on-danger-subtle-foreground: light-dark(#b6402b, #ff9e84);
-
-  /* Inverted */
-  --inverted-solid: light-dark(var(--charcoal), var(--cream));
-  --inverted-solid-hover: light-dark(
-    color-mix(in srgb, var(--charcoal) 88%, var(--cream)),
-    color-mix(in srgb, var(--cream) 88%, var(--charcoal))
-  );
-  --inverted-solid-active: light-dark(
-    color-mix(in srgb, var(--charcoal) 78%, var(--cream)),
-    color-mix(in srgb, var(--cream) 78%, var(--charcoal))
-  );
-  --on-inverted-foreground: light-dark(var(--cream), var(--charcoal));
-  --on-standout-primary-foreground: light-dark(var(--cream), var(--charcoal));
-  --on-standout-secondary-foreground: light-dark(
-    color-mix(in srgb, var(--cream) 72%, var(--charcoal)),
-    color-mix(in srgb, var(--charcoal) 72%, var(--cream))
-  );
-
-  /* Borders */
-  --border-default: light-dark(
-    color-mix(in srgb, var(--cream) 86%, var(--charcoal)),
-    color-mix(in srgb, var(--charcoal) 86%, var(--cream))
-  );
-  --control-border: light-dark(
-    color-mix(in srgb, var(--cream) 38%, var(--charcoal)),
-    color-mix(in srgb, var(--charcoal) 42%, var(--cream))
-  );
-  --border-subtle: light-dark(
-    color-mix(in srgb, var(--cream) 92%, var(--charcoal)),
-    color-mix(in srgb, var(--charcoal) 92%, var(--cream))
-  );
-  /* Stone is for dividers only: 1.85:1 on cream is too low for text or control borders. */
-  --border-strong: light-dark(
-    var(--stone),
-    color-mix(in srgb, var(--charcoal) 76%, var(--cream))
-  );
-  --border-inverted: light-dark(var(--cream), var(--charcoal));
-  --brand-border-default: light-dark(var(--green), var(--green-bright));
-  --brand-border-subtle: light-dark(
-    color-mix(in srgb, var(--cream) 62%, var(--green)),
-    color-mix(in srgb, var(--charcoal) 58%, var(--green-bright))
-  );
-  --brand-border-focus: light-dark(var(--green), var(--green-bright));
-  --positive-border-default: var(--brand-border-subtle);
-  --warning-border-default: light-dark(#f2b47e, #694321);
-  --danger-border-default: light-dark(#e8a08e, #67372d);
-  --danger-border-subtle: light-dark(#f2d2c9, #472922);
-
-  /* Disabled */
-  --disabled: light-dark(
-    color-mix(in srgb, var(--cream) 92%, var(--charcoal)),
-    color-mix(in srgb, var(--charcoal) 92%, var(--cream))
-  );
-
-  /* Compatibility aliases for existing utility classes */
+  /* shadcn registry components read the Incom roles from theme.generated.css. */
   --background: var(--page);
   --foreground: var(--primary-foreground);
   --border: var(--border-default);
+  --card-foreground: var(--primary-foreground);
+  --popover: var(--container);
+  --popover-foreground: var(--primary-foreground);
+  --primary: var(--brand-solid);
+  --secondary: var(--component);
+  --muted: var(--sunken);
+  --muted-foreground: var(--tertiary-foreground);
+  --accent: var(--component-hover);
+  --accent-foreground: var(--primary-foreground);
+  --destructive: var(--danger-solid);
+  --destructive-foreground: var(--on-danger-solid-foreground);
+  --input: var(--control-border);
+  --ring: var(--brand-border-focus);
 }
 
 .dark {
@@ -253,76 +94,51 @@ html.theme-changing *::after {
   transition: none !important;
 }
 
-/* Keep the dialog and its backdrop rendered until the cards finish fading out. */
-.navigation-dialog {
-  display: none;
-  transition:
-    display 200ms allow-discrete,
-    overlay 200ms allow-discrete;
-}
-
-.navigation-dialog[open] {
-  display: block;
-}
-
-.navigation-dialog::backdrop {
-  background-color: rgb(0 0 0 / 0%);
-  transition:
-    background-color 200ms var(--ease-out),
-    display 200ms allow-discrete,
-    overlay 200ms allow-discrete;
-}
-
-.navigation-dialog[open]::backdrop {
-  background-color: rgb(0 0 0 / 40%);
-}
-
-@starting-style {
-  .navigation-dialog[open]::backdrop {
-    background-color: rgb(0 0 0 / 0%);
-  }
-}
-
-/* The trigger sits under the backdrop, where it would ghost behind the close
-   button; reappear only once the dialog has finished closing. */
-.navigation-trigger {
-  transition: opacity 0s 200ms;
-}
-
-.navigation-trigger[aria-expanded="true"] {
-  opacity: 0;
-  transition-delay: 0s;
-}
-
-/* Cards stagger in by their --i index and leave together, faster. */
-.navigation-card {
-  transition: opacity 200ms var(--ease-out);
-}
-
-.navigation-dialog:not([open]) .navigation-card {
-  opacity: 0;
-  transition-duration: 150ms;
-}
-
-@starting-style {
-  .navigation-dialog[open] .navigation-card {
-    opacity: 0;
-  }
-}
-
+/* Radix keeps the overlay and sheet mounted while their exit animations run.
+   Motion is opt-in: reduced-motion users get an instant open and close. */
 @media (prefers-reduced-motion: no-preference) {
-  .navigation-dialog[open] .navigation-card {
-    transition:
-      opacity 360ms var(--ease-out),
-      translate 360ms var(--ease-out);
-    transition-delay: calc(60ms + var(--i, 0) * 80ms);
+  .navigation-overlay[data-state="open"] {
+    animation: navigation-fade 200ms var(--ease-out);
   }
 
-  @starting-style {
-    .navigation-dialog[open] .navigation-card {
-      translate: 24px 0;
-    }
+  .navigation-overlay[data-state="closed"] {
+    animation: navigation-fade 150ms var(--ease-out) reverse;
   }
+
+  /* The sheet unrolls from under the header; the close runs the same clip backwards. */
+  .navigation-sheet[data-state="open"] {
+    animation: navigation-reveal 420ms var(--ease-out);
+  }
+
+  .navigation-sheet[data-state="closed"] {
+    animation: navigation-reveal 200ms var(--ease-in-out) reverse;
+  }
+
+  /* Tiles rise in one after another, by their --i index. */
+  .navigation-sheet[data-state="open"] .navigation-tile {
+    animation: navigation-tile-in 420ms var(--ease-out) both;
+    animation-delay: calc(180ms + var(--i, 0) * 70ms);
+  }
+}
+
+@keyframes navigation-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes navigation-reveal {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes navigation-tile-in {
+  from { opacity: 0; translate: 0 12px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+/* The trigger sits under the modal's pointer shield; keep it clickable so it can close the sheet. */
+header [data-slot="dialog-trigger"] {
+  pointer-events: auto;
 }
 
 .menu-icon {
@@ -338,12 +154,12 @@ html.theme-changing *::after {
   stroke-dasharray: 61 29 60 300;
 }
 
-:is([aria-expanded="true"] > .menu-icon, .navigation-dialog[open] .menu-icon) {
+:is([aria-expanded="true"] > .menu-icon) {
   translate: 6.667% -6.667%;
   rotate: 0.125turn;
 }
 
-:is([aria-expanded="true"] > .menu-icon, .navigation-dialog[open] .menu-icon)
+:is([aria-expanded="true"] > .menu-icon)
   .line {
   stroke-dasharray: 60 105 60 300;
   stroke-dashoffset: -90;
@@ -360,19 +176,6 @@ html.theme-changing *::after {
     transition:
       stroke-dasharray 400ms var(--ease-in-out),
       stroke-dashoffset 400ms var(--ease-in-out);
-  }
-
-  /* The close button mounts already open, so morph it in from the hamburger. */
-  @starting-style {
-    .navigation-dialog[open] .menu-icon {
-      translate: 0 0;
-      rotate: 0turn;
-    }
-
-    .navigation-dialog[open] .menu-icon .line {
-      stroke-dasharray: 61 29 60 300;
-      stroke-dashoffset: 0;
-    }
   }
 }
 
@@ -466,6 +269,12 @@ html.theme-changing *::after {
   outline-offset: 2px;
 }
 
+/* The projection chart is an SVG tab stop; give it the same ring as every other control. */
+.ts-chart:focus-visible {
+  outline: 2px solid var(--brand-border-focus);
+  outline-offset: 2px;
+}
+
 :where([aria-invalid="true"]):focus-visible {
   outline-color: var(--danger-foreground);
 }
@@ -478,78 +287,6 @@ html.theme-changing *::after {
 
 .theme-toggle__icon {
   display: inline-flex;
-}
-
-.native-slider {
-  appearance: none;
-  background: transparent;
-  touch-action: pan-y;
-}
-
-/* Filled green up to the thumb, stone after it (the Slider sets --slider-fill). */
-.native-slider::-webkit-slider-runnable-track {
-  height: 4px;
-  border-radius: 9999px;
-  background: linear-gradient(
-    to right,
-    var(--brand-solid) var(--slider-fill, 0%),
-    var(--border-strong) var(--slider-fill, 0%)
-  );
-}
-
-.native-slider:dir(rtl)::-webkit-slider-runnable-track {
-  background: linear-gradient(
-    to left,
-    var(--brand-solid) var(--slider-fill, 0%),
-    var(--border-strong) var(--slider-fill, 0%)
-  );
-}
-
-.native-slider::-moz-range-track {
-  height: 4px;
-  border-radius: 9999px;
-  background: var(--border-strong);
-}
-
-.native-slider::-moz-range-progress {
-  height: 4px;
-  border-radius: 9999px;
-  background: var(--brand-solid);
-}
-
-.native-slider::-webkit-slider-thumb {
-  width: 20px;
-  height: 20px;
-  margin-top: -8px;
-  appearance: none;
-  border: 2px solid var(--container);
-  border-radius: 9999px;
-  background: var(--brand-solid);
-  box-shadow: 0 0 0 1px var(--brand-solid);
-}
-
-.native-slider::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
-  border: 2px solid var(--container);
-  border-radius: 9999px;
-  background: var(--brand-solid);
-  box-shadow: 0 0 0 1px var(--brand-solid);
-}
-
-.native-slider:hover::-webkit-slider-thumb {
-  background: var(--brand-solid-hover);
-}
-
-.native-slider:hover::-moz-range-thumb {
-  background: var(--brand-solid-hover);
-}
-
-@media (forced-colors: active) {
-  .native-slider {
-    appearance: auto;
-    forced-color-adjust: auto;
-  }
 }
 
 .theme-toggle__icon--moon {
@@ -577,189 +314,32 @@ html.light .theme-toggle__icon--sun {
 }
 
 @theme inline {
-  /* Surface colors */
-  --color-page: var(--page);
-  --color-shell: var(--shell);
-  --color-container: var(--container);
-  --color-card: var(--card);
-  --color-sunken: var(--sunken);
-  --color-modal: var(--modal);
-  --color-standout: var(--standout);
-
-  /* Component colors */
-  --color-component: var(--component);
-  --color-component-hover: var(--component-hover);
-  --color-component-active: var(--component-active);
-  --color-component-on-sunken: var(--component-on-sunken);
-  --color-component-on-inverted: var(--component-on-inverted);
-  --color-component-on-container-subtle: var(--component-on-container-subtle);
-  --color-component-on-container-strong: var(--component-on-container-strong);
-  --color-transparent-hover: var(--transparent-hover);
-  --color-transparent-active: var(--transparent-active);
-
-  /* Foreground colors */
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-tertiary-foreground: var(--tertiary-foreground);
-  --color-disabled-foreground: var(--disabled-foreground);
-
-  /* Brand and status colors */
-  --color-brand-solid: var(--brand-solid);
-  --color-brand-solid-hover: var(--brand-solid-hover);
-  --color-brand-solid-active: var(--brand-solid-active);
-  --color-chart-balance: var(--chart-balance);
-  --color-brand-subtle: var(--brand-subtle);
-  --color-brand-subtle-hover: var(--brand-subtle-hover);
-  --color-brand-foreground: var(--brand-foreground);
-  --color-on-brand-solid-foreground: var(--on-brand-solid-foreground);
-  --color-on-brand-subtle-foreground: var(--on-brand-subtle-foreground);
-
-  --color-positive-solid: var(--positive-solid);
-  --color-positive-solid-hover: var(--positive-solid-hover);
-  --color-positive-subtle: var(--positive-subtle);
-  --color-positive-foreground: var(--positive-foreground);
-  --color-on-positive-solid-foreground: var(--on-positive-solid-foreground);
-  --color-on-positive-subtle-foreground: var(--on-positive-subtle-foreground);
-
-  --color-warning-solid: var(--warning-solid);
-  --color-warning-solid-hover: var(--warning-solid-hover);
-  --color-warning-subtle: var(--warning-subtle);
-  --color-warning-foreground: var(--warning-foreground);
-  --color-on-warning-solid-foreground: var(--on-warning-solid-foreground);
-  --color-on-warning-subtle-foreground: var(--on-warning-subtle-foreground);
-
-  --color-danger-solid: var(--danger-solid);
-  --color-danger-solid-hover: var(--danger-solid-hover);
-  --color-danger-solid-active: var(--danger-solid-active);
-  --color-danger-subtle: var(--danger-subtle);
-  --color-danger-subtle-hover: var(--danger-subtle-hover);
-  --color-danger-foreground: var(--danger-foreground);
-  --color-on-danger-solid-foreground: var(--on-danger-solid-foreground);
-  --color-on-danger-subtle-foreground: var(--on-danger-subtle-foreground);
-
-  --color-inverted-solid: var(--inverted-solid);
-  --color-inverted-solid-hover: var(--inverted-solid-hover);
-  --color-inverted-solid-active: var(--inverted-solid-active);
-  --color-on-inverted-foreground: var(--on-inverted-foreground);
-  --color-on-standout-primary-foreground: var(--on-standout-primary-foreground);
-  --color-on-standout-secondary-foreground: var(
-    --on-standout-secondary-foreground
-  );
-
-  /* Border and focus colors */
-  --color-border-default: var(--border-default);
-  --color-control-border: var(--control-border);
-  --color-border-subtle: var(--border-subtle);
-  --color-border-strong: var(--border-strong);
-  --color-border-inverted: var(--border-inverted);
-  --color-brand-border-default: var(--brand-border-default);
-  --color-brand-border-subtle: var(--brand-border-subtle);
-  --color-brand-border-focus: var(--brand-border-focus);
-  --color-positive-border-default: var(--positive-border-default);
-  --color-warning-border-default: var(--warning-border-default);
-  --color-danger-border-default: var(--danger-border-default);
-  --color-danger-border-subtle: var(--danger-border-subtle);
-  --color-disabled: var(--disabled);
-  --color-ring: var(--brand-border-focus);
-  --color-ring-offset: var(--page);
-
-  /* Existing app aliases */
+  /* shadcn utilities: map the aliases above, so no shadcn colour is defined here. */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-border: var(--border);
-
-  /* Font families */
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-display:
-    var(--font-newsreader), ui-serif, Georgia, "Times New Roman", serif;
-  --font-mono: ui-monospace, SFMono-Regular, monospace;
-  --font-weight-regular: 400;
-  --font-weight-semimedium: 450;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-
-  /* Interfere radius scale */
-  --radius-xs: 2px;
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 10px;
-  --radius-2xl: 12px;
-  --radius-3xl: 16px;
-  --radius-4xl: 20px;
-  --radius-5xl: 24px;
-  --radius-full: 9999px;
-
-  /* Type scale */
-  /* Fluid hero headline; cqi tracks the nearest size container, or the viewport without one. */
-  --text-display: clamp(1.875rem, 7cqi, 3.75rem);
-  --text-display--line-height: 1.1;
-  --text-display--letter-spacing: -0.02em;
-
-  --text-heading-1: 4.375rem;
-  --text-heading-1--line-height: 1.15;
-  --text-heading-1--letter-spacing: -0.035em;
-  --text-heading-2: 3.4375rem;
-  --text-heading-2--line-height: 1.2;
-  --text-heading-2--letter-spacing: -0.03em;
-  --text-heading-3: 2.8125rem;
-  --text-heading-3--line-height: 1.25;
-  --text-heading-3--letter-spacing: -0.02em;
-  --text-heading-4: 2.1875rem;
-  --text-heading-4--line-height: 1.35;
-  --text-heading-4--letter-spacing: -0.015em;
-  --text-heading-5: 1.875rem;
-  --text-heading-5--line-height: 1.4;
-  --text-heading-5--letter-spacing: -0.01em;
-  --text-heading-6: 1.5625rem;
-  --text-heading-6--line-height: 1.4;
-  --text-heading-6--letter-spacing: -0.01em;
-
-  --text-body-lg: 1.4375rem;
-  --text-body-lg--line-height: 1.6;
-  --text-body: 1.1875rem;
-  --text-body--line-height: 1.5;
-  --text-body-sm: 1rem;
-  --text-body-sm--line-height: 1.45;
-
-  --text-caption-lg: 0.875rem;
-  --text-caption-lg--line-height: 1.4;
-  --text-caption: 0.75rem;
-  --text-caption--line-height: 1.35;
-  --text-caption-sm: 0.6875rem;
-  --text-caption-sm--line-height: 1.35;
-  --text-caption-xs: 0.625rem;
-  --text-caption-xs--line-height: 1.3;
-
-  --text-code: 0.875rem;
-  --text-code--line-height: 1.5;
-  --text-code-sm: 0.75rem;
-  --text-code-sm--line-height: 1.5;
-  --text-code-xs: 0.6875rem;
-  --text-code-xs--line-height: 1.5;
-
-  /* Motion */
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-
-  /* Box shadows */
-  --shadow-border: 0 0 0 1px var(--border-default);
-  --shadow-default: 0 1px 2px 0
-    color-mix(in srgb, var(--primary-foreground) 8%, transparent);
-  --shadow-large:
-    0 8px 18px -6px
-      color-mix(in srgb, var(--primary-foreground) 14%, transparent),
-    0 4px 8px -4px color-mix(in srgb, var(--primary-foreground) 8%, transparent);
-  --shadow-extra-large:
-    0 18px 44px -10px
-      color-mix(in srgb, var(--primary-foreground) 20%, transparent),
-    0 8px 16px -8px
-      color-mix(in srgb, var(--primary-foreground) 12%, transparent);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
 }
-
 @layer base {
   * {
     border-color: var(--border-default);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 
   html {
@@ -767,7 +347,9 @@ html.light .theme-toggle__icon--sun {
   }
 
   body {
+    /* 100vh first for browsers without dvh; dvh tracks the visible area when mobile toolbars show or hide. */
     min-height: 100vh;
+    min-height: 100dvh;
     @apply bg-page font-sans text-primary-foreground antialiased;
   }
 
@@ -781,5 +363,44 @@ html.light .theme-toggle__icon--sun {
   ::selection {
     color: var(--on-brand-solid-foreground);
     background-color: var(--brand-solid);
+  }
+}
+
+/* Sentence components: stepper card, growth curve, result figure */
+@media (prefers-reduced-motion: no-preference) {
+  .stepper-card-enter {
+    animation: stepper-card-enter 220ms var(--ease-out) both;
+  }
+
+  .growth-curve-draw {
+    stroke-dasharray: 1;
+    animation: growth-curve-draw 900ms var(--ease-out) both;
+  }
+
+  .result-figure-tick {
+    animation: result-figure-tick 260ms var(--ease-out) both;
+  }
+}
+
+@keyframes stepper-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+}
+
+@keyframes growth-curve-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes result-figure-tick {
+  from {
+    opacity: 0.4;
+    transform: translateY(0.06em);
   }
 }

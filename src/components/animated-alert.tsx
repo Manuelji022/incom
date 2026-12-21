@@ -1,27 +1,26 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { ComponentProps } from "react";
+import { Alert } from "@/components/primitives/alert";
 import { usePresence } from "@/hooks/use-presence";
 
-type AnimatedAlertProps = {
+type AnimatedAlertProps = Pick<ComponentProps<typeof Alert>, "children" | "className" | "size" | "variant"> & {
   visible: boolean;
-  children: ReactNode;
-  className?: string;
 };
 
-export function AnimatedAlert({ visible, children, className = "" }: AnimatedAlertProps) {
+export function AnimatedAlert({ visible, ...props }: AnimatedAlertProps) {
   const { rendered, present } = usePresence(visible);
 
-  if (!rendered) return null;
+  // Mount as soon as the alert is visible. `rendered` waits for an animation frame, and the alert must exist
+  // (and be announced as role=alert) even while frames are paused; `present` still drives the enter transition.
+  if (!rendered && !visible) return null;
 
   return (
-    <div
-      role="alert"
+    <Alert
+      animated
       aria-hidden={visible ? undefined : true}
       data-visible={present}
-      className={`animated-alert ${className}`.trim()}
-    >
-      {children}
-    </div>
+      {...props}
+    />
   );
 }
