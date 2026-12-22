@@ -46,26 +46,6 @@ export function validateTargetInput(value: unknown): ProblemDetail["errors"] {
   return errors;
 }
 
-export function targetInputFromForm(values: FormData): TargetInput {
-  const read = (key: string) => String(values.get(key) ?? "").trim();
-  const input: TargetInput = {
-    target_amount: read("target_amount"),
-    initial_principal: read("initial_principal"),
-    duration_years: Number(read("duration_years")),
-    expected_annual_return_percent: read("expected_annual_return_percent"),
-    contribution_plan: { frequency: read("contribution_plan.frequency") as TargetInput["contribution_plan"]["frequency"] },
-  };
-  if (read("target_basis") === "real") input.target_basis = "real";
-  if (read("contribution_plan.timing") === "beginning") input.contribution_plan.timing = "beginning";
-  const increase = read("contribution_plan.annual_increase_percent");
-  if (increase !== "") input.contribution_plan.annual_increase_percent = increase;
-  for (const key of ["annual_fee_percent", "expected_annual_inflation_percent", "scenario_range_percentage_points"] as const) {
-    const value = read(key);
-    if (value !== "") input[key] = value;
-  }
-  return input;
-}
-
 /** Build the wire payload from the supported contract fields only. */
 export function serializeTargetInput(input: TargetInput): TargetInput {
   const serialized: TargetInput = {

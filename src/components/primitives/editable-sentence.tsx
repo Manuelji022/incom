@@ -71,6 +71,10 @@ function subscribePointer(callback: () => void) {
   return () => query.removeEventListener("change", callback);
 }
 
+/** The values Next can move to. Scoped to the page's own <main>: a calculator hidden beside it has values too. */
+const editableValues = (id: string) =>
+  Array.from((document.getElementById(id)?.closest("main") ?? document).querySelectorAll<HTMLButtonElement>("[data-editable-value]"));
+
 /** True on touch-first devices. Server render assumes a fine pointer. */
 function useCoarsePointer() {
   return useSyncExternalStore(
@@ -158,13 +162,33 @@ type EditableSentenceChoiceProps = Omit<ComponentProps<"select">, "value" | "def
   onValueChange: (value: string) => void;
   /** `<option>` elements. A native select, so phones get their own picker. */
   children: ReactNode;
+  /** `marker` (default) underlines the choice in the outlook colour; `pill` draws the assumptions row's gray chip. */
+  variant?: "marker" | "pill";
 };
 
 /** A value picked from a short list, e.g. "month". Uses a native select so phones get their own picker. */
-function EditableSentenceChoice({ label, value, onValueChange, className = "", children, ...props }: EditableSentenceChoiceProps) {
+function EditableSentenceChoice({ label, value, onValueChange, variant = "marker", className = "", children, ...props }: EditableSentenceChoiceProps) {
   useSentence("EditableSentenceChoice");
+  if (variant === "pill") {
+    return (
+      <span data-slot="sentence-token" className="relative inline-flex max-w-full items-center align-middle whitespace-nowrap">
+        <select
+          {...props}
+          aria-label={label}
+          value={value}
+          onChange={(event) => onValueChange(event.target.value)}
+          className={cn(pillBox(), "max-w-full cursor-pointer appearance-none pe-8 [field-sizing:content] pointer-coarse:text-[16px]", className)}
+        >
+          {children}
+        </select>
+        <svg aria-hidden="true" viewBox="0 0 10 6" className="pointer-events-none absolute end-3 top-1/2 w-3 -translate-y-1/2">
+          <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
+    );
+  }
   return (
-    <span data-slot="sentence-token" className={cn("relative inline-flex items-baseline whitespace-nowrap rounded-sm px-[0.08em] leading-none", "after:pointer-events-none after:absolute after:inset-x-[0.08em] after:bottom-0 after:-z-10 after:h-[0.2em] after:bg-(--sentence-tone)")}>
+    <span data-slot="sentence-token" className={cn("relative isolate inline-flex items-baseline whitespace-nowrap rounded-sm px-[0.08em] leading-none", "after:pointer-events-none after:absolute after:inset-x-[0.08em] after:bottom-0 after:-z-10 after:h-[0.2em] after:bg-(--sentence-tone)")}>
       <select
         {...props}
         aria-label={label}
@@ -233,7 +257,7 @@ function EditableSentenceValue({
 
   // Next moves to the following value in the document, even when it sits in another sentence.
   const next = () => {
-    const values = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-editable-value]"));
+    const values = editableValues(id);
     const following = values[values.indexOf(document.getElementById(id) as HTMLButtonElement) + 1];
     close();
     following?.click();
@@ -241,7 +265,7 @@ function EditableSentenceValue({
   // Decided on activation, so the server render never touches `document`.
   const [hasNext, setHasNext] = useState(false);
   const activate = () => {
-    const values = document.querySelectorAll<HTMLElement>("[data-editable-value]");
+    const values = editableValues(id);
     setHasNext(values[values.length - 1]?.id !== id);
     open(id);
   };
