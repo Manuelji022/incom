@@ -103,7 +103,7 @@ describe("projection recalculation", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("recalculates with Ctrl or Cmd + Enter, only when something changed", async () => {
+  it("waits for the button even after Ctrl or Cmd + Enter", async () => {
     const fetchMock = vi.fn().mockImplementation(async () => ok());
     vi.stubGlobal("fetch", fetchMock);
     render(view("en"));
@@ -111,6 +111,9 @@ describe("projection recalculation", () => {
     expect(fetchMock).not.toHaveBeenCalled();
     fireEvent.change(frequency(), { target: { value: "quarterly" } });
     fireEvent.keyDown(document.body, { key: "Enter", metaKey: true });
+    fireEvent.keyDown(document.body, { key: "Enter", ctrlKey: true });
+    expect(fetchMock).not.toHaveBeenCalled();
+    fireEvent.click(recalculate());
     await waitFor(() => expect(screen.queryByText("1 change")).toBeNull());
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });

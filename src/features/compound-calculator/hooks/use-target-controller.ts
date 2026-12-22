@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { fetchTarget, TargetApiError } from "@/features/compound-calculator/lib/compound-interest-target";
 import { mockTarget } from "@/features/compound-calculator/lib/mock-target";
@@ -10,13 +10,7 @@ import type { TargetResponse } from "@/features/compound-calculator/types/compou
 
 type TargetMessages = { calculating: string; ready: string; invalid: string; failed: string; decimalInput: string; scenarioRange: string };
 
-/** Quiet time after the last edit before the contribution is recalculated. Same as the projection page. */
-const RECALCULATE_DELAY_MS = 350;
-
-/**
- * Owns the target sentence values, validates them and recalculates after each edit.
- * Every edit retires the request in flight, so a slow answer never lands on newer values.
- */
+/** Edits and restored drafts stay local until the user requests a calculation. */
 export function useTargetController(messages: TargetMessages) {
   const [values, setValues] = useState<TargetFormValues>(targetDefaults);
   const [result, setResult] = useState<TargetResponse>(mockTarget);
@@ -26,8 +20,6 @@ export function useTargetController(messages: TargetMessages) {
   const [errors, setErrors] = useState<TargetFieldErrors>({});
   const [failure, setFailure] = useState("");
   const [status, setStatus] = useState("");
-  // Counts what should trigger a request: edits, retries and a restored session that was left mid-edit.
-  const [request, setRequest] = useState({ id: 0, delay: 0 });
   const latest = useRef(0);
 
   useEffect(() => {
@@ -39,14 +31,12 @@ export function useTargetController(messages: TargetMessages) {
         setResult(session.result);
         setSample(false);
       }
-      if (session.stale) {
-        setStale(true);
-        setRequest((current) => ({ id: current.id + 1, delay: 0 }));
-      }
+      setStale(session.stale);
     });
   }, []);
 
-  const submit = useEffectEvent(async () => {
+  const calculate = async () => {
+    if (!stale || submitting) return;
     const id = ++latest.current;
     const invalid = validateTargetValues(values, messages);
     setErrors(invalid);
@@ -74,13 +64,7 @@ export function useTargetController(messages: TargetMessages) {
       if (problem) setErrors(Object.fromEntries(problem.errors.map(({ field, reason }) => [field, reason])));
     }
     setSubmitting(false);
-  });
-
-  useEffect(() => {
-    if (request.id === 0) return;
-    const timer = window.setTimeout(() => void submit(), request.delay);
-    return () => window.clearTimeout(timer);
-  }, [request]);
+  };
 
   const updateValue = (name: TargetFieldName, value: string) => {
     setValues((current) => ({ ...current, [name]: value }));
@@ -88,7 +72,10 @@ export function useTargetController(messages: TargetMessages) {
     if (name === "currency") return;
     latest.current += 1;
     setStale(true);
-    setRequest((current) => ({ id: current.id + 1, delay: RECALCULATE_DELAY_MS }));
+    setSubmitting(false);
+    setFailure("");
+    setStatus("");
+    setErrors({});
   };
 
   const save = useCallback(
@@ -96,5 +83,5 @@ export function useTargetController(messages: TargetMessages) {
     [submitting, values, result, sample, stale],
   );
 
-  return { values, updateValue, result, sample, stale, submitting, errors, failure, status, save, retry: () => setRequest((current) => ({ id: current.id + 1, delay: 0 })) };
+  return { values, updateValue, result, sample, stale, submitting, errors, failure, status, save, calculate };
 }

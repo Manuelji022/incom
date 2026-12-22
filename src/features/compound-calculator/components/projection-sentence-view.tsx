@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import { EditableSentence, EditableSentenceChoice, EditableSentenceValue } from "@/components/primitives/editable-sentence";
 import { OutlookOption, OutlookOptionDetail, OutlookPicker, type Outlook } from "@/components/primitives/outlook-picker";
@@ -69,19 +69,6 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
     onDiscard();
     resultRef.current?.focus({ preventScroll: true });
   };
-
-  const onShortcut = useEffectEvent((event: KeyboardEvent) => {
-    if (event.key !== "Enter" || !(event.metaKey || event.ctrlKey) || event.repeat) return;
-    // The view stays mounted, hidden, while the target planner is open.
-    if (!stale || rootRef.current?.closest("[hidden]")) return;
-    event.preventDefault();
-    void recalculate();
-  });
-  useEffect(() => {
-    const listener = (event: KeyboardEvent) => onShortcut(event);
-    document.addEventListener("keydown", listener);
-    return () => document.removeEventListener("keydown", listener);
-  }, []);
 
   const [outlook, setOutlook] = useState<Outlook>("expected");
 
