@@ -28,17 +28,16 @@ function buildScenario(name: keyof typeof returns): TargetScenario {
   for (let year = 0; year <= durationYears; year += 1) {
     if (year > 0) {
       for (let month = 0; month < 12; month += 1) {
-        balance += contribution;
-        balanceWithoutFees += contribution;
-        cumulativeContributions += contribution;
+        // Same order as the API for end-of-period contributions: grow, charge the fee, then add.
+        balance *= 1 + monthlyRate;
         const fee = balance * monthlyFeeRate;
         cumulativeFees += fee;
-        balance -= fee;
-        balance *= 1 + monthlyRate;
-        balanceWithoutFees *= 1 + monthlyRate;
+        balance += contribution - fee;
+        balanceWithoutFees = balanceWithoutFees * (1 + monthlyRate) + contribution;
+        cumulativeContributions += contribution;
       }
     }
-    const growth = balance - initialPrincipal - cumulativeContributions + cumulativeFees;
+    const growth = balance - initialPrincipal - cumulativeContributions;
     const values: TargetValues = {
       nominal_balance: money(balance),
       initial_principal: money(initialPrincipal),

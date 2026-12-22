@@ -1,12 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen, within, waitFor } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { TargetPlanner } from "@/features/compound-calculator/components/target-planner";
 import { TargetResults } from "@/features/compound-calculator/components/target-results";
 import { ProjectionScenarioView } from "@/features/compound-calculator/components/projection-scenario-view";
 import { getDictionary } from "@/lib/i18n";
 import { getTargetText } from "@/features/compound-calculator/lib/target-i18n";
 import { parseTargetResponse } from "@/features/compound-calculator/lib/compound-interest-target";
+import { mockTarget } from "@/features/compound-calculator/lib/mock-target";
+import { targetSessionKey } from "@/features/compound-calculator/lib/target-session";
 import fixture from "./fixtures/target-response.json";
 
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(window.location.search) }));
@@ -29,208 +30,221 @@ vi.mock("@/features/compound-calculator/components/projection-chart", () => ({ P
 const text = getDictionary("en");
 const targetText = getTargetText("en");
 const props = { locale: "en" as const, text, targetText };
-const mount = () => render(<TargetPlanner {...props} />);
+const mount = () => render(<TargetPlanner {...props} startYear={2026} />);
 const parentView = () => <ProjectionScenarioView
-  locale="en" languageLabel="Language" themeLabel="Toggle theme" targetText={targetText} dictionary={text}
+  locale="en" languageLabel="Language" themeLabel="Toggle theme" startYear={2026} targetText={targetText} dictionary={text}
   text={{ sidebar: text.sidebar, header: text.header, chart: text.chart, summary: text.summary, scenarios: text.scenarios, unavailable: text.unavailable, rateLimited: text.rateLimited, invalidInputs: text.invalidInputs, staleResults: text.staleResults, retry: text.retry, validation: text.validation, resultsReady: text.resultsReady, validationMessages: text.validationMessages, sampleData: text.sampleData, languageHandoffPending: text.languageHandoffPending, languageHandoffStorage: text.languageHandoffStorage }}
 />;
 const mountParent = () => render(parentView());
-const submit = () => fireEvent.click(screen.getByRole("button", { name: "Calculate contributions" }));
-const change = (label: RegExp, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
-beforeEach(() => { sessionStorage.clear(); window.history.replaceState(null, "", "/en"); });
+/** Edit a sentence value the way a user does: open its card, type, and close it. */
+const edit = (name: RegExp, next: string) => {
+  fireEvent.click(screen.getByRole("button", { name }));
+  const card = screen.getByRole("dialog");
+  fireEvent.change(within(card).getByRole("textbox"), { target: { value: next } });
+  fireEvent.click(within(card).getByRole("button", { name: "Done" }));
+};
+const pick = (name: string, next: string) => fireEvent.change(screen.getByRole("combobox", { name }), { target: { value: next } });
+const figure = () => document.querySelector("[data-slot='result-figure']")?.textContent;
+const sent = (mock: ReturnType<typeof vi.fn>, call = 0) => JSON.parse(mock.mock.calls[call]![1].body);
+const problem = (status: number, detail: string, errors: { field: string; reason: string }[] = []) =>
+  Response.json({ type: "about:blank", title: "Invalid inputs", status, detail, instance: "/api/v1/compound-interest/targets", code: "VALIDATION_ERROR", errors }, { status, headers: { "Content-Type": "application/problem+json" } });
+
+beforeEach(() => {
+  sessionStorage.clear();
+  window.history.replaceState(null, "", "/en");
+  window.matchMedia = vi.fn().mockImplementation(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+});
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
-describe("target planner", () => {
-  it("groups sidebar fields under eyebrow headings", async () => {
-    window.matchMedia = vi.fn().mockImplementation(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
-    window.history.replaceState(null, "", "/en?mode=target");
-    mountParent();
-    await screen.findByRole("heading", { level: 1, name: targetText.title });
-    for (const name of [text.sidebar.startingPoint, text.sidebar.assumptions, text.sidebar.contributions]) {
-      expect(screen.getByRole("region", { name })).toBeTruthy();
+describe("target page", () => {
+  it("answers with the contribution as the page heading and says it is an example", () => {
+    mount();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("You would need to add €1,914 per month");
+    expect(screen.getByRole("status").textContent).toContain(targetText.sampleHint);
+    expect(screen.getByRole("button", { name: "Target amount: €1,000,000" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Starting amount: €10,000" })).toBeTruthy();
+  });
+
+  it("compares the three contributions and switches the page to the chosen outlook", () => {
+    mount();
+    const outlooks = screen.getByRole("group", { name: text.projection.outlook.label });
+    expect(within(outlooks).getByRole("radio", { name: /Cautious 5%.*€2,422\s*\/\s*month/ })).toBeTruthy();
+    fireEvent.click(within(outlooks).getByRole("radio", { name: /Optimistic 9%.*€1,494\s*\/\s*month/ }));
+    expect(figure()).toBe("€1,494");
+  });
+
+  it("draws the goal and marks the years growth overtakes and the target is reached", () => {
+    mount();
+    expect(screen.getByText("Your target · €1,000,000")).toBeTruthy();
+    expect(document.querySelector("[data-slot='growth-curve-base']")).toBeTruthy();
+    const moments = Array.from(document.querySelectorAll("[data-moment]")).map((row) => row.textContent);
+    expect(moments).toHaveLength(2);
+    expect(moments[0]).toContain("2045");
+    expect(moments[0]).toContain(text.projection.table.overtakes);
+    expect(moments[1]).toContain("2046");
+    expect(moments[1]).toContain(targetText.reached);
+  });
+
+  it("keeps what was put in plus growth equal to the balance in every sample year", () => {
+    for (const scenario of mockTarget.scenarios) for (const point of scenario.annual_points) {
+      const parts = Number(point.initial_principal) + Number(point.cumulative_contributions) + Number(point.cumulative_investment_growth);
+      expect(Math.abs(parts - Number(point.nominal_balance))).toBeLessThan(0.02);
     }
   });
 
   it.each(["projection", "target"] as const)("opens the %s calculator from an explicit menu URL instead of the saved mode", async (mode) => {
-    window.matchMedia = vi.fn().mockImplementation(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
     sessionStorage.setItem("incom:calculator-mode:v1", mode === "projection" ? "target" : "projection");
     window.history.replaceState(null, "", `/en?mode=${mode}`);
     mountParent();
-    if (mode === "target") {
-      await screen.findByRole("heading", { level: 1, name: targetText.title });
-      expect(screen.getByRole("heading", { level: 1, name: targetText.title }).closest("main")?.hidden).toBe(false);
-    } else {
-      await waitFor(() => expect(document.querySelector("main#main-content")?.hidden).toBe(false));
-      expect(screen.getByRole("group", { name: text.projection.outlook.label })).toBeTruthy();
-    }
-    expect(sessionStorage.getItem("incom:calculator-mode:v1")).toBe(mode);
-    expect(screen.queryByRole("group", { name: "Calculation mode" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Project growth" })).toBeNull();
+    const slot = mode === "target" ? "target-sentence-view" : "projection-sentence-view";
+    await waitFor(() => expect(document.querySelector("main#main-content")?.querySelector(`[data-slot='${slot}']`)).toBeTruthy());
+    expect(document.querySelector<HTMLElement>("main#main-content")?.hidden).toBe(false);
     expect(document.querySelectorAll("main#main-content")).toHaveLength(1);
+    expect(sessionStorage.getItem("incom:calculator-mode:v1")).toBe(mode);
     await waitFor(() => expect(document.activeElement).toBe(document.getElementById("main-content")));
   });
 
-  it("switches calculator modes through menu URLs, keeps target stale status in results, and restores drafts", async () => {
-    window.matchMedia = vi.fn().mockImplementation(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+  it("keeps edits when switching calculators through menu URLs", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(fixture)));
+    window.history.replaceState(null, "", "/en?mode=target");
     const view = mountParent();
-    expect(document.querySelector("main#main-content")?.hidden).toBe(false);
-    const navigate = (mode: "projection" | "target") => {
+    await waitFor(() => expect(document.querySelector("main#main-content [data-slot='target-sentence-view']")).toBeTruthy());
+    edit(/^Target amount/, "125000");
+    for (const mode of ["projection", "target"]) {
       window.history.pushState(null, "", `/en?mode=${mode}`);
       view.rerender(parentView());
-    };
-    navigate("target");
-    await screen.findByRole("heading", { level: 1, name: targetText.title });
-    const targetMain = screen.getByRole("heading", { level: 1, name: targetText.title }).closest("main");
-    expect(targetMain?.hidden).toBe(false);
-    expect(targetMain?.id).toBe("main-content");
-    expect(document.querySelectorAll("main")).toHaveLength(2);
-    expect(Array.from(document.querySelectorAll("main")).find((main) => main !== targetMain)?.hidden).toBe(true);
-    expect(document.querySelectorAll("#target-duration-years")).toHaveLength(1);
-    expect(document.querySelectorAll("#target-scenario-range")).toHaveLength(1);
-    expect(document.querySelectorAll("#target-expected-annual-return")).toHaveLength(1);
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(fixture)));
-    change(/Target amount/, "120000");
-    submit();
-    await screen.findByRole("table");
-    expect(screen.getByRole("status").textContent).toBe("");
-    change(/Target amount/, "125000");
-    const resultsStatus = screen.getByRole("status");
-    expect(resultsStatus.textContent).toBe(targetText.stale);
-    expect(resultsStatus.closest("section")?.getAttribute("aria-label")).toBe(targetText.title);
-    expect(screen.getByTestId("header-stale").textContent).toBe("");
-    expect(screen.getAllByText(targetText.stale)).toHaveLength(1);
-    navigate("projection");
-    await waitFor(() => expect(document.querySelector("main#main-content")?.hidden).toBe(false));
-    navigate("target");
-    expect((await screen.findByLabelText(/Target amount/) as HTMLInputElement).value).toBe("125,000");
-    await waitFor(() => expect(document.activeElement).toBe(document.getElementById("main-content")));
+      await waitFor(() => expect(document.querySelector(`main#main-content [data-slot='${mode}-sentence-view']`)).toBeTruthy());
+    }
+    expect(screen.getByRole("button", { name: "Target amount: €125,000" })).toBeTruthy();
   });
 
-  it("submits exact decimals, shows loading, then scenario results and the annual schedule", async () => {
+  it("on touch, ends Next at the page's own last value instead of the hidden calculator's", async () => {
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({ matches: query.includes("coarse"), addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    window.history.replaceState(null, "", "/en?mode=target");
+    mountParent();
+    await waitFor(() => expect(document.querySelector("main#main-content [data-slot='target-sentence-view']")).toBeTruthy());
+    fireEvent.click(screen.getByRole("button", { name: /^Annual contribution increase/ }));
+    expect(within(screen.getByRole("dialog")).getByRole("button", { name: "Done" })).toBeTruthy();
+  });
+
+  it("recalculates once after an edit, with exact decimals, and dims the old figure until then", async () => {
     let resolve!: (response: Response) => void;
     const mock = vi.fn().mockImplementation(() => new Promise<Response>((done) => { resolve = done; }));
     vi.stubGlobal("fetch", mock); mount();
-    change(/Target amount/, "100000.001234567890123456"); fireEvent.change(screen.getByRole("textbox", { name: /Investment horizon/ }), { target: { value: "2" } });
-    submit();
-    expect(screen.getByRole("button", { name: "Calculating…" }).hasAttribute("disabled")).toBe(true);
-    expect(screen.getByRole("status").textContent).toBe("Calculating…");
-    expect(JSON.parse(mock.mock.calls[0][1].body)).toEqual({ target_amount: "100000.001234567890123456", initial_principal: "10000", duration_years: 2, expected_annual_return_percent: "7", contribution_plan: { frequency: "monthly", annual_increase_percent: "0" }, annual_fee_percent: "0.08", expected_annual_inflation_percent: "2.5", scenario_range_percentage_points: "2" });
+    edit(/^Target amount/, "100000.001234567890123456");
+    edit(/^Years/, "2");
+    expect(screen.getByRole("heading", { level: 1 }).getAttribute("aria-busy")).toBe("true");
+    await waitFor(() => expect(mock).toHaveBeenCalledTimes(1));
+    expect(sent(mock)).toEqual({ target_amount: "100000.001234567890123456", initial_principal: "10000", duration_years: 2, expected_annual_return_percent: "7", contribution_plan: { frequency: "monthly", annual_increase_percent: "0" }, annual_fee_percent: "0.08", expected_annual_inflation_percent: "2.5", scenario_range_percentage_points: "2" });
     await act(async () => resolve(Response.json(fixture)));
-    expect(await screen.findByRole("table")).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Expected · 7%.*3,902.11.*per month/ }).getAttribute("aria-pressed")).toBe("true");
-    expect(screen.getByText("Annual contribution schedule · Expected")).toBeTruthy();
-    expect(screen.getAllByRole("row")).toHaveLength(4); // Header, year 0, year 1, year 2.
-    expect(screen.getByRole("rowheader", { name: "0" })).toBeTruthy();
-    expect(screen.getByRole("rowheader", { name: "2" })).toBeTruthy();
-    expect(screen.queryByRole("heading", { name: "Assumptions and disclosures" })).toBeNull();
-    expect(screen.getAllByText("Balance in today’s money").length).toBeGreaterThan(0);
-    await userEvent.click(screen.getByRole("button", { name: /Cautious · 5%/ }));
-    expect(screen.getByText("Annual contribution schedule · Cautious")).toBeTruthy();
-    const table = screen.getByRole("table");
-    expect(within(table).getAllByText(/47,697.12/)).toHaveLength(3);
-    expect(screen.queryByRole("heading", { name: "Resolved assumptions" })).toBeNull();
-    change(/Target amount/, "120000");
-    expect(screen.getAllByText(targetText.stale).length).toBeGreaterThan(0);
+    expect(figure()).toBe("€3,902");
+    expect(screen.getByRole("heading", { level: 1 }).getAttribute("aria-busy")).toBe("false");
+    expect(screen.queryByText(targetText.sampleHint)).toBeNull();
+    expect(screen.getAllByRole("listitem")).toHaveLength(2); // Today and the final year.
   });
-  it("requires inflation for real targets and displays the backend nominal target", async () => {
+
+  it("ignores an answer that arrives after a newer edit", async () => {
+    const resolvers: ((response: Response) => void)[] = [];
+    const mock = vi.fn().mockImplementation(() => new Promise<Response>((done) => { resolvers.push(done); }));
+    vi.stubGlobal("fetch", mock); mount();
+    edit(/^Target amount/, "100000");
+    await waitFor(() => expect(mock).toHaveBeenCalledTimes(1));
+    edit(/^Target amount/, "200000");
+    await act(async () => resolvers[0]!(Response.json(fixture)));
+    expect(figure()).toBe("€1,914");
+    await waitFor(() => expect(mock).toHaveBeenCalledTimes(2));
+    await act(async () => resolvers[1]!(Response.json(fixture)));
+    expect(figure()).toBe("€3,902");
+  });
+
+  it("asks for a target in today's money and then says what that is in the final year", async () => {
     const real = structuredClone(fixture);
     real.resolved_inputs.target_basis = "real";
     real.resolved_inputs.nominal_target_amount = "105062.50";
-    real.resolved_inputs.expected_annual_inflation_percent = { value: "2.5", source: "caller" };
-    const mock = vi.fn().mockResolvedValue(Response.json(real)); vi.stubGlobal("fetch", mock); mount();
-    const nominalInflation = screen.getByRole("textbox", { name: /Expected inflation/ });
-    expect(nominalInflation.hasAttribute("required")).toBe(false);
-    expect(nominalInflation.getAttribute("aria-required")).toBe("false");
-    change(/Expected inflation/, ""); change(/Target basis/, "real"); submit();
-    expect(mock).not.toHaveBeenCalled();
-    const inflation = screen.getByRole("textbox", { name: /Expected inflation/ });
-    expect(inflation.hasAttribute("required")).toBe(true);
-    expect(inflation.getAttribute("aria-required")).toBe("true");
-    expect(inflation.getAttribute("aria-invalid")).toBe("true");
-    await waitFor(() => expect(document.activeElement).toBe(inflation));
-    fireEvent.change(inflation, { target: { value: "2.5000" } }); submit();
-    await screen.findByRole("table");
-    const body = JSON.parse(mock.mock.calls[0][1].body);
-    expect(body.target_basis).toBe("real"); expect(body.expected_annual_inflation_percent).toBe("2.5000");
-    expect(screen.getByText(/105,062.50/)).toBeTruthy();
-    expect(screen.getByText("Target in future nominal money")).toBeTruthy();
+    const mock = vi.fn().mockResolvedValue(Response.json(real));
+    vi.stubGlobal("fetch", mock); mount();
+    expect(screen.getByRole("option", { name: "2046 euros" })).toBeTruthy();
+    pick(targetText.basis, "real");
+    await waitFor(() => expect(figure()).toBe("€3,902"));
+    expect(sent(mock).target_basis).toBe("real");
+    expect(document.body.textContent).toContain("Your target will be about €105,063 in 2028");
   });
-  it("validates duration, contribution increase and derived scenario bounds before posting", async () => {
+
+  it("relabels amounts for another currency without recalculating", async () => {
     const mock = vi.fn(); vi.stubGlobal("fetch", mock); mount();
-    fireEvent.change(screen.getByRole("textbox", { name: /Investment horizon/ }), { target: { value: "101" } }); fireEvent.change(screen.getByRole("textbox", { name: /Expected annual return/ }), { target: { value: "50" } }); change(/Annual contribution increase/, "101");
-    submit();
+    pick(text.projection.fields.currency, "USD");
+    expect(figure()).toBe("US$1,914");
+    expect(screen.getByRole("option", { name: "2046 dollars" })).toBeTruthy();
+    await new Promise((resolve) => setTimeout(resolve, 450));
     expect(mock).not.toHaveBeenCalled();
-    expect(screen.getByRole("textbox", { name: /Investment horizon/ }).getAttribute("aria-invalid")).toBe("true");
-    expect(screen.getByLabelText(/Annual contribution increase/).getAttribute("aria-invalid")).toBe("true");
-    expect(screen.getByRole("textbox", { name: /Scenario range/ }).getAttribute("aria-invalid")).toBe("true");
   });
-  it.each([400, 422])("displays status %s problem details, field errors, and allows retry", async (status) => {
-    const mock = vi.fn().mockResolvedValueOnce(Response.json({ type: "about:blank", title: "Invalid inputs", status, detail: "The target cannot be reached. Try a longer horizon.", instance: "/api/v1/compound-interest/targets", code: "UNREACHABLE_TARGET", errors: [{ field: "target_amount", reason: "Reduce the target." }] }, { status, headers: { "Content-Type": "application/problem+json" } })).mockResolvedValueOnce(Response.json(fixture));
-    vi.stubGlobal("fetch", mock); mount(); submit();
-    expect(await screen.findByRole("alert")).toBeTruthy();
-    expect(screen.getByText("The target cannot be reached. Try a longer horizon.")).toBeTruthy();
-    expect(screen.getByLabelText(/Target amount/).getAttribute("aria-invalid")).toBe("true");
-    change(/Target amount/, "50000"); submit();
-    await screen.findByRole("table");
-    expect(mock).toHaveBeenCalledTimes(2);
-    expect(screen.queryByRole("alert")).toBeNull();
+
+  it("marks invalid values, sends nothing, and frees the language switch", async () => {
+    const onStatusChange = vi.fn();
+    const mock = vi.fn(); vi.stubGlobal("fetch", mock);
+    render(<TargetPlanner {...props} startYear={2026} onStatusChange={onStatusChange} />);
+    edit(/^Years/, "101"); edit(/^Expected return/, "50");
+    expect(await screen.findByText(text.validationMessages.decimalInput)).toBeTruthy();
+    expect(screen.getByText(targetText.scenarioRange)).toBeTruthy();
+    expect(mock).not.toHaveBeenCalled();
+    expect(onStatusChange).toHaveBeenLastCalledWith({ submitting: false });
   });
-  it("shows API field errors beside reused assumption controls", async () => {
-    const mock = vi.fn().mockResolvedValue(Response.json({ type: "about:blank", title: "Invalid inputs", status: 422, detail: "Review the highlighted assumptions.", instance: "/api/v1/compound-interest/targets", code: "VALIDATION_ERROR", errors: [
-      { field: "duration_years", reason: "Choose a supported duration." },
-      { field: "expected_annual_return_percent", reason: "Choose a supported return." },
-      { field: "expected_annual_inflation_percent", reason: "Enter inflation." },
-      { field: "annual_fee_percent", reason: "Choose a supported fee." },
-      { field: "scenario_range_percentage_points", reason: "Choose a supported range." },
-    ] }, { status: 422, headers: { "Content-Type": "application/problem+json" } }));
-    vi.stubGlobal("fetch", mock); mount(); submit();
-    expect(await screen.findByRole("alert")).toBeTruthy();
-    for (const label of [/Investment horizon/, /Expected annual return/, /Expected inflation/, /Annual fee/, /Scenario range/]) {
-      expect(screen.getByRole("textbox", { name: label }).getAttribute("aria-invalid")).toBe("true");
-    }
-    expect(screen.getByText("Choose a supported duration.")).toBeTruthy();
-    expect(screen.getByText("Enter inflation.")).toBeTruthy();
-    fireEvent.keyDown(screen.getByRole("slider", { name: /Investment horizon/ }), { key: "ArrowRight" });
-    expect(screen.queryByText("Choose a supported duration.")).toBeNull();
-    fireEvent.keyDown(screen.getByRole("slider", { name: "Scenario range" }), { key: "ArrowRight" });
-    expect(screen.queryByText("Choose a supported range.")).toBeNull();
+
+  it.each([400, 422])("shows a %s problem in the banner and beside its value, then retries", async (status) => {
+    const mock = vi.fn().mockResolvedValueOnce(problem(status, "The target cannot be reached.", [{ field: "target_amount", reason: "Reduce the target." }])).mockResolvedValueOnce(Response.json(fixture));
+    vi.stubGlobal("fetch", mock); mount();
+    edit(/^Target amount/, "50000");
+    expect(await screen.findByText(/The target cannot be reached\./)).toBeTruthy();
+    expect(screen.getByText("Reduce the target.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: text.retry }));
+    await waitFor(() => expect(figure()).toBe("€3,902"));
+    expect(screen.queryByText("Reduce the target.")).toBeNull();
   });
-  it.each(["500", "network", "malformed"]) ("uses a friendly generic error for %s", async (kind) => {
+
+  it.each(["500", "network", "malformed"])("uses a friendly generic error for %s", async (kind) => {
     const mock = vi.fn();
     if (kind === "network") mock.mockRejectedValue(new TypeError("Network down"));
     else if (kind === "malformed") mock.mockResolvedValue(new Response("not json"));
-    else mock.mockResolvedValue(Response.json({ title: "Failure", detail: "private stack trace", code: "INTERNAL", errors: [] }, { status: 500 }));
-    vi.stubGlobal("fetch", mock); mount(); submit();
+    else mock.mockResolvedValue(problem(500, "private stack trace"));
+    vi.stubGlobal("fetch", mock); mount();
+    edit(/^Target amount/, "50000");
     expect((await screen.findByRole("alert")).textContent).toContain(targetText.failed);
     expect(screen.queryByText(/private stack trace/)).toBeNull();
-    expect(screen.getByRole("button", { name: "Calculate contributions" }).hasAttribute("disabled")).toBe(false);
-    expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
   });
-  it("restores a stale status beside the results exactly once", async () => {
-    sessionStorage.setItem("incom:target-session:v2", JSON.stringify({ values: { target_amount: "120000" }, result: fixture, stale: true, currency: "EUR" }));
-    mount();
 
-    await screen.findByText(targetText.stale);
-    const status = screen.getByRole("status");
-    expect(status.textContent).toBe(targetText.stale);
-    expect(status.closest("section")?.getAttribute("aria-label")).toBe(targetText.title);
-    expect(screen.getAllByText(targetText.stale)).toHaveLength(1);
-  });
-  it("saves target inputs and results for a mode or language change", async () => {
+  it("restores the last run in this tab, and finishes one that was left mid-edit", async () => {
     const saveRef = { current: () => false };
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(fixture)));
-    render(<TargetPlanner {...props} saveRef={saveRef} />);
-    change(/Target amount/, "123456.78900"); submit(); await screen.findByRole("table");
+    const mock = vi.fn().mockImplementation(async () => Response.json(fixture));
+    vi.stubGlobal("fetch", mock);
+    render(<TargetPlanner {...props} startYear={2026} saveRef={saveRef} />);
+    edit(/^Target amount/, "123456.78900");
+    await waitFor(() => expect(figure()).toBe("€3,902"));
     expect(saveRef.current()).toBe(true);
-    expect(JSON.parse(sessionStorage.getItem("incom:target-session:v2")!).values.target_amount).toBe("123456.78900");
     cleanup(); mount();
-    await waitFor(() => expect((screen.getByLabelText(/Target amount/) as HTMLInputElement).value).toBe("123,456.78900"));
-    expect(screen.getByRole("table")).toBeTruthy();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Target amount: €123,456.79" })).toBeTruthy());
+    expect(figure()).toBe("€3,902");
+    expect(mock).toHaveBeenCalledTimes(1);
+    cleanup();
+    const saved = JSON.parse(sessionStorage.getItem(targetSessionKey)!);
+    expect(saved.values.target_amount).toBe("123456.78900");
+    sessionStorage.setItem(targetSessionKey, JSON.stringify({ ...saved, stale: true }));
+    mount();
+    await waitFor(() => expect(mock).toHaveBeenCalledTimes(2));
   });
-  it("renders the target form in Spanish", () => {
-    render(<TargetPlanner locale="es" text={getDictionary("es")} targetText={getTargetText("es")} />);
-    expect(screen.getByRole("button", { name: "Calcular aportaciones" })).toBeTruthy();
-    expect(screen.getByRole("heading", { level: 1, name: "Planificar un objetivo" })).toBeTruthy();
+
+  it("says so when the starting amount is enough on its own", async () => {
+    const enough = structuredClone(fixture);
+    enough.scenarios[1]!.required_contribution_amount = "0.00";
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(enough))); mount();
+    edit(/^Starting amount/, "900000");
+    expect(await screen.findByText(targetText.zero)).toBeTruthy();
+    expect(figure()).toBe("€0");
+  });
+
+  it("reads naturally in Spanish and always groups thousands", () => {
+    render(<TargetPlanner locale="es" startYear={2026} text={getDictionary("es")} targetText={getTargetText("es")} />);
+    expect(screen.getByRole("heading", { level: 1 }).textContent?.replace(/\s/g, " ")).toBe("Tendrías que aportar 1.914 € al mes");
+    expect(screen.getByRole("option", { name: "euros de 2046" })).toBeTruthy();
   });
 });
 
