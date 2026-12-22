@@ -283,6 +283,32 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
           messages={messages}
           variant="assumptions"
         >
+          {renderTemplate(text.note, {
+            timing: (
+              <EditableSentenceChoice
+                variant="pill"
+                label={fieldLabel.timing}
+                value={values["recurring_contribution.timing"]}
+                onValueChange={(value) => onValueChange("recurring_contribution.timing", value)}
+              >
+                <option value="beginning">{text.timing.beginning}</option>
+                <option value="end">{text.timing.end}</option>
+              </EditableSentenceChoice>
+            ),
+            period: text.frequency[frequencyKey],
+            increase: (
+              <EditableSentenceValue
+                variant="pill"
+                label={fieldLabel.increase}
+                value={values["recurring_contribution.annual_increase_percent"]}
+                onValueChange={(value) => onValueChange("recurring_contribution.annual_increase_percent", value)}
+                suffix="%"
+                format={(raw) => groupDigits(locale, raw)}
+                {...bounds("recurring_contribution.annual_increase_percent")}
+                error={errors["recurring_contribution.annual_increase_percent"]}
+              />
+            ),
+          })}{" "}
           {assumptions}
         </EditableSentence>
         {placement === "inline" ? pendingChanges : null}
@@ -312,38 +338,7 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
         moments={moments}
         subline={fill(text.table.fees, { fees: money(fees), years: last.year, yearWord: yearWord(last.year), percent: percent(finalBalance > 0 ? fees / finalBalance : 0) })}
       >
-        <div className="flex max-w-155 flex-col gap-2 pt-6 text-caption text-secondary-foreground">
-          <p>{text.illustration}</p>
-          <EditableSentence tone={sentenceTone} messages={messages} variant="note">
-            {renderTemplate(text.note, {
-              timing: (
-                <EditableSentenceChoice
-                  label={fieldLabel.timing}
-                  value={values["recurring_contribution.timing"]}
-                  onValueChange={(value) => onValueChange("recurring_contribution.timing", value)}
-                >
-                  <option value="beginning">{text.timing.beginning}</option>
-                  <option value="end">{text.timing.end}</option>
-                </EditableSentenceChoice>
-              ),
-              period: text.frequency[frequencyKey],
-              increase: (
-                <EditableSentenceValue
-                  label={fieldLabel.increase}
-                  value={values["recurring_contribution.annual_increase_percent"]}
-                  onValueChange={(value) => onValueChange("recurring_contribution.annual_increase_percent", value)}
-                  suffix="%"
-                  format={(raw) => groupDigits(locale, raw)}
-                  // Caption line: on fine pointers the 19px pitch (Paper) only allows an 18px hit area. On touch the note's 44px
-                  // line pitch lets the hit area reach 44px without touching the lines above or below.
-                  className="before:-inset-x-3 before:-inset-y-[2.5px] pointer-coarse:before:-inset-y-[15.5px]"
-                  {...bounds("recurring_contribution.annual_increase_percent")}
-                  error={errors["recurring_contribution.annual_increase_percent"]}
-                />
-              ),
-            })}
-          </EditableSentence>
-        </div>
+        <p className="max-w-155 pt-6 text-caption text-secondary-foreground">{text.illustration}</p>
       </YearMilestones>
       {placement === "floating" ? pendingChanges : null}
     </div>

@@ -124,7 +124,7 @@ describe("target page", () => {
     window.history.replaceState(null, "", "/en?mode=target");
     mountParent();
     await waitFor(() => expect(document.querySelector("main#main-content [data-slot='target-sentence-view']")).toBeTruthy());
-    fireEvent.click(screen.getByRole("button", { name: /^Annual contribution increase/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Outlook spread/ }));
     expect(within(screen.getByRole("dialog")).getByRole("button", { name: "Done" })).toBeTruthy();
   });
 
