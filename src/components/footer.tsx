@@ -4,7 +4,7 @@ export function Footer({ label }: { label: string }) {
       <p className="m-0 text-caption">
         {label}{" "}
         <a
-          className="relative rounded-xs underline-offset-4 before:absolute before:-inset-3 before:content-[''] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-border-focus"
+          className="relative rounded-xs underline-offset-4 before:absolute before:-inset-3.5 before:content-[''] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-border-focus"
           href="https://manuelji.dev/"
           target="_blank"
           rel="noreferrer"

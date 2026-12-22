@@ -336,6 +336,17 @@ html.light .theme-toggle__icon--sun {
     border-color: var(--border-default);
   }
 
+  /* No double-tap zoom delay on anything tappable; pinch zoom and panning stay. */
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  label,
+  summary {
+    touch-action: manipulation;
+  }
+
   h1,
   h2,
   h3 {

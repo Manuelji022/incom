@@ -28,7 +28,7 @@ const variantClasses = {
 };
 
 const sizeClasses = {
-  default: "min-h-10 gap-2 rounded-md px-4 py-2 text-sm font-medium",
+  default: "min-h-10 pointer-coarse:min-h-11 gap-2 rounded-md px-4 py-2 text-sm font-medium",
   xs: "min-h-7 gap-1 rounded-sm px-2 py-1 text-xs font-medium",
   sm: "min-h-8 gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium",
   // Desktop sidebar toggle: the small button drops to a tighter inline padding from lg.
@@ -36,9 +36,9 @@ const sizeClasses = {
   // Choice card: default height and type, with the card's own 16px padding.
   choice: "min-h-10 gap-2 rounded-md p-4 text-sm font-medium",
   // Wider text button for the sheet trigger.
-  wide: "min-h-10 gap-2 rounded-md px-5 py-2 text-sm font-medium",
+  wide: "min-h-10 pointer-coarse:min-h-11 gap-2 rounded-md px-5 py-2 text-sm font-medium",
   // Fully rounded wide button used in the sheet header.
-  pill: "min-h-10 gap-2 rounded-full px-5 py-2 text-sm font-medium",
+  pill: "min-h-10 pointer-coarse:min-h-11 gap-2 rounded-full px-5 py-2 text-sm font-medium",
   // 44px pill, the size of the other round controls on the projection page.
   "pill-lg": "min-h-11 gap-2 rounded-full px-5 py-2 text-sm font-medium",
   lg: "min-h-12 gap-2 rounded-lg px-6 py-3 text-base font-medium",
@@ -66,7 +66,7 @@ const buttonVariants = cva(
 // button padding, hover background, or focus ring.
 const standaloneVariants = {
   // The ::before layer is an invisible hit-area extension: the visual box stays at Paper's size.
-  language: "relative min-h-10 rounded-sm px-2 py-2 text-secondary-foreground underline-offset-4 hover:underline aria-pressed:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus before:absolute before:inset-y-[-2px] before:content-['']",
+  language: "relative min-h-10 rounded-sm px-2 py-2 pointer-coarse:px-2.5 text-secondary-foreground underline-offset-4 hover:underline aria-pressed:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus before:absolute before:inset-y-[-2px] before:content-['']",
   menu: "inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md transition-transform duration-150 ease-out active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus",
   disclosure: "flex w-full cursor-pointer items-center justify-between gap-3 text-start text-sm",
   scenario: [
