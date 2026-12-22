@@ -55,11 +55,12 @@ export function ProjectionScenarioView({ locale, languageLabel, themeLabel, star
     calculating: text.sidebar.calculating,
     validation: text.validation,
     ready: text.resultsReady,
+    stale: text.staleResults,
     invalid: text.invalidInputs,
     unavailable: text.unavailable,
     rateLimited: text.rateLimited,
   });
-  const { projection, sample, values, updateValue, errors, submitting, error, status, saveBeforeLocaleChange, retry } = controller;
+  const { projection, sample, values, updateValue, errors, submitting, error, status, pendingCount, calculate, discard, saveBeforeLocaleChange } = controller;
   const [mode, setMode] = useState<"projection" | "target">("projection");
   const [targetStatus, setTargetStatus] = useState({ submitting: false });
   const targetSaveRef = useRef<() => boolean>(() => true);
@@ -82,7 +83,7 @@ export function ProjectionScenarioView({ locale, languageLabel, themeLabel, star
         <span>{text.sampleData}</span>
       </Alert> : null}
       <AnimatedAlert visible={error} size="banner" className="mx-(--page-gutter) mt-3 sm:mx-10">
-        {status} <Button type="button" variant="inline-link" className="ms-2" onClick={retry}>{text.retry}</Button>
+        {status} <Button type="button" variant="inline-link" className="ms-2" onClick={() => void calculate()}>{text.retry}</Button>
       </AnimatedAlert>
       <ProjectionSentenceView
         locale={locale}
@@ -92,6 +93,10 @@ export function ProjectionScenarioView({ locale, languageLabel, themeLabel, star
         onValueChange={updateValue}
         projection={projection}
         startYear={startYear}
+        pendingCount={pendingCount}
+        submitting={submitting}
+        onRecalculate={calculate}
+        onDiscard={discard}
       />
     </main>
     </>

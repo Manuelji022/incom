@@ -283,6 +283,7 @@ function EditableSentenceValue({
         type="button"
         id={id}
         data-editable-value=""
+        data-invalid={error ? "" : undefined}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         aria-label={`${label}: ${shown}`}

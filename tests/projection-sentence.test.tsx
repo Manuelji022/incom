@@ -18,7 +18,7 @@ function setPointer(coarse: boolean) {
   }));
 }
 
-function renderView(options: { values?: Partial<ProjectionValues>; errors?: ProjectionFieldErrors } = {}) {
+function renderView(options: { values?: Partial<ProjectionValues>; errors?: ProjectionFieldErrors; pendingCount?: number } = {}) {
   const onValueChange = vi.fn();
   const values = { ...projectionDefaults, ...options.values };
   render(
@@ -30,6 +30,10 @@ function renderView(options: { values?: Partial<ProjectionValues>; errors?: Proj
       onValueChange={onValueChange}
       projection={mockProjection}
       startYear={2026}
+      pendingCount={options.pendingCount ?? 0}
+      submitting={false}
+      onRecalculate={vi.fn().mockResolvedValue("success")}
+      onDiscard={vi.fn()}
     />,
   );
   return { onValueChange };
@@ -47,6 +51,19 @@ describe("projection sentence", () => {
     const heading = screen.getByRole("heading", { level: 1 });
     expect(heading.textContent).toContain("by 2051");
     expect(heading.querySelector("[data-slot=\"result-figure\"]")).toBeTruthy();
+  });
+
+  it("marks the result as out of date only while changes are pending", () => {
+    setPointer(false);
+    renderView();
+    expect(screen.getByRole("heading", { level: 1 }).hasAttribute("data-stale")).toBe(false);
+    expect(screen.queryByRole("button", { name: "Recalculate" })).toBeNull();
+    cleanup();
+    renderView({ pendingCount: 2 });
+    expect(screen.getByRole("heading", { level: 1 }).hasAttribute("data-stale")).toBe(true);
+    expect(screen.getByText("2 changes")).toBeTruthy();
+    // The size's font class must not merge away the variant's text colour, which would hide the label.
+    expect(screen.getByRole("button", { name: "Recalculate" }).className).toContain("text-on-brand-solid-foreground");
   });
 
   it("uses the singular year unit when the projection runs for one year", () => {

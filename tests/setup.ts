@@ -7,3 +7,17 @@ if (!globalThis.ResizeObserver) {
     disconnect() {}
   };
 }
+
+// jsdom has no layout, so it ships no IntersectionObserver. This one never reports a change.
+if (typeof window !== "undefined") {
+  window.IntersectionObserver ??= class {
+    readonly root = null;
+    readonly rootMargin = "";
+    readonly scrollMargin = "";
+    readonly thresholds = [];
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+    takeRecords() { return []; }
+  };
+}

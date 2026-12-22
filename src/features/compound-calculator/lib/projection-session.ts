@@ -8,6 +8,8 @@ const storageKey = "incom:projection-session:v1";
 export type ProjectionSession = {
   destination: Locale;
   values: Record<string, string>;
+  /** The values behind `projection`, when `values` holds edits that are not calculated yet. */
+  calculatedValues?: Record<string, string>;
   projection: CompoundInterestProjectionResponse;
   sample: boolean;
   selectedName: ProjectionScenario["name"];
@@ -20,21 +22,31 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-export function parseProjectionSession(value: unknown): ProjectionSession | null {
-  if (!isRecord(value) || typeof value.destination !== "string" || !hasLocale(value.destination) ||
-      !isRecord(value.values) || typeof value.sample !== "boolean" ||
-      (value.selectedName !== "low" && value.selectedName !== "expected" && value.selectedName !== "high") ||
-      typeof value.currency !== "string" || !isCurrency(value.currency) ||
-      typeof value.stale !== "boolean" || typeof value.sidebarCollapsed !== "boolean") return null;
+function parseValues(value: unknown): Record<string, string> | null {
+  if (!isRecord(value)) return null;
   const values: Record<string, string> = {};
-  for (const [name, fieldValue] of Object.entries(value.values)) {
+  for (const [name, fieldValue] of Object.entries(value)) {
     if (typeof fieldValue !== "string") return null;
     values[name] = fieldValue;
   }
+  return values;
+}
+
+export function parseProjectionSession(value: unknown): ProjectionSession | null {
+  if (!isRecord(value) || typeof value.destination !== "string" || !hasLocale(value.destination) ||
+      typeof value.sample !== "boolean" ||
+      (value.selectedName !== "low" && value.selectedName !== "expected" && value.selectedName !== "high") ||
+      typeof value.currency !== "string" || !isCurrency(value.currency) ||
+      typeof value.stale !== "boolean" || typeof value.sidebarCollapsed !== "boolean") return null;
+  const values = parseValues(value.values);
+  // Sessions saved before this field existed have no pending edits: their values are the calculated ones.
+  const calculatedValues = value.calculatedValues === undefined ? undefined : parseValues(value.calculatedValues);
+  if (values === null || calculatedValues === null) return null;
   try {
     return {
       destination: value.destination,
       values,
+      ...(calculatedValues ? { calculatedValues } : {}),
       projection: parseProjectionResponse(value.projection),
       sample: value.sample,
       selectedName: value.selectedName,

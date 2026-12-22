@@ -201,6 +201,7 @@ zIndex:
   # Stacking. Local layers (raised, sticky) stay below every overlay; the menu sheet (35) and its scrim (30) stay under the header.
   raised: 10
   sticky: 20
+  action-bar: 25
   menu-scrim: 30
   menu: 35
   header: 40
@@ -295,6 +296,7 @@ Tailwind's default spacing scale. Content caps at 1360px. Layout of the projecti
 
 Use these tokens with `z-(--z-name)`, never a raw `z-<n>`. Lower first.
 - **raised** (10) and **sticky** (20): Layers inside a component, such as the focus lift of a button or a sticky table header. They never leave their container.
+- **action-bar** (25): A floating bar of page actions, such as the pending changes on the projection page. Everything that opens covers it.
 - **menu-scrim** (30) and **menu** (35): The navigation sheet. Both sit under the header so it stays live and undimmed.
 - **header** (40): Sticky header band.
 - **scrim** (40): Dimming behind the touch stepper sheet.
@@ -315,5 +317,6 @@ Use these tokens with `z-(--z-name)`, never a raw `z-<n>`. Lower first.
 
 ## Components
 
+- **Out-of-date result**: While edited values are not calculated yet, the result figure and its year use `disabled-foreground` and return to `primary-foreground` with the new result. The page says so in words too ("2 changes").
 - Folder: `src/components/` (including `primitives/`). Every component there is part of the system.
 - Product code composes these; it doesn't restyle them. `className` is for layout (width, margins, grid placement).
