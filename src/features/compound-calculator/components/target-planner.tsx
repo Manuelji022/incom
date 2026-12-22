@@ -22,9 +22,9 @@ type Props = {
   active?: boolean;
 };
 
-/** The target calculator: how much to put in to reach an amount. Recalculates after each edit, like the projection. */
+/** The target calculator: how much to put in to reach an amount. */
 export function TargetPlanner({ locale, text, targetText: t, startYear, saveRef, onStatusChange, active = true }: Props) {
-  const { values, updateValue, result, sample, stale, submitting, errors, failure, status, save, retry } = useTargetController({
+  const { values, updateValue, result, sample, stale, submitting, errors, failure, status, save, calculate } = useTargetController({
     calculating: text.sidebar.calculating,
     ready: text.resultsReady,
     invalid: t.invalid,
@@ -49,8 +49,13 @@ export function TargetPlanner({ locale, text, targetText: t, startYear, saveRef,
         </Alert>
       ) : null}
       <AnimatedAlert visible={failure !== ""} size="banner" className="mx-(--page-gutter) mt-3 sm:mx-10">
-        {failure} <Button type="button" variant="inline-link" className="ms-2" onClick={retry}>{text.retry}</Button>
+        {failure} <Button type="button" variant="inline-link" className="ms-2" onClick={calculate}>{text.retry}</Button>
       </AnimatedAlert>
+      {stale && !failure ? (
+        <Button type="button" size="pill-lg" className="mx-(--page-gutter) mt-4 self-start sm:mx-10" disabled={submitting} onClick={calculate}>
+          {submitting ? text.projection.pending.calculating : text.projection.pending.recalculate}
+        </Button>
+      ) : null}
       <TargetSentenceView
         locale={locale}
         text={text.projection}

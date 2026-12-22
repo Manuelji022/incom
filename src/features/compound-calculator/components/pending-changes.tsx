@@ -27,7 +27,7 @@ export function PendingChanges({ placement, count, text, submitting, onRecalcula
       <div className="flex items-center gap-1 sm:gap-2">
         {/* aria-disabled, not disabled: a disabled button drops focus while the request runs. */}
         <Button variant="ghost" size="pill-lg" aria-disabled={submitting || undefined} onClick={onDiscard}>{text.discard}</Button>
-        <Button size="pill-lg" aria-disabled={submitting || undefined} aria-keyshortcuts="Meta+Enter Control+Enter" onClick={onRecalculate}>
+        <Button size="pill-lg" aria-disabled={submitting || undefined} onClick={onRecalculate}>
           {submitting ? text.calculating : text.recalculate}
         </Button>
       </div>

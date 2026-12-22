@@ -43,6 +43,7 @@ const edit = (name: RegExp, next: string) => {
   fireEvent.change(within(card).getByRole("textbox"), { target: { value: next } });
   fireEvent.click(within(card).getByRole("button", { name: "Done" }));
 };
+const recalculate = () => fireEvent.click(screen.getByRole("button", { name: text.projection.pending.recalculate }));
 const pick = (name: string, next: string) => fireEvent.change(screen.getByRole("combobox", { name }), { target: { value: next } });
 const figure = () => document.querySelector("[data-slot='result-figure']")?.textContent;
 const sent = (mock: ReturnType<typeof vi.fn>, call = 0) => JSON.parse(mock.mock.calls[call]![1].body);
@@ -127,12 +128,15 @@ describe("target page", () => {
     expect(within(screen.getByRole("dialog")).getByRole("button", { name: "Done" })).toBeTruthy();
   });
 
-  it("recalculates once after an edit, with exact decimals, and dims the old figure until then", async () => {
+  it("recalculates only on click after multiple edits, with exact decimals, and dims the old figure until then", async () => {
     let resolve!: (response: Response) => void;
     const mock = vi.fn().mockImplementation(() => new Promise<Response>((done) => { resolve = done; }));
     vi.stubGlobal("fetch", mock); mount();
     edit(/^Target amount/, "100000.001234567890123456");
     edit(/^Years/, "2");
+    await new Promise((resolve) => setTimeout(resolve, 450));
+    expect(mock).not.toHaveBeenCalled();
+    recalculate();
     expect(screen.getByRole("heading", { level: 1 }).getAttribute("aria-busy")).toBe("true");
     await waitFor(() => expect(mock).toHaveBeenCalledTimes(1));
     expect(sent(mock)).toEqual({ target_amount: "100000.001234567890123456", initial_principal: "10000", duration_years: 2, expected_annual_return_percent: "7", contribution_plan: { frequency: "monthly", annual_increase_percent: "0" }, annual_fee_percent: "0.08", expected_annual_inflation_percent: "2.5", scenario_range_percentage_points: "2" });
@@ -148,10 +152,12 @@ describe("target page", () => {
     const mock = vi.fn().mockImplementation(() => new Promise<Response>((done) => { resolvers.push(done); }));
     vi.stubGlobal("fetch", mock); mount();
     edit(/^Target amount/, "100000");
+    recalculate();
     await waitFor(() => expect(mock).toHaveBeenCalledTimes(1));
     edit(/^Target amount/, "200000");
     await act(async () => resolvers[0]!(Response.json(fixture)));
     expect(figure()).toBe("€1,914");
+    recalculate();
     await waitFor(() => expect(mock).toHaveBeenCalledTimes(2));
     await act(async () => resolvers[1]!(Response.json(fixture)));
     expect(figure()).toBe("€3,902");
@@ -165,6 +171,7 @@ describe("target page", () => {
     vi.stubGlobal("fetch", mock); mount();
     expect(screen.getByRole("option", { name: "2046 euros" })).toBeTruthy();
     pick(targetText.basis, "real");
+    recalculate();
     await waitFor(() => expect(figure()).toBe("€3,902"));
     expect(sent(mock).target_basis).toBe("real");
     expect(document.body.textContent).toContain("Your target will be about €105,063 in 2028");
@@ -184,6 +191,7 @@ describe("target page", () => {
     const mock = vi.fn(); vi.stubGlobal("fetch", mock);
     render(<TargetPlanner {...props} startYear={2026} onStatusChange={onStatusChange} />);
     edit(/^Years/, "101"); edit(/^Expected return/, "50");
+    recalculate();
     expect(await screen.findByText(text.validationMessages.decimalInput)).toBeTruthy();
     expect(screen.getByText(targetText.scenarioRange)).toBeTruthy();
     expect(mock).not.toHaveBeenCalled();
@@ -194,6 +202,7 @@ describe("target page", () => {
     const mock = vi.fn().mockResolvedValueOnce(problem(status, "The target cannot be reached.", [{ field: "target_amount", reason: "Reduce the target." }])).mockResolvedValueOnce(Response.json(fixture));
     vi.stubGlobal("fetch", mock); mount();
     edit(/^Target amount/, "50000");
+    recalculate();
     expect(await screen.findByText(/The target cannot be reached\./)).toBeTruthy();
     expect(screen.getByText("Reduce the target.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: text.retry }));
@@ -208,18 +217,20 @@ describe("target page", () => {
     else mock.mockResolvedValue(problem(500, "private stack trace"));
     vi.stubGlobal("fetch", mock); mount();
     edit(/^Target amount/, "50000");
+    recalculate();
     expect((await screen.findByRole("alert")).textContent).toContain(targetText.failed);
     expect(screen.queryByText(/private stack trace/)).toBeNull();
   });
 
-  it("restores the last run in this tab, and finishes one that was left mid-edit", async () => {
+  it("restores the last run in this tab, without submitting a restored draft", async () => {
     const saveRef = { current: () => false };
     const mock = vi.fn().mockImplementation(async () => Response.json(fixture));
     vi.stubGlobal("fetch", mock);
     render(<TargetPlanner {...props} startYear={2026} saveRef={saveRef} />);
     edit(/^Target amount/, "123456.78900");
+    recalculate();
     await waitFor(() => expect(figure()).toBe("€3,902"));
-    expect(saveRef.current()).toBe(true);
+    await waitFor(() => expect(saveRef.current()).toBe(true));
     cleanup(); mount();
     await waitFor(() => expect(screen.getByRole("button", { name: "Target amount: €123,456.79" })).toBeTruthy());
     expect(figure()).toBe("€3,902");
@@ -229,6 +240,9 @@ describe("target page", () => {
     expect(saved.values.target_amount).toBe("123456.78900");
     sessionStorage.setItem(targetSessionKey, JSON.stringify({ ...saved, stale: true }));
     mount();
+    await screen.findByRole("button", { name: text.projection.pending.recalculate });
+    expect(mock).toHaveBeenCalledTimes(1);
+    recalculate();
     await waitFor(() => expect(mock).toHaveBeenCalledTimes(2));
   });
 
@@ -237,6 +251,7 @@ describe("target page", () => {
     enough.scenarios[1]!.required_contribution_amount = "0.00";
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(enough))); mount();
     edit(/^Starting amount/, "900000");
+    recalculate();
     expect(await screen.findByText(targetText.zero)).toBeTruthy();
     expect(figure()).toBe("€0");
   });
