@@ -261,7 +261,6 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
   return (
     <div ref={rootRef} data-slot="projection-sentence-view" className="flex min-w-0 flex-col px-(--page-gutter) pb-12 sm:pb-30 sm:px-10">
       <section className="flex min-w-0 flex-col gap-4 pt-6 sm:gap-6 sm:pt-12">
-        <p className="order-1 text-label text-secondary-foreground sm:hidden">{text.growsTo}</p>
         {/* The result line is the page's h1: the figure and its year say what the page answers. Tailwind preflight keeps heading size and weight inherited, so the look matches the former div. */}
         {/* While edits are pending the figure answers an older plan, so it steps back to gray until it is recalculated.
             It only takes focus from code, to announce the new result; the important outline-none beats the unlayered :focus-visible ring. */}
@@ -288,7 +287,6 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
           className="order-3 sm:order-1"
         >
           {hero}
-          <span className="hidden sm:inline"> {text.growsTo}</span>
         </EditableSentence>
       </section>
 
