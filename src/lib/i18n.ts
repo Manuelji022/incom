@@ -5,8 +5,7 @@ import { footerLabel } from "@/lib/footer-label";
 const dictionaries = {
   en: {
     projection: {
-      sentence: "Start with {currency}{principal}, add {contribution} every {frequency} for {years} {yearWord} at {rate} a year,",
-      growsTo: "and your plan could grow to",
+      sentence: "Start with {currency}{principal}, add {contribution} every {frequency} for {years} {yearWord} at {rate} a year.",
       byYearShort: "by {year}",
       assumptions: "Assuming a {fee} yearly fee, {inflation} inflation, and outlooks {spread} apart.",
       fields: {
@@ -251,8 +250,7 @@ const dictionaries = {
   },
   es: {
     projection: {
-      sentence: "Empieza con {currency}{principal}, añade {contribution} cada {frequency} durante {years} {yearWord} al {rate} anual,",
-      growsTo: "y tu plan podría crecer hasta",
+      sentence: "Empieza con {currency}{principal}, añade {contribution} cada {frequency} durante {years} {yearWord} al {rate} anual.",
       byYearShort: "en {year}",
       assumptions: "Suponiendo una comisión anual de {fee}, una inflación de {inflation} y escenarios a {spread} de distancia.",
       fields: {
