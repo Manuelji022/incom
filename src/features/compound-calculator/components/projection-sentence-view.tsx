@@ -1,18 +1,19 @@
 "use client";
 
-import { Fragment, useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { EditableSentence, EditableSentenceChoice, EditableSentenceValue } from "@/components/primitives/editable-sentence";
-import { GrowthCurve } from "@/components/primitives/growth-curve";
 import { OutlookOption, OutlookOptionDetail, OutlookPicker, type Outlook } from "@/components/primitives/outlook-picker";
-import { OutlookPanel } from "@/components/primitives/outlook-panel";
 import { ResultFigure } from "@/components/primitives/result-figure";
 import { PendingChanges } from "@/features/compound-calculator/components/pending-changes";
 import type { CalculateOutcome } from "@/features/compound-calculator/hooks/use-projection-controller";
 import { usePendingChangesPlacement } from "@/features/compound-calculator/hooks/use-pending-changes-placement";
+import { GrowthPanel } from "@/features/compound-calculator/components/growth-panel";
+import { findOvertake, YearMilestones } from "@/features/compound-calculator/components/year-milestones";
 import { getTotalInvested } from "@/features/compound-calculator/lib/projection-point-metrics";
 import { projectionBounds, type ProjectionFieldErrors, type ProjectionFieldName, type ProjectionValues } from "@/features/compound-calculator/lib/projection-form";
-import type { CompoundInterestProjectionResponse, ProjectionPoint, ProjectionScenario } from "@/features/compound-calculator/types/compound-interest";
+import { fill, groupDigits, pluralYear, renderTemplate } from "@/features/compound-calculator/lib/sentence-template";
+import type { CompoundInterestProjectionResponse, ProjectionScenario } from "@/features/compound-calculator/types/compound-interest";
 import { currencies, getCurrencyFormatter, getCurrencySymbol, isCurrency } from "@/lib/currency";
 import { getIntlLocale, type Locale } from "@/lib/locales";
 import type { getDictionary } from "@/lib/i18n";
@@ -38,47 +39,7 @@ type ProjectionSentenceViewProps = {
 };
 
 const outlookOrder: Outlook[] = ["low", "expected", "high"];
-const barClass: Record<Outlook, string> = {
-  low: "bg-outlook-low-solid",
-  expected: "bg-outlook-expected-solid",
-  high: "bg-outlook-high-solid",
-};
-const MILESTONE_EVERY_YEARS = 5;
 const MILLION = 1_000_000;
-
-/** Split "Start with {principal}, …" into text and React nodes, so each placeholder can be a control. */
-function renderTemplate(template: string, parts: Record<string, ReactNode>): ReactNode[] {
-  return template.split(/(\{[A-Za-z]+\})/).map((piece, index) => {
-    const match = /^\{([A-Za-z]+)\}$/.exec(piece);
-    if (!match) return <Fragment key={index}>{piece}</Fragment>;
-    return <Fragment key={index}>{parts[match[1]!]}</Fragment>;
-  });
-}
-
-const fill = (template: string, values: Record<string, string | number>) =>
-  template.replace(/\{([A-Za-z]+)\}/g, (_, key: string) => String(values[key] ?? ""));
-
-/** Digits grouped for the locale, without the currency symbol; the symbol is the sentence's prefix. */
-function groupDigits(locale: Locale, raw: string) {
-  const numeric = Number(raw.replace(",", "."));
-  if (raw.trim() === "" || !Number.isFinite(numeric)) return raw;
-  return new Intl.NumberFormat(getIntlLocale(locale), { maximumFractionDigits: 2 }).format(numeric);
-}
-
-function computeMilestones(points: readonly ProjectionPoint[]) {
-  let overtake = -1;
-  let million = -1;
-  points.forEach((point, index) => {
-    if (index === 0) return;
-    const growth = Number(point.cumulative_investment_growth);
-    if (overtake < 0 && growth > 0 && growth >= getTotalInvested(point)) overtake = index;
-    if (million < 0 && Number(point.nominal_balance) >= MILLION) million = index;
-  });
-  const indexes = points
-    .map((point, index) => index)
-    .filter((index) => index === 0 || index === points.length - 1 || points[index]!.year % MILESTONE_EVERY_YEARS === 0 || index === overtake || index === million);
-  return { indexes, overtake, million };
-}
 
 /**
  * The Sentence projection page: a hero sentence whose values are the inputs, the result, the assumptions,
@@ -123,20 +84,23 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
   }, []);
 
   const [outlook, setOutlook] = useState<Outlook>("expected");
-  const [showAll, setShowAll] = useState(false);
 
   const scenario: ProjectionScenario = projection.scenarios.find((item) => item.name === outlook) ?? projection.scenarios[0]!;
   const points = scenario.annual_points;
   const last = points.at(-1)!;
   const finalBalance = Number(last.nominal_balance);
   const invested = getTotalInvested(last);
-  const grew = Number(last.cumulative_investment_growth);
+  const fees = Number(scenario.final_summary.cumulative_fees_paid);
   const realBalance = Number(last.inflation_adjusted_balance);
   const multiple = invested > 0 ? finalBalance / invested : 0;
   const endYear = startYear + last.year;
   const maxBalance = Math.max(...projection.scenarios.flatMap((item) => item.annual_points.map((point) => Number(point.nominal_balance))));
-  const { indexes, overtake, million } = computeMilestones(points);
-  const rowIndexes = showAll ? points.map((_, index) => index) : indexes;
+  const moments = new Map<number, string>();
+  const million = points.findIndex((point, index) => index > 0 && Number(point.nominal_balance) >= MILLION);
+  if (million > 0) moments.set(million, text.table.passes);
+  // Set last: when both fall in the same year, the overtake is the one worth saying.
+  const overtake = findOvertake(points);
+  if (overtake > 0) moments.set(overtake, text.table.overtakes);
 
   const currency = isCurrency(values.currency) ? values.currency : "EUR";
   const symbol = getCurrencySymbol(currency);
@@ -146,9 +110,7 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
     getCurrencyFormatter(locale, currency, { minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits }).format(amount);
   const percent = (amount: number) => new Intl.NumberFormat(getIntlLocale(locale), { style: "percent", maximumFractionDigits: 0 }).format(amount);
   const ratePercent = (raw: string) => `${Number(raw)}%`;
-  // "1 year" and "2 years" (and "1 año", "2 años"): the unit follows the number in the locale's plural rules.
-  const yearWord = (years: number) => text.yearWord[new Intl.PluralRules(getIntlLocale(locale)).select(years) === "one" ? "one" : "other"];
-  const share = (amount: number) => (finalBalance > 0 ? `${((amount / finalBalance) * 100).toFixed(2)}%` : "0%");
+  const yearWord = (years: number) => pluralYear(locale, text.yearWord, years);
   const outlookName = text.outlook[outlook];
   const outlookRate = (name: ProjectionScenario["name"]) => {
     const found = projection.scenarios.find((item) => item.name === name);
@@ -353,91 +315,18 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
         <p className="min-w-0 text-body-sm text-secondary-foreground sm:w-110 sm:text-body">{summary}</p>
       </div>
 
-      <section className="flex min-w-0 flex-col gap-10">
-        <OutlookPanel tone={outlook} variant="panel" className="flex flex-col">
-          <div className="flex flex-col gap-3">
-            <p className="text-label font-medium">{fill(text.growth.period, { years: last.year, endYear, yearWord: yearWord(last.year) })}</p>
-            <div className="flex gap-2 sm:gap-3">
-              <GrowthCard label={text.growth.put} value={money(invested)} detail={fill(text.growth.share, { percent: percent(finalBalance > 0 ? invested / finalBalance : 0) })} swatchClass="bg-current/45" />
-              <GrowthCard label={text.growth.grew} value={money(grew)} detail={fill(text.growth.gain, { percent: percent(invested > 0 ? grew / invested : 0) })} swatchClass="bg-current/20" />
-            </div>
-          </div>
-          <div className="flex flex-col gap-2 sm:gap-3">
-            <div className="relative h-40 shrink-0 sm:h-75">
-              <GrowthCurve key={outlook} data={points.map((point) => Number(point.nominal_balance))} max={maxBalance} className="absolute inset-0 size-full" />
-            </div>
-            <div className="flex justify-between text-caption">
-              <span>{text.growth.today}</span>
-              {[5, 10, 15, 20].filter((year) => year < last.year).map((year) => (
-                <span key={year} className="hidden sm:inline">{fill(text.growth.year, { year: startYear + year })}</span>
-              ))}
-              <span>{endYear}</span>
-            </div>
-          </div>
-        </OutlookPanel>
-      </section>
+      <GrowthPanel locale={locale} text={text} outlook={outlook} points={points} startYear={startYear} max={maxBalance} money={money} />
 
-      <section aria-labelledby="projection-milestones-heading" className="flex min-w-0 flex-col pt-12 sm:pt-18">
-        <h2 id="projection-milestones-heading" className="text-stat font-semibold tracking-[-0.02em] sm:text-heading sm:tracking-[-0.035em]">
-          {text.table.heading}
-        </h2>
-        <p className="pt-1 text-caption text-secondary-foreground sm:hidden">
-          {fill(text.table.fees, { fees: money(Number(scenario.final_summary.cumulative_fees_paid), 0), years: last.year, yearWord: yearWord(last.year), percent: percent(finalBalance > 0 ? Number(scenario.final_summary.cumulative_fees_paid) / finalBalance : 0) })}
-        </p>
-        {/* Visual column titles only: each row carries its own labels for assistive tech, so the header sits outside the list. */}
-        <div aria-hidden="true" className="hidden border-b border-border-default pb-2 text-[12px] text-secondary-foreground sm:mt-6 sm:grid sm:grid-cols-[5rem_minmax(0,1fr)_6.5rem_6.5rem_6.5rem] sm:gap-4 sm:px-4 lg:grid-cols-[6rem_minmax(0,1fr)_9rem_9rem_9rem] lg:gap-6">
-          <span>{text.table.year}</span>
-          <span>{text.table.split}</span>
-          <span className="text-right">{text.table.balance}</span>
-          <span className="text-right">{text.table.put}</span>
-          <span className="text-right">{text.table.grew}</span>
-        </div>
-        <ul className="mt-3 flex flex-col sm:mt-0">
-          {rowIndexes.map((index) => {
-            const point = points[index]!;
-            const isMoment = index === overtake || index === million;
-            const note = index === overtake ? text.table.overtakes : index === million ? text.table.passes : null;
-            const pointInvested = getTotalInvested(point);
-            const pointGrew = Number(point.cumulative_investment_growth);
-            const label = index === 0 ? text.growth.today : String(startYear + point.year);
-            return (
-              <li
-                key={point.year}
-                data-moment={isMoment ? "" : undefined}
-                className={cn(
-                  "grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 border-b border-border-subtle py-4 sm:items-center sm:gap-x-4 sm:px-4 sm:py-[18px] sm:grid-cols-[5rem_minmax(0,1fr)_6.5rem_6.5rem_6.5rem] lg:gap-x-6 lg:grid-cols-[6rem_minmax(0,1fr)_9rem_9rem_9rem]",
-                  isMoment && "rounded-[12px] bg-transparent-hover px-3 sm:rounded-[8px] sm:px-4 sm:py-4",
-                )}
-              >
-                <span className="text-title font-semibold tabular-nums text-primary-foreground sm:col-start-1 sm:row-start-1 sm:text-label">{label}</span>
-                <span className="justify-self-end text-title font-semibold tabular-nums text-primary-foreground sm:col-start-3 sm:row-start-1 sm:text-label"><span className="sr-only">{text.table.balance} </span>{money(Number(point.nominal_balance))}</span>
-                <div className="col-span-2 flex min-w-0 flex-col gap-1.5 sm:col-span-1 sm:col-start-2 sm:row-start-1">
-                  <div aria-hidden="true" className="flex h-2 overflow-clip rounded-full bg-component">
-                    <div className="h-full bg-primary-foreground" style={{ width: share(pointInvested) }} />
-                    <div className={cn("h-full", barClass[outlook])} style={{ width: share(pointGrew) }} />
-                  </div>
-                  {note ? <span className="text-caption font-semibold text-primary-foreground sm:text-[12px]">{note}</span> : null}
-                </div>
-                <span className="text-caption tabular-nums text-secondary-foreground sm:col-start-4 sm:row-start-1 sm:text-label sm:text-primary-foreground sm:justify-self-end">
-                  <span className="sm:sr-only">{text.table.put} </span>{money(pointInvested)}
-                </span>
-                <span className="justify-self-end text-caption tabular-nums text-secondary-foreground sm:col-start-5 sm:row-start-1 sm:text-label sm:text-primary-foreground">
-                  <span className="sm:sr-only">{text.table.grew} </span>{money(pointGrew)}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-        <div className="flex items-center pt-6">
-          <button
-            type="button"
-            aria-expanded={showAll}
-            onClick={() => setShowAll((value) => !value)}
-            className="inline-flex h-11 items-center rounded-full bg-component px-5 text-label font-medium text-primary-foreground transition-colors hover:bg-component-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus"
-          >
-            {showAll ? text.table.showMilestones : fill(text.table.showAll, { count: points.length - 1, yearWord: yearWord(points.length - 1) })}
-          </button>
-        </div>
+      <YearMilestones
+        locale={locale}
+        text={text}
+        outlook={outlook}
+        points={points}
+        startYear={startYear}
+        money={money}
+        moments={moments}
+        subline={fill(text.table.fees, { fees: money(fees), years: last.year, yearWord: yearWord(last.year), percent: percent(finalBalance > 0 ? fees / finalBalance : 0) })}
+      >
         <div className="flex max-w-155 flex-col gap-2 pt-6 text-caption text-secondary-foreground">
           <p>{text.illustration}</p>
           <EditableSentence tone={sentenceTone} messages={messages} variant="note">
@@ -470,21 +359,8 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
             })}
           </EditableSentence>
         </div>
-      </section>
+      </YearMilestones>
       {placement === "floating" ? pendingChanges : null}
-    </div>
-  );
-}
-
-function GrowthCard({ label, value, detail, swatchClass }: { label: string; value: string; detail: string; swatchClass: string }) {
-  return (
-    <div className="flex min-w-0 flex-1 flex-col gap-0.5 rounded-[18px] border border-current/20 px-3.5 py-3 sm:rounded-[20px] sm:px-5 sm:py-3.5">
-      <span className="flex items-center gap-2 text-caption sm:text-label font-medium">
-        <span aria-hidden="true" className={cn("size-3 shrink-0 rounded-[3px]", swatchClass)} />
-        {label}
-      </span>
-      <span className="text-[22px] leading-7 font-semibold tracking-[-0.02em] tabular-nums sm:text-[28px] sm:leading-9 sm:tracking-[-0.01em]">{value}</span>
-      <span className="text-caption tabular-nums opacity-90">{detail}</span>
     </div>
   );
 }

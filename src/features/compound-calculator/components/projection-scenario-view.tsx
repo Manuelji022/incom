@@ -74,7 +74,7 @@ export function ProjectionScenarioView({ locale, languageLabel, themeLabel, star
       if (projectionSave.status !== "saved") return projectionSave;
       return targetSaveRef.current() ? { status: "saved" } : { status: "storage" };
     }} submitting={mode === "target" ? targetStatus.submitting : submitting} languageHandoffText={{ pending: text.languageHandoffPending, storage: text.languageHandoffStorage }} />
-    <TargetPlanner locale={locale} text={dictionary} targetText={targetText} saveRef={targetSaveRef} onStatusChange={setTargetStatus} active={mode === "target"} />
+    <TargetPlanner locale={locale} text={dictionary} targetText={targetText} startYear={startYear} saveRef={targetSaveRef} onStatusChange={setTargetStatus} active={mode === "target"} />
     <main id={mode === "projection" ? "main-content" : undefined} hidden={mode !== "projection"} tabIndex={-1} className="flex min-w-0 flex-1 flex-col bg-page">
       {/* While the error banner shows, it is the announcement (role="alert"); the live region stays empty so the message is not read twice. */}
       <p aria-live="polite" aria-atomic="true" className="sr-only">{error ? null : status}</p>

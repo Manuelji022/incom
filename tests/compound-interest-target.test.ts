@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fetchTarget, parseTargetResponse, serializeTargetInput, targetInputFromForm, TargetApiError, validateTargetInput } from "@/features/compound-calculator/lib/compound-interest-target";
+import { fetchTarget, parseTargetResponse, serializeTargetInput, TargetApiError, validateTargetInput } from "@/features/compound-calculator/lib/compound-interest-target";
+import { targetDefaults, targetInputFromValues, validateTargetValues } from "@/features/compound-calculator/lib/target-form";
 import { POST } from "@/app/api/compound-interest/targets/route";
 import fixture from "./fixtures/target-response.json";
 import type { TargetInput } from "@/features/compound-calculator/types/compound-interest-target";
@@ -13,14 +14,20 @@ afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
 describe("target input serialization and validation", () => {
   it("preserves decimal strings exactly and omits unused optional defaults", () => {
-    const form = new FormData();
-    Object.entries({ target_amount: "100000.123456789123456789", initial_principal: "0.00", duration_years: "20", expected_annual_return_percent: "7.0000", "contribution_plan.frequency": "quarterly", "contribution_plan.timing": "end", target_basis: "nominal", annual_fee_percent: "", expected_annual_inflation_percent: "", scenario_range_percentage_points: "", "contribution_plan.annual_increase_percent": "" }).forEach(([key, value]) => form.set(key, value));
-    expect(targetInputFromForm(form)).toEqual({ target_amount: "100000.123456789123456789", initial_principal: "0.00", duration_years: 20, expected_annual_return_percent: "7.0000", contribution_plan: { frequency: "quarterly" } });
+    expect(targetInputFromValues({ currency: "EUR", ...{ target_amount: "100000.123456789123456789", initial_principal: "0.00", duration_years: "20", expected_annual_return_percent: "7.0000", "contribution_plan.frequency": "quarterly", "contribution_plan.timing": "end", target_basis: "nominal", annual_fee_percent: "", expected_annual_inflation_percent: "", scenario_range_percentage_points: "", "contribution_plan.annual_increase_percent": "" } })).toEqual({ target_amount: "100000.123456789123456789", initial_principal: "0.00", duration_years: 20, expected_annual_return_percent: "7.0000", contribution_plan: { frequency: "quarterly" } });
   });
   it("keeps explicit optional values and beginning timing", () => {
-    const form = new FormData();
-    Object.entries({ target_amount: "100", initial_principal: "0", duration_years: "1", expected_annual_return_percent: "0", "contribution_plan.frequency": "annual", "contribution_plan.timing": "beginning", "contribution_plan.annual_increase_percent": "-10.0000", target_basis: "real", expected_annual_inflation_percent: "0.0000", annual_fee_percent: "0.0800", scenario_range_percentage_points: "0" }).forEach(([key, value]) => form.set(key, value));
-    expect(targetInputFromForm(form)).toEqual({ target_amount: "100", initial_principal: "0", duration_years: 1, expected_annual_return_percent: "0", contribution_plan: { frequency: "annual", timing: "beginning", annual_increase_percent: "-10.0000" }, target_basis: "real", expected_annual_inflation_percent: "0.0000", annual_fee_percent: "0.0800", scenario_range_percentage_points: "0" });
+    expect(targetInputFromValues({ currency: "EUR", ...{ target_amount: "100", initial_principal: "0", duration_years: "1", expected_annual_return_percent: "0", "contribution_plan.frequency": "annual", "contribution_plan.timing": "beginning", "contribution_plan.annual_increase_percent": "-10.0000", target_basis: "real", expected_annual_inflation_percent: "0.0000", annual_fee_percent: "0.0800", scenario_range_percentage_points: "0" } })).toEqual({ target_amount: "100", initial_principal: "0", duration_years: 1, expected_annual_return_percent: "0", contribution_plan: { frequency: "annual", timing: "beginning", annual_increase_percent: "-10.0000" }, target_basis: "real", expected_annual_inflation_percent: "0.0000", annual_fee_percent: "0.0800", scenario_range_percentage_points: "0" });
+  });
+  it("sends decimal commas as dots", () => {
+    expect(targetInputFromValues({ ...targetDefaults, annual_fee_percent: "0,08" }).annual_fee_percent).toBe("0.08");
+  });
+  it("gives one localized message per invalid field, with its own for the outlook range", () => {
+    const messages = { decimalInput: "number", scenarioRange: "range" };
+    expect(validateTargetValues(targetDefaults, messages)).toEqual({});
+    expect(validateTargetValues({ ...targetDefaults, duration_years: "101", expected_annual_return_percent: "50", annual_fee_percent: "" }, messages)).toEqual({
+      duration_years: "number", scenario_range_percentage_points: "range", annual_fee_percent: "number",
+    });
   });
   it("serializes only supported contract fields and omits absent optionals", () => {
     const polluted = { ...input, target_amount: "100000.00", contribution_plan: { ...input.contribution_plan, timing: undefined, annual_increase_percent: undefined }, ignored: "nope" } as TargetInput & { ignored: string };
