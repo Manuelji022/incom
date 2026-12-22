@@ -116,6 +116,7 @@
   /* Stacking: overlays and sheets, lowest first */
   --z-raised: 10;
   --z-sticky: 20;
+  --z-action-bar: 25;
   --z-menu-scrim: 30;
   --z-menu: 35;
   --z-header: 40;

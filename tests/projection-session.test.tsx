@@ -53,12 +53,30 @@ describe("projection session", () => {
     renderCalculator("en");
 
     fireEvent.change(screen.getByRole("combobox", { name: text.projection.fields.frequency }), { target: { value: "quarterly" } });
+    fireEvent.click(screen.getByRole("button", { name: text.projection.pending.recalculate }));
 
     await waitFor(() => expect(window.sessionStorage.getItem(storageKey)).not.toBeNull());
     const session = parseProjectionSession(JSON.parse(window.sessionStorage.getItem(storageKey) ?? "null"));
     expect(session?.destination).toBe("en");
     expect(session?.sample).toBe(false);
     expect(session?.values["recurring_contribution.frequency"]).toBe("quarterly");
+    expect(session?.stale).toBe(false);
+  });
+
+  it("restores edits that were not calculated yet as pending changes", async () => {
+    const text = getDictionary("en");
+    const saved = {
+      destination: "en", values: { duration_years: "30" }, calculatedValues: { duration_years: "25" },
+      projection: mockProjection, sample: false, selectedName: "expected", currency: "EUR", stale: true, sidebarCollapsed: false,
+    };
+    window.sessionStorage.setItem(storageKey, JSON.stringify(saved));
+    vi.stubGlobal("fetch", vi.fn());
+    renderCalculator("en");
+
+    expect(await screen.findByText("1 change")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: text.projection.pending.discard }));
+    expect(screen.getByRole("button", { name: "Years: 25" })).toBeTruthy();
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it("restores the saved run without taking it, so the menu can still preview it", async () => {

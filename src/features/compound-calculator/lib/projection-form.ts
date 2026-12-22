@@ -58,6 +58,21 @@ function isStepAligned(value: number, min: number, step: number) {
   return Math.abs((value - min) / step - Math.round((value - min) / step)) <= 1e-8;
 }
 
+function isSameValue(a: string, b: string) {
+  const [left, right] = [normalizeDecimalInput(a), normalizeDecimalInput(b)];
+  if (left === right) return true;
+  return left !== "" && right !== "" && Number(left) === Number(right);
+}
+
+/**
+ * How many values differ from the ones behind the current result. "8" and "8,0" are the same value.
+ * Currency is left out: it only changes how amounts are displayed, so it never needs a new calculation.
+ */
+export function countPendingChanges(values: ProjectionValues, calculated: ProjectionValues) {
+  return (Object.keys(projectionDefaults) as ProjectionFieldName[])
+    .filter((name) => name !== "currency" && !isSameValue(values[name], calculated[name])).length;
+}
+
 /** Turn the sentence's text values into the API request. Blank optional fields are omitted. */
 export function parseProjectionValues(values: ProjectionValues): CompoundInterestProjectionInput {
   const decimal = (name: ProjectionFieldName) => normalizeDecimalInput(values[name] ?? "");

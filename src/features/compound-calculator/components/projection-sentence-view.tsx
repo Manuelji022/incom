@@ -1,12 +1,15 @@
 "use client";
 
-import { Fragment, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 
 import { EditableSentence, EditableSentenceChoice, EditableSentenceValue } from "@/components/primitives/editable-sentence";
 import { GrowthCurve } from "@/components/primitives/growth-curve";
 import { OutlookOption, OutlookOptionDetail, OutlookPicker, type Outlook } from "@/components/primitives/outlook-picker";
 import { OutlookPanel } from "@/components/primitives/outlook-panel";
 import { ResultFigure } from "@/components/primitives/result-figure";
+import { PendingChanges } from "@/features/compound-calculator/components/pending-changes";
+import type { CalculateOutcome } from "@/features/compound-calculator/hooks/use-projection-controller";
+import { usePendingChangesPlacement } from "@/features/compound-calculator/hooks/use-pending-changes-placement";
 import { getTotalInvested } from "@/features/compound-calculator/lib/projection-point-metrics";
 import { projectionBounds, type ProjectionFieldErrors, type ProjectionFieldName, type ProjectionValues } from "@/features/compound-calculator/lib/projection-form";
 import type { CompoundInterestProjectionResponse, ProjectionPoint, ProjectionScenario } from "@/features/compound-calculator/types/compound-interest";
@@ -27,6 +30,11 @@ type ProjectionSentenceViewProps = {
   projection: CompoundInterestProjectionResponse;
   /** Calendar year the projection starts from; passed from the server so the server and client render the same labels. */
   startYear: number;
+  /** Edited values the projection does not include yet. Above zero, the result is marked as out of date. */
+  pendingCount: number;
+  submitting: boolean;
+  onRecalculate: () => Promise<CalculateOutcome>;
+  onDiscard: () => void;
 };
 
 const outlookOrder: Outlook[] = ["low", "expected", "high"];
@@ -78,7 +86,42 @@ function computeMilestones(points: readonly ProjectionPoint[]) {
  * One tree for every width; the layout switches with responsive classes. Desktop gets the Paper 1440 sizes,
  * phones the 390 sizes from the mobile artboards.
  */
-export function ProjectionSentenceView({ locale, text, values, errors, onValueChange, projection, startYear }: ProjectionSentenceViewProps) {
+export function ProjectionSentenceView({ locale, text, values, errors, onValueChange, projection, startYear, pendingCount, submitting, onRecalculate, onDiscard }: ProjectionSentenceViewProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const resultRef = useRef<HTMLHeadingElement>(null);
+  const assumptionsRef = useRef<HTMLElement>(null);
+  const placement = usePendingChangesPlacement(assumptionsRef);
+  const stale = pendingCount > 0;
+
+  const recalculate = async () => {
+    const outcome = await onRecalculate();
+    if (outcome === "success") {
+      // The button leaves with the pending state; hand its focus to the new result. Focus inside a stepper card stays there.
+      const active = document.activeElement;
+      if (!active || active === document.body || active.closest("[data-slot=pending-changes]")) resultRef.current?.focus({ preventScroll: true });
+    } else if (outcome === "invalid") {
+      // Wait for the errors to render, then take the user to the first one.
+      requestAnimationFrame(() => rootRef.current?.querySelector<HTMLElement>("[data-editable-value][data-invalid]")?.focus());
+    }
+  };
+  const discard = () => {
+    onDiscard();
+    resultRef.current?.focus({ preventScroll: true });
+  };
+
+  const onShortcut = useEffectEvent((event: KeyboardEvent) => {
+    if (event.key !== "Enter" || !(event.metaKey || event.ctrlKey) || event.repeat) return;
+    // The view stays mounted, hidden, while the target planner is open.
+    if (!stale || rootRef.current?.closest("[hidden]")) return;
+    event.preventDefault();
+    void recalculate();
+  });
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => onShortcut(event);
+    document.addEventListener("keydown", listener);
+    return () => document.removeEventListener("keydown", listener);
+  }, []);
+
   const [outlook, setOutlook] = useState<Outlook>("expected");
   const [showAll, setShowAll] = useState(false);
 
@@ -242,17 +285,38 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
     real: <span className="font-semibold text-primary-foreground">{money(realBalance)}</span>,
   });
 
+  const pendingChanges = stale ? (
+    <PendingChanges
+      placement={placement}
+      count={fill(text.pending.count[new Intl.PluralRules(getIntlLocale(locale)).select(pendingCount) === "one" ? "one" : "other"], { count: pendingCount })}
+      text={text.pending}
+      submitting={submitting}
+      onRecalculate={() => void recalculate()}
+      onDiscard={discard}
+    />
+  ) : null;
+
   return (
-    <div data-slot="projection-sentence-view" className="flex min-w-0 flex-col px-(--page-gutter) pb-12 sm:pb-30 sm:px-10">
+    <div ref={rootRef} data-slot="projection-sentence-view" className="flex min-w-0 flex-col px-(--page-gutter) pb-12 sm:pb-30 sm:px-10">
       <section className="flex min-w-0 flex-col gap-4 pt-6 sm:gap-6 sm:pt-12">
         <p className="order-1 text-label text-secondary-foreground sm:hidden">{text.growsTo}</p>
         {/* The result line is the page's h1: the figure and its year say what the page answers. Tailwind preflight keeps heading size and weight inherited, so the look matches the former div. */}
-        <h1 className="order-2 flex min-w-0 flex-wrap items-baseline gap-x-6 gap-y-1 sm:order-2">
+        {/* While edits are pending the figure answers an older plan, so it steps back to gray until it is recalculated.
+            It only takes focus from code, to announce the new result; the important outline-none beats the unlayered :focus-visible ring. */}
+        <h1
+          ref={resultRef}
+          tabIndex={-1}
+          data-stale={stale ? "" : undefined}
+          className={cn(
+            "order-2 flex min-w-0 flex-wrap items-baseline gap-x-6 gap-y-1 outline-none! transition-colors duration-150 ease-out sm:order-2",
+            stale && "text-disabled-foreground",
+          )}
+        >
           <ResultFigure value={money(finalBalance)} size="compact" className="min-w-0 w-full sm:w-auto sm:flex-1" />{" "}
           <span className="shrink-0 text-title font-semibold tracking-[-0.02em] sm:text-sentence sm:tracking-[-0.035em]">
             {fill(text.byYearShort, { year: endYear })}
             <span className="hidden sm:inline">.</span>
-            <span className="text-secondary-foreground sm:hidden"> · {outlookName}</span>
+            <span className={cn("sm:hidden", !stale && "text-secondary-foreground")}> · {outlookName}</span>
           </span>
         </h1>
         <EditableSentence
@@ -266,7 +330,7 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
         </EditableSentence>
       </section>
 
-      <section className="mt-8 flex flex-col gap-3 border-t border-border-default pt-4 sm:mt-0">
+      <section ref={assumptionsRef} className="mt-8 flex flex-col gap-3 border-t border-border-default pt-4 sm:mt-0 min-[90rem]:flex-row min-[90rem]:items-center min-[90rem]:justify-between min-[90rem]:gap-6">
         <EditableSentence
           tone={sentenceTone}
           messages={messages}
@@ -274,6 +338,7 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
         >
           {assumptions}
         </EditableSentence>
+        {placement === "inline" ? pendingChanges : null}
       </section>
 
       <div className="flex min-w-0 flex-col gap-6 pt-8 pb-10 sm:flex-row sm:items-center sm:justify-between sm:gap-10">
@@ -406,6 +471,7 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
           </EditableSentence>
         </div>
       </section>
+      {placement === "floating" ? pendingChanges : null}
     </div>
   );
 }

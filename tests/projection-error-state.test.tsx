@@ -56,6 +56,7 @@ describe("projection when the API is unavailable", () => {
     renderCalculator(locale);
 
     fireEvent.change(screen.getByRole("combobox", { name: text.projection.fields.frequency }), { target: { value: "quarterly" } });
+    fireEvent.click(screen.getByRole("button", { name: text.projection.pending.recalculate }));
 
     const retry = await screen.findByRole("button", { name: text.retry });
     const banner = retry.closest("[data-visible]");
@@ -80,6 +81,7 @@ describe("projection when the API is unavailable", () => {
     renderCalculator("en");
 
     fireEvent.change(screen.getByRole("combobox", { name: text.projection.fields.frequency }), { target: { value: "quarterly" } });
+    fireEvent.click(screen.getByRole("button", { name: text.projection.pending.recalculate }));
 
     const retry = await screen.findByRole("button", { name: text.retry });
     expect(retry.closest('[role="alert"]')?.textContent).toContain(text.unavailable);

@@ -39,6 +39,8 @@ const sizeClasses = {
   wide: "min-h-10 gap-2 rounded-md px-5 py-2 text-sm font-medium",
   // Fully rounded wide button used in the sheet header.
   pill: "min-h-10 gap-2 rounded-full px-5 py-2 text-sm font-medium",
+  // 44px pill, the size of the other round controls on the projection page.
+  "pill-lg": "min-h-11 gap-2 rounded-full px-5 py-2 text-sm font-medium",
   lg: "min-h-12 gap-2 rounded-lg px-6 py-3 text-base font-medium",
   icon: "size-10 rounded-md",
   "icon-xs": "size-7 rounded-sm",

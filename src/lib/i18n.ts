@@ -53,6 +53,7 @@ const dictionaries = {
       note: "Contributions go in at the {timing} of each {period} and rise {increase} a year.",
       timing: { beginning: "start", end: "end" },
       editing: { done: "Done", next: "Next", decrease: "Decrease {label}", increase: "Increase {label}" },
+      pending: { count: { one: "{count} change", other: "{count} changes" }, discard: "Discard", recalculate: "Recalculate", calculating: "Calculating…" },
     },
     metadata: {
       title: "Olive Capital",
@@ -298,6 +299,7 @@ const dictionaries = {
       note: "Las aportaciones se hacen al {timing} de cada {period} y suben un {increase} al año.",
       timing: { beginning: "inicio", end: "final" },
       editing: { done: "Listo", next: "Siguiente", decrease: "Reducir {label}", increase: "Aumentar {label}" },
+      pending: { count: { one: "{count} cambio", other: "{count} cambios" }, discard: "Descartar", recalculate: "Recalcular", calculating: "Calculando…" },
     },
     metadata: {
       title: "Olive Capital",
