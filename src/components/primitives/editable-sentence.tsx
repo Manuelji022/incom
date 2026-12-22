@@ -91,13 +91,13 @@ const tokenBox =
   "transition-[background-color,color] duration-150 ease-out touch-manipulation hover:bg-transparent-hover " +
   "after:pointer-events-none after:absolute after:inset-x-[0.08em] after:bottom-0 after:-z-10 " +
   "after:transition-[background-color] after:duration-(--duration-recolor) after:ease-out " +
-  // Invisible hit area: 28px tall at marker size. 3px per side keeps a gap to the neighbouring line (29.92px pitch).
-  "before:absolute before:-inset-x-2.5 before:-inset-y-[3px] before:content-['']";
-// Paper's assumptions chip: a gray pill, 44px tall (36px on small screens), 12px side padding, text in the row's ink.
+  // Invisible hit area: 28px tall for a fine pointer (29.92px line pitch), 44px on touch, where the lines open up to match.
+  "before:absolute before:-inset-x-2.5 before:-inset-y-[3px] pointer-coarse:before:-inset-y-[11px] before:content-['']";
+// Paper's assumptions chip: a gray pill, 44px tall (36px on small screens with a fine pointer), 12px side padding, text in the row's ink.
 // It keeps the value's own colour for errors (no marker) so an invalid chip reads as danger without an outlook tint.
 const pillBox = (error?: string) =>
   cn(
-    "relative inline-flex h-9 items-center align-middle whitespace-nowrap rounded-full bg-component px-3 text-primary-foreground sm:h-11",
+    "relative inline-flex h-9 items-center align-middle whitespace-nowrap rounded-full bg-component px-3 text-primary-foreground pointer-coarse:h-11 sm:h-11",
     "transition-colors duration-150 ease-out touch-manipulation hover:bg-component-hover active:bg-component-active",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus",
     error && "bg-danger-subtle text-danger-foreground",
@@ -106,10 +106,10 @@ const focusSelf = "focus-visible:bg-transparent-hover focus-visible:outline-2 fo
 
 // Paper's three sentence sizes: the hero result sentence, the smaller assumptions paragraph, and the caption note.
 const variantClasses = {
-  hero: "text-[22px] leading-[1.36] font-semibold tracking-[-0.01em] sm:text-sentence sm:tracking-[-0.035em]",
-  assumptions: "text-[15px] leading-[1.5] font-semibold tracking-[-0.01em] text-secondary-foreground sm:text-title sm:leading-[1.4]",
-  // Touch only: a 24px line pitch leaves room for the 24px hit area of the inline values (the fine-pointer pitch stays as Paper draws it).
-  note: "text-caption leading-[19px] font-medium text-secondary-foreground pointer-coarse:leading-6",
+  hero: "text-[22px] leading-[1.36] font-semibold tracking-[-0.01em] sm:text-sentence sm:tracking-[-0.035em] pointer-coarse:leading-[2]",
+  assumptions: "text-[15px] leading-[1.5] font-semibold tracking-[-0.01em] text-secondary-foreground sm:text-title sm:leading-[1.4] pointer-coarse:leading-[48px]",
+  // Touch only: a 44px line pitch leaves room for the 44px hit area of the inline values (the fine-pointer pitch stays as Paper draws it).
+  note: "text-caption leading-[19px] font-medium text-secondary-foreground pointer-coarse:leading-[44px]",
 };
 
 type EditableSentenceProps = ComponentProps<"p"> & {
@@ -197,7 +197,7 @@ function EditableSentenceChoice({ label, value, onValueChange, variant = "marker
         // A select can't take a ::before, so its own box grows: padding plus a cancelling negative margin keeps the
         // layout and makes the whole box tappable. Touch gets 16px text: iOS zooms the page on focus of anything smaller.
         className={cn(
-          "cursor-pointer appearance-none bg-transparent ps-2.5 -ms-2.5 py-[2.5px] -my-[2.5px] pointer-coarse:py-1 pointer-coarse:-my-1 pe-[0.55em] text-current outline-none [field-sizing:content] pointer-coarse:text-[16px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus",
+          "cursor-pointer appearance-none bg-transparent ps-2.5 -ms-2.5 py-[2.5px] -my-[2.5px] pointer-coarse:py-3.5 pointer-coarse:-my-3.5 pe-[0.55em] text-current outline-none [field-sizing:content] pointer-coarse:text-[16px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus",
           className,
         )}
       >

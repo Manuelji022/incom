@@ -105,7 +105,7 @@ function Stepper({
           value={current}
           onChange={(event) => setCurrent(event.target.value)}
           onKeyDown={handleKeyDown}
-          className="min-w-[1ch] max-w-full bg-transparent text-center tabular-nums outline-none [field-sizing:content]"
+          className="min-w-[1ch] max-w-full self-stretch bg-transparent text-center tabular-nums outline-none [field-sizing:content]"
         />
         {suffix ? <span aria-hidden="true" className="text-[0.65em] text-secondary-foreground">{suffix}</span> : null}
       </div>

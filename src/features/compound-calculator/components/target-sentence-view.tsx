@@ -195,8 +195,8 @@ export function TargetSentenceView({ locale, text, targetText: t, values, errors
                 </EditableSentenceChoice>
               ),
               period: text.frequency[frequency],
-              // Same hit area as the projection page's note: 24px on touch without reaching the lines around it.
-              increase: value("contribution_plan.annual_increase_percent", text.fields.increase, { suffix: "%", className: "before:-inset-x-3 before:-inset-y-[2.5px] pointer-coarse:before:-inset-y-[5.5px]" }),
+              // Same hit area as the projection page's note: 44px on touch without reaching the lines around it.
+              increase: value("contribution_plan.annual_increase_percent", text.fields.increase, { suffix: "%", className: "before:-inset-x-3 before:-inset-y-[2.5px] pointer-coarse:before:-inset-y-[15.5px]" }),
             })}{" "}
             {renderTemplate(t.currencyNote, {
               currency: (
