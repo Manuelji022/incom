@@ -122,14 +122,13 @@ describe("projection sentence", () => {
     const sheet = screen.getByRole("dialog", { name: "Expected return" });
     fireEvent.click(within(sheet).getByRole("button", { name: "Next" }));
     expect(screen.queryByRole("dialog", { name: "Expected return" })).toBeNull();
+    fireEvent.click(within(screen.getByRole("dialog", { name: "Annual contribution increase" })).getByRole("button", { name: "Next" }));
     const next = screen.getByRole("dialog", { name: "Yearly fee" });
     expect(next).toBeTruthy();
     // Done replaces Next on the last value of the page.
     fireEvent.click(within(next).getByRole("button", { name: "Next" }));
     fireEvent.click(within(screen.getByRole("dialog", { name: "Expected inflation" })).getByRole("button", { name: "Next" }));
-    fireEvent.click(within(screen.getByRole("dialog", { name: "Outlook spread" })).getByRole("button", { name: "Next" }));
-    // The footnote's increase is the last editable value, so Next becomes Done there.
-    fireEvent.click(within(screen.getByRole("dialog", { name: "Annual contribution increase" })).getByRole("button", { name: "Done" }));
+    fireEvent.click(within(screen.getByRole("dialog", { name: "Outlook spread" })).getByRole("button", { name: "Done" }));
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 

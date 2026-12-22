@@ -74,7 +74,7 @@ export function TargetSentenceView({ locale, text, targetText: t, values, errors
   const typedYears = Number(values.duration_years);
   const typedYear = Number.isInteger(typedYears) && typedYears >= 1 && typedYears <= 100 ? startYear + typedYears : goalYear;
 
-  const value = (name: keyof typeof targetBounds, label: string, extra: { prefix?: string; suffix?: string; variant?: "pill"; className?: string } = {}) => (
+  const value = (name: keyof typeof targetBounds, label: string, extra: { prefix?: string; suffix?: string; variant?: "pill" } = {}) => (
     <EditableSentenceValue
       label={label}
       value={values[name]}
@@ -143,6 +143,16 @@ export function TargetSentenceView({ locale, text, targetText: t, values, errors
 
       <section className="mt-8 border-t border-border-default pt-4">
         <EditableSentence tone={outlook} messages={text.editing} variant="assumptions">
+          {renderTemplate(text.note, {
+            timing: (
+              <EditableSentenceChoice variant="pill" label={text.fields.timing} value={values["contribution_plan.timing"]} onValueChange={(next) => onValueChange("contribution_plan.timing", next)}>
+                <option value="beginning">{text.timing.beginning}</option>
+                <option value="end">{text.timing.end}</option>
+              </EditableSentenceChoice>
+            ),
+            period: text.frequency[frequency],
+            increase: value("contribution_plan.annual_increase_percent", text.fields.increase, { variant: "pill", suffix: "%" }),
+          })}{" "}
           {renderTemplate(t.assumptionsSentence, {
             fee: value("annual_fee_percent", text.fields.fee, { variant: "pill", suffix: "%" }),
             inflation: value("expected_annual_inflation_percent", text.fields.inflation, { variant: "pill", suffix: "%" }),
@@ -187,17 +197,6 @@ export function TargetSentenceView({ locale, text, targetText: t, values, errors
             {text.illustration}
           </p>
           <EditableSentence tone={outlook} messages={text.editing} variant="note">
-            {renderTemplate(text.note, {
-              timing: (
-                <EditableSentenceChoice label={text.fields.timing} value={values["contribution_plan.timing"]} onValueChange={(next) => onValueChange("contribution_plan.timing", next)}>
-                  <option value="beginning">{text.timing.beginning}</option>
-                  <option value="end">{text.timing.end}</option>
-                </EditableSentenceChoice>
-              ),
-              period: text.frequency[frequency],
-              // Same hit area as the projection page's note: 44px on touch without reaching the lines around it.
-              increase: value("contribution_plan.annual_increase_percent", text.fields.increase, { suffix: "%", className: "before:-inset-x-3 before:-inset-y-[2.5px] pointer-coarse:before:-inset-y-[15.5px]" }),
-            })}{" "}
             {renderTemplate(t.currencyNote, {
               currency: (
                 <EditableSentenceChoice label={text.fields.currency} value={currency} onValueChange={(next) => onValueChange("currency", next)}>
