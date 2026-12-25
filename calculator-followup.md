@@ -20,4 +20,4 @@ B2-10 copy and B2-5/6 target localization remain with the navigation worker; thi
 
 ## Commits
 
-- Follow-up commit SHA: pending.
+- Follow-up commit SHA: `f1e1cb2e59c3c1a68d77e720d385245299f09a22`.
