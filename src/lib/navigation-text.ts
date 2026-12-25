@@ -20,6 +20,8 @@ const navigationText = {
     balancingPreview: "{moves} transfers to get back on target",
     balancingPreviewOne: "{moves} transfer to get back on target",
     balancedPreview: "Already on target",
+    balancingSample: "Example",
+    balancingEmpty: "Add values and targets to review your allocation",
     current: "You are here",
   },
   es: {
@@ -40,6 +42,8 @@ const navigationText = {
     balancingPreview: "{moves} traspasos y vuelves a tu reparto",
     balancingPreviewOne: "{moves} traspaso y vuelves a tu reparto",
     balancedPreview: "Ya estás en tu reparto",
+    balancingSample: "Ejemplo",
+    balancingEmpty: "Añade valores y objetivos para revisar tu distribución",
     current: "Estás aquí",
   },
 } as const;
