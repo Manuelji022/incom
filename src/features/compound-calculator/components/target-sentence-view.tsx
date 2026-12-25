@@ -79,7 +79,7 @@ export function TargetSentenceView({ locale, text, targetText: t, values, errors
       label={label}
       value={values[name]}
       onValueChange={(next) => onValueChange(name, next)}
-      format={(raw) => groupDigits(locale, raw, name === "target_amount" || name === "initial_principal" ? 2 : 4)}
+      format={(raw) => groupDigits(locale, raw)}
       error={errors[name]}
       {...targetBounds[name]}
       {...extra}

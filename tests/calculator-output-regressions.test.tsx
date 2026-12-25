@@ -20,6 +20,13 @@ describe("calculator output regressions", () => {
     expect(screen.getByText("Year 2031").getAttribute("style")).toContain("left: 10%");
     expect(screen.getByText("Year 2046").getAttribute("style")).toContain("left: 40%");
   });
+  it("shows target and principal precision in the localized sentence without rounding", () => {
+    const result = structuredClone(fixture) as TargetResponse;
+    render(<TargetSentenceView locale="es" text={getDictionary("es").projection} targetText={getTargetText("es")} values={{ ...targetDefaults, target_amount: "12345.6789", initial_principal: "-0,0000" }} errors={{}} onValueChange={vi.fn()} result={result} stale={false} startYear={2026} />);
+    expect(document.body.textContent).toContain("12.345,6789");
+    expect(document.body.textContent).toContain("0 €");
+    expect(document.body.textContent).not.toContain("−0");
+  });
   it("displays exact target percentages and localized outlook rates", () => {
     const result = structuredClone(fixture) as TargetResponse;
     result.scenarios[1]!.annual_return_percent = "7.5";

@@ -45,11 +45,20 @@ describe("calculator regressions", () => {
     expect(validateTargetValues({ ...targetDefaults, target_amount: "500,000" }, { decimalInput: "invalid", scenarioRange: "invalid" })).toHaveProperty("target_amount");
     expect(validateProjectionValues({ ...projectionDefaults, annual_fee_percent: "0,08" }, messages)).toEqual({});
   });
-  it("accepts large cents and fractional percent inputs", () => {
+  it("accepts large cents and fractional percent inputs but rejects beyond the API's four-place contract", () => {
     expect(validateProjectionValues({ ...projectionDefaults, initial_principal: "894784.94", expected_annual_return_percent: "7.25", annual_fee_percent: "0.075", expected_annual_inflation_percent: "2.75", scenario_range_percentage_points: "1.25" }, messages)).toEqual({});
+    expect(validateProjectionValues({ ...projectionDefaults, annual_fee_percent: "0.07501" }, messages)).toHaveProperty("annual_fee_percent");
   });
   it("canonicalizes otherwise valid numeric syntax", () => {
     expect(parseProjectionValues({ ...projectionDefaults, initial_principal: "0040000", expected_annual_return_percent: "+.5" })).toMatchObject({ initial_principal: "40000", expected_annual_return_percent: "0.5" });
+    expect(parseProjectionValues({ ...projectionDefaults, initial_principal: "-0,0000", expected_annual_return_percent: "-0" })).toMatchObject({ initial_principal: "0", expected_annual_return_percent: "0" });
+  });
+  it("rejects percentage precision the upstream contract does not support", async () => {
+    vi.stubEnv("OLIVE_CAP_API_URL", "https://example.com");
+    const fetch = vi.fn(); vi.stubGlobal("fetch", fetch);
+    const response = await handleProjectionRequest(new Request("http://localhost", { method: "POST", body: JSON.stringify({ initial_principal: "10000", duration_years: 20, expected_annual_return_percent: "7.12345" }) }));
+    expect(response.status).toBe(400);
+    expect(fetch).not.toHaveBeenCalled();
   });
   it("rejects unknown and incorrectly typed proxy fields without forwarding", async () => {
     vi.stubEnv("OLIVE_CAP_API_URL", "https://example.com");

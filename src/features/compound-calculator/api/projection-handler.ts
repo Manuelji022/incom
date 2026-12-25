@@ -6,6 +6,7 @@ function parseInput(value: unknown): CompoundInterestProjectionInput | null {
   if (!isRecord(value) || typeof value.initial_principal !== "string" ||
       typeof value.duration_years !== "number" || typeof value.expected_annual_return_percent !== "string") return null;
   const money = /^(?:0|[1-9]\d*)(?:\.\d+)?$/;
+  // Matches the live API/OpenAPI percentage string schema (up to four fractional digits).
   const percent = /^-?(?:0|[1-9]\d*)(?:\.\d{1,4})?$/;
   const allowed = ["initial_principal", "duration_years", "expected_annual_return_percent", "recurring_contribution", "annual_fee_percent", "expected_annual_inflation_percent", "scenario_range_percentage_points"];
   if (Object.keys(value).some((key) => !allowed.includes(key)) || !money.test(value.initial_principal) || !percent.test(value.expected_annual_return_percent) || !Number.isInteger(value.duration_years)) return null;

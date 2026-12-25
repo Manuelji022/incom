@@ -27,8 +27,10 @@ describe("projection values", () => {
     expect(parseProjectionValues({ ...projectionDefaults, "recurring_contribution.amount": "0" })).not.toHaveProperty("recurring_contribution");
   });
 
-  it("reads a decimal comma without converting through a float", () => {
+  it("reads a decimal comma without converting through a float and canonicalizes signed zero", () => {
     expect(parseProjectionValues({ ...projectionDefaults, annual_fee_percent: "0,08" }).annual_fee_percent).toBe("0.08");
+    expect(parseProjectionValues({ ...projectionDefaults, annual_fee_percent: "-0,0000" }).annual_fee_percent).toBe("0");
+    expect(parseProjectionValues({ ...projectionDefaults, initial_principal: "-0" }).initial_principal).toBe("0");
   });
 
   it("accepts the defaults and fractional percentages but rejects values outside their bounds",  () => {
@@ -37,6 +39,7 @@ describe("projection values", () => {
     expect(validateProjectionValues({ ...projectionDefaults, duration_years: "2.5" }, messages)).toEqual({ duration_years: messages.decimalInput });
     expect(validateProjectionValues({ ...projectionDefaults, annual_fee_percent: "11" }, messages)).toEqual({ annual_fee_percent: messages.decimalInput });
     expect(validateProjectionValues({ ...projectionDefaults, annual_fee_percent: "0.005" }, messages)).toEqual({});
+    expect(validateProjectionValues({ ...projectionDefaults, annual_fee_percent: "0.07501" }, messages)).toHaveProperty("annual_fee_percent");
   });
 
   it("requires an initial amount when there are no contributions", () => {

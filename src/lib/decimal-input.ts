@@ -8,6 +8,7 @@ export function normalizeDecimalInput(value: string): string {
   const negative = decimal.startsWith("-");
   const [whole = "", fraction] = (negative ? decimal.slice(1) : decimal).split(".");
   const integer = whole.replace(/^0+(?=\d)/, "") || "0";
+  if (integer === "0" && (!fraction || /^0+$/.test(fraction))) return "0";
   return `${negative ? "-" : ""}${integer}${fraction ? `.${fraction}` : ""}`;
 }
 
