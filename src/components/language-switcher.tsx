@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Alert } from "@/components/primitives/alert";
 import { Button } from "@/components/primitives/button";
+import { peekProjectionSession, saveProjectionSession } from "@/features/compound-calculator/lib/projection-session";
 import { locales, type Locale } from "@/lib/locales";
 
 type LanguageSwitcherProps = {
@@ -26,14 +27,24 @@ export function LanguageSwitcher({ locale, label, onBeforeLanguageChange, submit
   const [handoffError, setHandoffError] = useState<"pending" | "storage" | null>(null);
 
   useEffect(() => {
-    if (!shouldFocusMain.current) return;
+    let handoff = false;
+    try {
+      handoff = sessionStorage.getItem("incom:language-focus") === locale;
+      if (handoff) sessionStorage.removeItem("incom:language-focus");
+    } catch { /* Focus still works without storage when the component survives. */ }
+    if (!shouldFocusMain.current && !handoff) return;
     shouldFocusMain.current = false;
     document.getElementById("main-content")?.focus();
-  }, [pathname]);
+  }, [pathname, locale]);
 
   function changeLanguage(nextLocale: Locale) {
     if (nextLocale === locale) return;
 
+    const previous = peekProjectionSession(locale);
+    if (previous && !saveProjectionSession({ ...previous, destination: nextLocale })) {
+      setHandoffError("storage");
+      return;
+    }
     const result = onBeforeLanguageChange(nextLocale);
     if (result.status !== "saved") {
       setHandoffError(result.status);
@@ -41,6 +52,7 @@ export function LanguageSwitcher({ locale, label, onBeforeLanguageChange, submit
     }
     setHandoffError(null);
     shouldFocusMain.current = true;
+    try { sessionStorage.setItem("incom:language-focus", nextLocale); } catch { /* Navigation still works without storage. */ }
     const secureAttribute = location.protocol === "https:" ? "; Secure" : "";
     document.cookie = `incom-locale=${nextLocale}; Path=/; Max-Age=31536000; SameSite=Lax${secureAttribute}`;
 

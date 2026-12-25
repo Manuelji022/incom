@@ -5,7 +5,7 @@ import { ProjectionScenarioView } from "@/features/compound-calculator/component
 import { getDictionary } from "@/lib/i18n";
 import { getTargetText } from "@/features/compound-calculator/lib/target-i18n";
 import { mockTarget } from "@/features/compound-calculator/lib/mock-target";
-import { targetSessionKey } from "@/features/compound-calculator/lib/target-session";
+import { readTargetSession, targetSessionKey } from "@/features/compound-calculator/lib/target-session";
 import fixture from "./fixtures/target-response.json";
 
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(window.location.search) }));
@@ -98,6 +98,16 @@ describe("target page", () => {
     expect(document.querySelectorAll("main#main-content")).toHaveLength(1);
     expect(sessionStorage.getItem("incom:calculator-mode:v1")).toBe(mode);
     await waitFor(() => expect(document.activeElement).toBe(document.getElementById("main-content")));
+  });
+
+  it("returns to projection when browser Back reaches the plain route", async () => {
+    window.history.replaceState(null, "", "/en?mode=target");
+    const view = mountParent();
+    await waitFor(() => expect(document.querySelector("main#main-content [data-slot='target-sentence-view']")).toBeTruthy());
+    window.history.replaceState(null, "", "/en");
+    fireEvent.popState(window);
+    view.rerender(parentView());
+    await waitFor(() => expect(document.querySelector("main#main-content [data-slot='projection-sentence-view']")).toBeTruthy());
   });
 
   it("keeps edits when switching calculators through menu URLs", async () => {
@@ -198,11 +208,11 @@ describe("target page", () => {
     vi.stubGlobal("fetch", mock); mount();
     edit(/^Target amount/, "50000");
     recalculate();
-    expect(await screen.findByText(/The target cannot be reached\./)).toBeTruthy();
-    expect(screen.getByText("Reduce the target.")).toBeTruthy();
+    expect(await screen.findByText(targetText.invalid)).toBeTruthy();
+    expect(screen.getByText(text.validationMessages.moneyInput)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: text.retry }));
     await waitFor(() => expect(figure()).toBe("€3,902"));
-    expect(screen.queryByText("Reduce the target.")).toBeNull();
+    expect(screen.queryByText(text.validationMessages.moneyInput)).toBeNull();
   });
 
   it.each(["500", "network", "malformed"])("uses a friendly generic error for %s", async (kind) => {
@@ -215,6 +225,68 @@ describe("target page", () => {
     recalculate();
     expect((await screen.findByRole("alert")).textContent).toContain(targetText.failed);
     expect(screen.queryByText(/private stack trace/)).toBeNull();
+  });
+
+  it("localizes rate limits and does not expose upstream English details in Spanish", async () => {
+    const es = getDictionary("es"); const targetEs = getTargetText("es");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(problem(429, "Private English detail")));
+    render(<TargetPlanner locale="es" text={es} targetText={targetEs} startYear={2026} />);
+    fireEvent.click(screen.getByRole("button", { name: /^Años/ }));
+    fireEvent.change(within(screen.getByRole("dialog")).getByRole("textbox"), { target: { value: "2" } });
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Listo" }));
+    fireEvent.click(screen.getByRole("button", { name: es.projection.pending.recalculate }));
+    expect((await screen.findByRole("alert")).textContent).toContain(targetEs.rateLimited);
+    expect(screen.queryByText(/Private English/)).toBeNull();
+  });
+
+  it("keeps post-calculation target drafts and currency when remounted", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(fixture)));
+    const view = mount();
+    edit(/^Years/, "2"); recalculate();
+    await waitFor(() => expect(figure()).toBe("€3,902"));
+    edit(/^Years/, "30"); pick(text.projection.fields.currency, "USD");
+    await waitFor(() => expect(JSON.parse(sessionStorage.getItem(targetSessionKey)!).values.currency).toBe("USD"));
+    view.unmount(); mount();
+    expect(await screen.findByRole("button", { name: "Years: 30" })).toBeTruthy();
+    expect(figure()).toBe("US$3,902");
+  });
+
+  it("persists a currency changed while a request is running", async () => {
+    let resolve!: (response: Response) => void;
+    vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>((done) => { resolve = done; })));
+    mount(); edit(/^Years/, "2"); recalculate();
+    pick(text.projection.fields.currency, "USD");
+    await act(async () => resolve(Response.json(fixture)));
+    await waitFor(() => expect(JSON.parse(sessionStorage.getItem(targetSessionKey)!).values.currency).toBe("USD"));
+  });
+
+  it("localizes target validation errors rather than displaying server reasons", async () => {
+    const es = getDictionary("es"); const targetEs = getTargetText("es");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(problem(422, "English detail", [{ field: "target_amount", reason: "English reason" }])));
+    render(<TargetPlanner locale="es" text={es} targetText={targetEs} startYear={2026} />);
+    fireEvent.click(screen.getByRole("button", { name: /^Años/ }));
+    fireEvent.change(within(screen.getByRole("dialog")).getByRole("textbox"), { target: { value: "2" } });
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Listo" }));
+    fireEvent.click(screen.getByRole("button", { name: es.projection.pending.recalculate }));
+    expect(await screen.findByText(targetEs.invalid)).toBeTruthy();
+    expect(screen.getByText(es.validationMessages.moneyInput)).toBeTruthy();
+    expect(screen.queryByText(/English/)).toBeNull();
+  });
+
+  it("normalizes unknown stored currencies", () => {
+    sessionStorage.setItem(targetSessionKey, JSON.stringify({ values: { currency: "XYZ" }, result: null, stale: false }));
+    expect(readTargetSession()?.values.currency).toBe("EUR");
+  });
+
+  it("moves focus to the target main while recalculating", async () => {
+    let resolve!: (response: Response) => void;
+    vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>((done) => { resolve = done; })));
+    mount(); edit(/^Years/, "2");
+    const button = screen.getByRole("button", { name: text.projection.pending.recalculate });
+    button.focus(); fireEvent.click(button);
+    expect(document.activeElement).toBe(document.querySelector("main"));
+    await act(async () => resolve(Response.json(fixture)));
+    expect(document.activeElement).toBe(document.querySelector("main"));
   });
 
   it("restores the last run in this tab, without submitting a restored draft", async () => {

@@ -111,7 +111,7 @@ export function NavigationMenu({ locale }: { locale: Locale }) {
           detail: t.balancingDetail,
           preview: (
             <BalancePreview
-              text={moves > 0 ? fill(moves === 1 ? t.balancingPreviewOne : t.balancingPreview, { moves }) : t.balancedPreview}
+              text={`${preview?.balancing.sample ? `${t.balancingSample}: ` : ""}${!preview?.balancing.available ? t.balancingEmpty : moves > 0 ? fill(preview?.balancing.complete ? (moves === 1 ? t.balancingPreviewOne : t.balancingPreview) : (moves === 1 ? t.balancingMovesOne : t.balancingMoves), { moves }) : preview?.balancing.onTarget ? t.balancedPreview : t.balancingEmpty}`}
               weights={preview?.balancing.weights ?? []}
             />
           ),

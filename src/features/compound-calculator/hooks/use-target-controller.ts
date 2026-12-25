@@ -8,10 +8,11 @@ import { targetDefaults, targetInputFromValues, validateTargetValues, type Targe
 import { readTargetSession, saveTargetSession } from "@/features/compound-calculator/lib/target-session";
 import type { TargetResponse } from "@/features/compound-calculator/types/compound-interest-target";
 
-type TargetMessages = { calculating: string; ready: string; invalid: string; failed: string; decimalInput: string; scenarioRange: string };
+type TargetMessages = { calculating: string; ready: string; invalid: string; failed: string; rateLimited: string; decimalInput: string; moneyInput: string; scenarioRange: string };
 
 /** Edits and restored drafts stay local until the user requests a calculation. */
 export function useTargetController(messages: TargetMessages) {
+  const [restored, setRestored] = useState(false);
   const [values, setValues] = useState<TargetFormValues>(targetDefaults);
   const [result, setResult] = useState<TargetResponse>(mockTarget);
   const [sample, setSample] = useState(true);
@@ -24,45 +25,54 @@ export function useTargetController(messages: TargetMessages) {
 
   useEffect(() => {
     const session = readTargetSession();
-    if (!session) return;
     queueMicrotask(() => {
+      if (!session) { setRestored(true); return; }
       setValues(session.values);
       if (session.result) {
         setResult(session.result);
         setSample(false);
       }
       setStale(session.stale);
+      setRestored(true);
     });
   }, []);
 
+  useEffect(() => {
+    if (restored && !sample) saveTargetSession({ values, result, stale });
+  }, [restored, sample, values, result, stale]);
+
   const calculate = async () => {
-    if (!stale || submitting) return;
+    if (!stale || submitting) return "busy" as const;
     const id = ++latest.current;
     const invalid = validateTargetValues(values, messages);
+    for (const field of ["target_amount", "initial_principal"] as const) {
+      if (invalid[field]) invalid[field] = messages.moneyInput;
+    }
     setErrors(invalid);
     setFailure("");
     if (Object.keys(invalid).length > 0) {
       setStatus(messages.invalid);
-      return;
+      return "invalid" as const;
     }
     setSubmitting(true);
     setStatus(messages.calculating);
     try {
       const next = await fetchTarget(targetInputFromValues(values));
-      if (id !== latest.current) return;
+      if (id !== latest.current) return "busy" as const;
       setResult(next);
       setSample(false);
       setStale(false);
       setStatus(messages.ready);
-      saveTargetSession({ values, result: next, stale: false });
+
     } catch (error) {
-      if (id !== latest.current) return;
+      if (id !== latest.current) return "busy" as const;
       const problem = error instanceof TargetApiError ? error.problem : null;
-      setFailure(problem && (problem.status === 400 || problem.status === 422) ? problem.detail : messages.failed);
+      setFailure(problem?.status === 429 ? messages.rateLimited : problem && (problem.status === 400 || problem.status === 422) ? messages.invalid : messages.failed);
       setStatus("");
-      if (problem) setErrors(Object.fromEntries(problem.errors.map(({ field, reason }) => [field, reason])));
+      if (problem && (problem.status === 400 || problem.status === 422)) setErrors(Object.fromEntries(problem.errors.map(({ field }) => [field, field === "scenario_range_percentage_points" ? messages.scenarioRange : field === "target_amount" || field === "initial_principal" ? messages.moneyInput : messages.decimalInput])));
     }
     setSubmitting(false);
+    return "done" as const;
   };
 
   const updateValue = (name: TargetFieldName, value: string) => {

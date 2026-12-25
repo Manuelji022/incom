@@ -371,7 +371,7 @@ function StepperCard({
     };
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as Element;
-      if (!ref.current?.contains(target) && !target.closest?.("[aria-haspopup=dialog]")) onClose();
+      if (!ref.current?.contains(target) && !document.getElementById(anchorId)?.contains(target)) onClose();
     };
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onPointerDown);
@@ -379,7 +379,7 @@ function StepperCard({
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onPointerDown);
     };
-  }, [onClose]);
+  }, [onClose, anchorId]);
 
   const primary = coarse && onNext ? { label: nextLabel, action: onNext } : { label: doneLabel, action: onClose };
   const placement = coarse

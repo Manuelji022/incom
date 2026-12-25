@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ProjectionScenarioView } from "@/features/compound-calculator/components/projection-scenario-view";
@@ -60,6 +60,23 @@ describe("projection when the API is unavailable", () => {
     fireEvent.click(retry);
     await waitFor(() => expect(screen.queryByRole("button", { name: text.retry })).toBeNull());
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("preserves the error reason after an edit during a failed request and keeps retry focus", async () => {
+    setPointer(false); const text = getDictionary("en");
+    let reject!: (error: Error) => void;
+    const fetchMock = vi.fn().mockImplementationOnce(() => new Promise((_resolve, fail) => { reject = fail; })).mockImplementationOnce(() => new Promise(() => {}));
+    vi.stubGlobal("fetch", fetchMock); renderCalculator("en");
+    const frequency = screen.getByRole("combobox", { name: text.projection.fields.frequency });
+    fireEvent.change(frequency, { target: { value: "quarterly" } });
+    fireEvent.click(screen.getByRole("button", { name: text.projection.pending.recalculate }));
+    fireEvent.change(frequency, { target: { value: "annual" } });
+    await act(async () => reject(new Error("network")));
+    const retry = await screen.findByRole("button", { name: text.retry });
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 400)); });
+    expect(retry.closest('[role="alert"]')?.textContent).toContain(text.unavailable);
+    retry.focus(); fireEvent.click(retry);
+    expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1 }));
   });
 
   it("mounts the error banner right away even when animation frames are paused", async () => {

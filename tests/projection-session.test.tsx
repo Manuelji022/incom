@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ProjectionScenarioView } from "@/features/compound-calculator/components/projection-scenario-view";
 import { mockProjection } from "@/features/compound-calculator/lib/mock-projection";
-import { parseProjectionSession } from "@/features/compound-calculator/lib/projection-session";
+import { parseProjectionSession, peekProjectionSession, saveProjectionSession } from "@/features/compound-calculator/lib/projection-session";
 import { getTargetText } from "@/features/compound-calculator/lib/target-i18n";
 import { getDictionary } from "@/lib/i18n";
 
@@ -82,4 +82,13 @@ describe("projection session", () => {
     expect(window.sessionStorage.getItem(storageKey)).not.toBeNull();
     expect(fetch).not.toHaveBeenCalled();
   });
+});
+
+it("keeps locale sessions separate and rejects a mismatched destination", () => {
+  const saved = { destination: "en" as const, values: {}, projection: mockProjection, sample: false, selectedName: "expected" as const, currency: "EUR" as const, stale: false, sidebarCollapsed: false };
+  expect(saveProjectionSession(saved)).toBe(true);
+  expect(peekProjectionSession("es")).toBeNull();
+  expect(saveProjectionSession({ ...saved, destination: "es" })).toBe(true);
+  expect(peekProjectionSession("en")?.destination).toBe("en");
+  expect(peekProjectionSession("es")?.destination).toBe("es");
 });

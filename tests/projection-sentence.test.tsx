@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ProjectionSentenceView } from "@/features/compound-calculator/components/projection-sentence-view";
@@ -172,4 +173,17 @@ describe("projection sentence", () => {
     expect(order.indexOf("Starting amount: 40,000")).toBeLessThan(order.indexOf("Expected return: 8%"));
     expect(order.indexOf("Expected return: 8%")).toBeLessThan(order.indexOf("Yearly fee: 0.05%"));
   });
+});
+
+it("opens only one value card across sentences and closes it with Escape", async () => {
+  setPointer(false); const user = userEvent.setup(); renderView();
+  await user.click(screen.getByRole("button", { name: /^Starting amount:/ }));
+  expect(screen.getAllByRole("dialog")).toHaveLength(1);
+  await user.click(screen.getByRole("button", { name: /^Outlook spread:/ }));
+  expect(screen.getAllByRole("dialog")).toHaveLength(1);
+  expect(screen.getByRole("dialog").textContent).toContain("Outlook spread");
+  await user.tab(); await user.tab();
+  expect(screen.getByRole("dialog").contains(document.activeElement)).toBe(true);
+  await user.keyboard("{Escape}");
+  expect(screen.queryByRole("dialog")).toBeNull();
 });
