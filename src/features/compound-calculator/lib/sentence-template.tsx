@@ -1,5 +1,5 @@
 import { getIntlLocale, type Locale } from "@/lib/locales";
-import { normalizeDecimalInput } from "@/features/compound-calculator/lib/decimal-input";
+import { normalizeDecimalInput } from "@/lib/decimal-input";
 
 /** Digits grouped for the locale, without the currency symbol; the symbol is the sentence's prefix. */
 export function groupDigits(locale: Locale, raw: string, maximumFractionDigits = 2) {
