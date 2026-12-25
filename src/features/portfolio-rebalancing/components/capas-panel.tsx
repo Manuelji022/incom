@@ -39,7 +39,7 @@ export function CapasPanel({ rows, currentCents, transferCount, copy, fmt }: Cap
   const after = layersFor(rows, "after");
   const todayTone = toneClasses(today.map((layer) => layer.weight));
   const afterTone = toneClasses(after.map((layer) => layer.weight));
-  // The jar stacks the largest weight at the bottom, so list the layers from top to bottom in reverse.
+  // Keep the same fund order in both jars for comparison.
   const jarOrder = (layers: Layer[]) => [...layers].reverse();
   const amount = fmt.money(currentCents);
 
@@ -48,14 +48,14 @@ export function CapasPanel({ rows, currentCents, transferCount, copy, fmt }: Cap
       <h2 id="portfolio-capas-title" className="sr-only">{copy.capas}</h2>
 
       {/* Desktop: two jars side by side. */}
-      <div className="hidden items-center justify-center gap-8 p-10 md:flex">
+      <div className="hidden items-center justify-center gap-8 p-10 lg:flex">
         <Jar label={copy.today} amount={amount} layers={jarOrder(today)} tone={todayTone} fmt={fmt} />
         <Jar label={copy.after} amount={amount} layers={jarOrder(after)} tone={afterTone} fmt={fmt} />
       </div>
 
       {/* Mobile: two horizontal bars with the same weights. */}
       <div className="flex flex-col gap-4 p-5 lg:hidden">
-        <p className="text-sm/5 font-medium text-pretty">{fmt.fill(copy.capasHint, { count: transferCount, transferWord: fmt.transferWord(transferCount) })}</p>
+        {transferCount > 0 && rows.reduce((sum, row) => sum + row.targetBps, 0) === 10_000 ? <p className="text-sm/5 font-medium text-pretty">{fmt.fill(copy.capasHint, { count: transferCount, transferWord: fmt.transferWord(transferCount) })}</p> : null}
         <Bar label={copy.today} layers={today} tone={todayTone} fmt={fmt} />
         <Bar label={copy.after} layers={after} tone={afterTone} fmt={fmt} />
       </div>

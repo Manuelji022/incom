@@ -9,12 +9,13 @@ import { Button } from "@/components/primitives/button";
 import { DecimalInput } from "@/components/primitives/decimal-input";
 import { Input } from "@/components/primitives/input";
 import { TableCellInput, TableEmpty } from "@/components/primitives/table";
+import type { getDictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/locales";
 import {
   calculatePortfolio,
   calculateTransfers,
   SAMPLE_FUNDS,
-  formatHundredthsForInput,
+  formatCentsForInput,
   loadPortfolioState,
   parseMoneyToCents,
   parseTargetToBps,
@@ -24,7 +25,7 @@ import {
   type PortfolioMode,
   type PortfolioRow,
 } from "../lib/portfolio";
-import { createPortfolioFormat, type PortfolioCopy } from "./portfolio-format";
+import { createPortfolioFormat } from "./portfolio-format";
 import { CapasPanel } from "./capas-panel";
 import { DeleteFundDialog } from "./delete-fund-dialog";
 import { FundDeck } from "./fund-deck";
@@ -32,6 +33,8 @@ import { FundsTable, type EditableField, type EditableLayout } from "./funds-tab
 import { RebalancePlan } from "./rebalance-plan";
 import { ValueSheet } from "./value-sheet";
 import { WealthHeader } from "./wealth-header";
+
+type Copy = ReturnType<typeof getDictionary>["portfolio"];
 
 type Draft = { value: string; error?: string };
 type AddDraft = { code: string; name: string; invested: string; current: string; target: string };
@@ -41,11 +44,13 @@ function newId() {
   return globalThis.crypto?.randomUUID?.() ?? `fund-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
-export function PortfolioTracker({ locale, copy, languageLabel, themeLabel, footerLabel }: { locale: Locale; copy: PortfolioCopy; languageLabel: string; themeLabel: string; footerLabel: string }) {
+export function PortfolioTracker({ locale, copy, languageLabel, themeLabel, footerLabel }: { locale: Locale; copy: Copy; languageLabel: string; themeLabel: string; footerLabel: string }) {
   const [funds, setFunds] = useState<PortfolioFund[]>(SAMPLE_FUNDS);
   const [mode, setMode] = useState<PortfolioMode>("sample");
   const [loaded, setLoaded] = useState(false);
   const [storageUnavailable, setStorageUnavailable] = useState(false);
+  const [invalidStorage, setInvalidStorage] = useState(false);
+  const storageBlocked = useRef(false);
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [addDraft, setAddDraft] = useState<AddDraft>(emptyAdd);
   const [addErrors, setAddErrors] = useState<Partial<Record<keyof AddDraft, string>>>({});
@@ -70,8 +75,15 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel, foot
     void Promise.resolve().then(() => {
       if (!active) return;
       try {
-        const current = loadPortfolioState(window.localStorage.getItem(PORTFOLIO_STORAGE_KEY));
-        const legacy = current === null ? loadPortfolioState(window.localStorage.getItem(LEGACY_PORTFOLIO_STORAGE_KEY)) : null;
+        const raw = window.localStorage.getItem(PORTFOLIO_STORAGE_KEY);
+        const current = loadPortfolioState(raw);
+        const legacyRaw = raw === null ? window.localStorage.getItem(LEGACY_PORTFOLIO_STORAGE_KEY) : null;
+        const legacy = loadPortfolioState(legacyRaw);
+        if ((raw !== null && current === null) || (legacyRaw !== null && legacy === null)) {
+          storageBlocked.current = true;
+          setInvalidStorage(true);
+          setStorageUnavailable(true);
+        }
         const stored = current ?? legacy;
         if (stored !== null) {
           setMode(stored.mode);
@@ -86,7 +98,7 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel, foot
   }, []);
 
   useEffect(() => {
-    if (!loaded) return;
+    if (!loaded || storageBlocked.current) return;
     try {
       window.localStorage.setItem(PORTFOLIO_STORAGE_KEY, JSON.stringify({ version: 2, mode, funds }));
     } catch {
@@ -106,7 +118,9 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel, foot
     const key = `${fund.id}:${field}`;
     const draft = drafts[key];
     if (draft) return draft.value;
-    return field === "code" || field === "name" ? fund[field] : formatHundredthsForInput(fund[field]);
+    if (field === "investedCents" || field === "currentCents") return formatCentsForInput(fund[field], locale);
+    if (field === "targetBps") return (fund.targetBps / 100).toFixed(2).replace(".", locale === "es" ? "," : ".");
+    return fund[field];
   }
 
   function startDraft(fund: PortfolioFund, field: EditableField) {
@@ -138,6 +152,7 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel, foot
       return;
     }
     const committedValue = field === "code" ? String(value).toUpperCase() : value;
+    if (field === "code" && committedValue && deleted?.code.trim().toUpperCase() === committedValue) setDeleted(null);
     setFunds((current) => current.map((item) => item.id === fund.id ? { ...item, [field]: committedValue } : item));
     setDrafts((current) => { const next = { ...current }; delete next[key]; return next; });
   }
@@ -172,7 +187,7 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel, foot
         onBlur={(event) => { if (event.currentTarget.dataset.skipCommit) { delete event.currentTarget.dataset.skipCommit; return; } commitDraft(row, field); }}
         onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); commitDraft(row, field); event.currentTarget.dataset.skipCommit = "true"; event.currentTarget.blur(); } if (event.key === "Escape") { event.preventDefault(); cancelDraft(row, field); event.currentTarget.dataset.skipCommit = "true"; event.currentTarget.blur(); } }}
       />
-      {draft?.error ? <FieldError id={errorId} className="mt-1 max-w-48 text-start whitespace-normal">{draft.error}</FieldError> : null}
+      {draft?.error ? <FieldError id={errorId} variant="compact" className="mt-1 max-w-48 text-start whitespace-normal">{draft.error}</FieldError> : null}
     </>;
   }
 
@@ -251,6 +266,7 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel, foot
       return;
     }
     const newFund = { id: newId(), code, name, investedCents, currentCents, targetBps };
+    if (code && deleted?.code.trim().toUpperCase() === code) setDeleted(null);
     if (mode === "sample") setFunds([newFund]);
     else setFunds((current) => [...current, newFund]);
     setMode("custom");
@@ -281,7 +297,7 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel, foot
       <div className="flex flex-wrap items-center gap-2">
         <Button ref={addTriggerRef} aria-expanded={showAdd} aria-controls={showAdd ? "portfolio-add-form" : undefined} onClick={() => { setShowAdd((value) => !value); setAddErrors({}); setAddErrorAnnouncement(""); }} variant="outline">{copy.addFund}</Button>
         {mode === "custom" && funds.length === 0 ? <Button onClick={() => { setFunds(SAMPLE_FUNDS); setMode("sample"); setDeleted(null); }} variant="secondary">{copy.loadDemo}</Button> : null}
-        <span role="status" aria-live="polite" className="text-sm text-danger-foreground empty:hidden">{storageUnavailable ? copy.storageUnavailable : ""}</span>
+        <span role="status" aria-live="polite" className="text-sm text-danger-foreground empty:hidden">{storageUnavailable ? invalidStorage ? (locale === "es" ? "No se pudo leer la cartera guardada; los cambios no se guardarán. Descarga una copia de seguridad antes de salir." : "The saved portfolio could not be read; changes will not be saved. Download a backup before leaving.") : copy.storageUnavailable : ""}</span>
         {storageUnavailable ? <Button onClick={downloadPortfolioBackup} size="xs" variant="outline" className="relative before:absolute before:-inset-2.25 before:content-[''] lg:before:-inset-1.75">{copy.downloadBackup}</Button> : null}
       </div>
 
@@ -319,9 +335,12 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel, foot
             transferCount={transfers.length}
             copy={copy}
             fmt={fmt}
+            label={copy.tableLabel}
+            caption={copy.tableCaption}
             editing={editing}
             renderInput={renderInput}
             renderDelete={renderDelete}
+            deviationHelp={copy.ppHelp}
           />
         </div>
 
@@ -364,7 +383,7 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel, foot
         {!allocationComplete ? <p className="order-7 text-sm tabular-nums text-warning-foreground">{fmt.fill(copy.allocationIncomplete, { amount: fmt.exact(remainder), direction: differenceDirection })}</p> : null}
       </>}
 
-      {deleted ? <p role="status" className="flex items-center gap-2 text-sm">{fundLabel(deleted)} <Button ref={undoDeleteRef} onClick={() => { setFunds((current) => [...current, deleted]); setDeleted(null); }} size="xs" variant="outline" className="relative before:absolute before:-inset-2.25 before:content-[''] lg:before:-inset-1.75">{copy.undo}</Button></p> : null}
+      {deleted ? <p role="status" className="flex items-center gap-2 text-sm">{fundLabel(deleted)} <Button ref={undoDeleteRef} onClick={() => { setFunds((current) => current.some((fund) => fund.id === deleted.id || (deleted.code.trim() && fund.code.trim().toUpperCase() === deleted.code.trim().toUpperCase())) ? current : [...current, deleted]); setDeleted(null); }} size="xs" variant="outline" className="relative before:absolute before:-inset-2.25 before:content-[''] lg:before:-inset-1.75">{copy.undo}</Button></p> : null}
     </main>
     <Footer label={footerLabel} />
   </PageShell>;

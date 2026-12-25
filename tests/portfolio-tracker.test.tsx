@@ -3,7 +3,7 @@ import { cleanup, render, screen, waitFor, within } from "@testing-library/react
 import userEvent from "@testing-library/user-event";
 import { PortfolioTracker } from "@/features/portfolio-rebalancing/components/portfolio-tracker";
 import { getDictionary } from "@/lib/i18n";
-import { PORTFOLIO_STORAGE_KEY } from "@/features/portfolio-rebalancing/lib/portfolio";
+import { LEGACY_PORTFOLIO_STORAGE_KEY, PORTFOLIO_STORAGE_KEY } from "@/features/portfolio-rebalancing/lib/portfolio";
 
 vi.mock("@/components/header", () => ({ Header: () => <header>INCOM</header> }));
 vi.mock("@/components/footer", () => ({ Footer: () => <footer>Footer</footer> }));
@@ -289,6 +289,110 @@ describe("portfolio tracker interactions", () => {
     await user.click(screen.getAllByRole("button", { name: "Añadir fondo" }).at(-1)!);
     expect(screen.getByText("Introduce un objetivo entre 0 % y 100 %, con hasta dos decimales.")).toBeTruthy();
     expect(screen.getAllByRole("textbox", { name: "Código del fondo (opcional)" })[0]!.getAttribute("aria-invalid")).toBeNull();
+  });
+
+  it("does not overwrite malformed stored data on load or edits", async () => {
+    const raw = "{bad json";
+    localStorage.setItem(PORTFOLIO_STORAGE_KEY, raw);
+    const user = userEvent.setup();
+    renderTracker();
+    await screen.findByText(/adding your first fund replaces these three examples/i);
+    await addFund(user);
+    expect(localStorage.getItem(PORTFOLIO_STORAGE_KEY)).toBe(raw);
+    expect(screen.getByText(/saved portfolio could not be read/i)).toBeTruthy();
+  });
+
+  it("does not convert an unchanged sample when advancing the value sheet", async () => {
+    const user = userEvent.setup();
+    renderTracker();
+    await screen.findByRole("row", { name: /MOCK-GLOBAL/ });
+    await user.click(screen.getByRole("button", { name: "Update values" }));
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Next" }));
+    expect(JSON.parse(localStorage.getItem(PORTFOLIO_STORAGE_KEY)!).mode).toBe("sample");
+  });
+
+  it("accepts decimal commas in the value sheet", async () => {
+    const user = userEvent.setup();
+    renderTracker();
+    await screen.findByRole("row", { name: /MOCK-GLOBAL/ });
+    await user.click(screen.getByRole("button", { name: "Update values" }));
+    const dialog = screen.getByRole("dialog");
+    const input = within(dialog).getByRole("textbox", { name: "Value today" });
+    await user.clear(input);
+    await user.type(input, "1234,56");
+    await user.click(within(dialog).getByRole("button", { name: "Next" }));
+    await waitFor(() => expect(JSON.parse(localStorage.getItem(PORTFOLIO_STORAGE_KEY)!).funds[0].currentCents).toBe(123456));
+  });
+
+  it("migrates a valid legacy v1 key without losing funds", async () => {
+    const fund = { id: "legacy", code: "OLD", name: "Legacy fund", investedCents: 0, currentCents: 12345, targetBps: 10000 };
+    localStorage.setItem(LEGACY_PORTFOLIO_STORAGE_KEY, JSON.stringify({ version: 1, funds: [fund] }));
+    renderTracker();
+    await screen.findByRole("row", { name: /Legacy fund/ });
+    await waitFor(() => expect(JSON.parse(localStorage.getItem(PORTFOLIO_STORAGE_KEY)!)).toMatchObject({ version: 2, mode: "custom", funds: [fund] }));
+  });
+
+  it("does not offer undo after the deleted code is re-added", async () => {
+    const user = userEvent.setup();
+    renderTracker();
+    await screen.findByRole("row", { name: /MOCK-GLOBAL/ });
+    await addFund(user, { code: "ALPHA", name: "Old fund" });
+    await user.click(screen.getAllByRole("button", { name: "Delete ALPHA" })[0]!);
+    await user.click(screen.getByRole("button", { name: "Delete", exact: true }));
+    await addFund(user, { code: "ALPHA", name: "New fund" });
+    expect(screen.queryByRole("button", { name: "Undo delete" })).toBeNull();
+    await waitFor(() => expect(JSON.parse(localStorage.getItem(PORTFOLIO_STORAGE_KEY)!).funds).toHaveLength(1));
+    cleanup();
+    renderTracker();
+    expect(await screen.findByRole("row", { name: /New fund/ })).toBeTruthy();
+  });
+
+  it("reports invalid card target without saving partial typing", async () => {
+    const user = userEvent.setup();
+    renderTracker();
+    await screen.findByRole("row", { name: /MOCK-GLOBAL/ });
+    const card = screen.getByRole("article", { name: /Northstar Global Equity/ });
+    const target = within(card).getByRole("textbox", { name: "Target" });
+    await user.clear(target);
+    await user.type(target, "150");
+    await user.tab();
+    expect(target.getAttribute("aria-invalid")).toBe("true");
+    expect(within(card).getByRole("alert").textContent).toBe(getDictionary("en").portfolio.targetRequired);
+    expect(JSON.parse(localStorage.getItem(PORTFOLIO_STORAGE_KEY)!).funds[0].targetBps).toBe(5500);
+  });
+
+  it("announces a value sheet validation error", async () => {
+    const user = userEvent.setup();
+    renderTracker();
+    await screen.findByRole("row", { name: /MOCK-GLOBAL/ });
+    await user.click(screen.getByRole("button", { name: "Update values" }));
+    const dialog = screen.getByRole("dialog");
+    await user.clear(within(dialog).getByRole("textbox", { name: "Value today" }));
+    await user.click(within(dialog).getByRole("button", { name: "Next" }));
+    expect(within(dialog).getByRole("alert").textContent).toBe(getDictionary("en").portfolio.moneyRequired);
+  });
+
+  it("does not claim an incomplete or zero-value portfolio is on target", async () => {
+    const fund = { id: "a", code: "A", name: "A", investedCents: 10000, currentCents: 10000, targetBps: 5000 };
+    localStorage.setItem(PORTFOLIO_STORAGE_KEY, JSON.stringify({ version: 2, mode: "custom", funds: [fund] }));
+    const view = renderTracker();
+    await screen.findByText(/Allocation incomplete/);
+    expect(screen.queryByText(/every fund is on target/)).toBeNull();
+    expect(screen.queryByText(/^0 transfers and/)).toBeNull();
+    view.unmount();
+    localStorage.setItem(PORTFOLIO_STORAGE_KEY, JSON.stringify({ version: 2, mode: "custom", funds: [{ ...fund, currentCents: 0, targetBps: 10000 }] }));
+    renderTracker();
+    await screen.findByRole("row", { name: / A / });
+    expect(screen.queryByText(/every fund is on target/)).toBeNull();
+    expect(screen.queryAllByText("On target")).toHaveLength(0);
+  });
+
+  it("uses decimal commas in Spanish editor initial values", async () => {
+    const user = userEvent.setup();
+    render(<PortfolioTracker locale="es" copy={getDictionary("es").portfolio} languageLabel="Idioma" themeLabel="Tema" footerLabel="Pie" />);
+    await screen.findByRole("row", { name: /MOCK-GLOBAL/ });
+    await user.click(screen.getByRole("button", { name: "Actualizar valores" }));
+    expect((within(screen.getByRole("dialog")).getByRole("textbox") as HTMLInputElement).value).toBe("14800,00");
   });
 
   it("ignores malformed storage instead of crashing", async () => {

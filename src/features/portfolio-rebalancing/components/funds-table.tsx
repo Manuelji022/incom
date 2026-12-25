@@ -138,7 +138,7 @@ export function FundsTable({ rows, totals, transferCount, copy, fmt, editing, re
           <TableCell align="end" tabular>{totals.currentCents > 0 ? fmt.percent(100) : "—"}</TableCell>
           <TableCell align="end" tabular tone={allocationComplete ? "default" : "warning"}>{fmt.targetPercent(totals.targetBps)}</TableCell>
           <TableCell align="end" tabular>—</TableCell>
-          <TableCell align="end" tabular>{transferCount > 0 ? fmt.fill("{count} {word}", { count: transferCount, word: fmt.transferWord(transferCount) }) : copy.onTarget}</TableCell>
+          <TableCell align="end" tabular>{transferCount > 0 ? fmt.fill("{count} {word}", { count: transferCount, word: fmt.transferWord(transferCount) }) : allocationComplete && rows.length > 0 && rows.every((row) => row.status === "balanced") ? copy.onTarget : "—"}</TableCell>
           {editing ? <TableCell /> : null}
         </TableRow>
       </TableFooter>

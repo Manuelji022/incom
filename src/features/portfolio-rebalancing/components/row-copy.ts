@@ -13,7 +13,8 @@ export function deviationLabel(row: PortfolioRow, fmt: PortfolioFormat, copy: Po
 /** The "Qué hacer" column: the euro amount to receive (underweight) or give (overweight). */
 export function actionLabel(row: PortfolioRow, fmt: PortfolioFormat, copy: PortfolioCopy) {
   const cents = row.differenceCents ?? 0;
-  if (cents === 0 || row.differenceCents === null) return { text: copy.onTarget, tone: "text-tertiary-foreground" };
+  if (row.status === "unavailable") return { text: "—", tone: "text-tertiary-foreground" };
+  if (row.status === "balanced") return { text: copy.onTarget, tone: "text-tertiary-foreground" };
   if (cents < 0) return { text: fmt.fill(copy.receives, { amount: fmt.money(-cents) }), tone: "font-semibold text-danger-solid" };
   return { text: fmt.fill(copy.gives, { amount: fmt.money(cents) }), tone: "font-semibold text-primary-foreground" };
 }
