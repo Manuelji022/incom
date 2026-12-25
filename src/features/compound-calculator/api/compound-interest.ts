@@ -10,7 +10,7 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isMoney(value: unknown): value is string {
-  return typeof value === "string" && Number.isFinite(Number(value));
+  return typeof value === "string" && /^-?\d+(?:\.\d+)?$/.test(value) && Number.isFinite(Number(value));
 }
 
 function parsePoint(value: unknown): ProjectionPoint | null {

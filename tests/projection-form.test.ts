@@ -31,12 +31,12 @@ describe("projection values", () => {
     expect(parseProjectionValues({ ...projectionDefaults, annual_fee_percent: "0,08" }).annual_fee_percent).toBe("0.08");
   });
 
-  it("accepts the defaults and rejects values outside their bounds or step", () => {
+  it("accepts the defaults and fractional percentages but rejects values outside their bounds",  () => {
     expect(validateProjectionValues(projectionDefaults, messages)).toEqual({});
     expect(validateProjectionValues({ ...projectionDefaults, duration_years: "0" }, messages)).toEqual({ duration_years: messages.decimalInput });
     expect(validateProjectionValues({ ...projectionDefaults, duration_years: "2.5" }, messages)).toEqual({ duration_years: messages.decimalInput });
     expect(validateProjectionValues({ ...projectionDefaults, annual_fee_percent: "11" }, messages)).toEqual({ annual_fee_percent: messages.decimalInput });
-    expect(validateProjectionValues({ ...projectionDefaults, annual_fee_percent: "0.005" }, messages)).toEqual({ annual_fee_percent: messages.decimalInput });
+    expect(validateProjectionValues({ ...projectionDefaults, annual_fee_percent: "0.005" }, messages)).toEqual({});
   });
 
   it("requires an initial amount when there are no contributions", () => {

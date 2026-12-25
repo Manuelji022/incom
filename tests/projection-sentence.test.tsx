@@ -91,6 +91,21 @@ describe("projection sentence", () => {
     expect(document.body.textContent).toContain("for every $1");
   });
 
+  it("uses the selected currency in the million milestone and shows fractional fee share", () => {
+    setPointer(false);
+    renderView({ values: { currency: "USD" } });
+    expect(screen.getByText("Passes $1m")).toBeTruthy();
+    expect(document.body.textContent).toContain("0.4% of the final balance");
+  });
+
+  it("steps starting money by useful whole units", () => {
+    setPointer(false);
+    const { onValueChange } = renderView();
+    fireEvent.click(screen.getByRole("button", { name: "Starting amount: 40,000" }));
+    fireEvent.click(within(screen.getByRole("dialog", { name: "Starting amount" })).getByRole("button", { name: "Increase starting amount" }));
+    expect(onValueChange).toHaveBeenCalledWith("initial_principal", "41000");
+  });
+
   it("shows the selected outlook's figure and changes it with the picker", () => {
     setPointer(false);
     renderView();

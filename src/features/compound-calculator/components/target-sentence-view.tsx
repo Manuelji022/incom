@@ -66,7 +66,6 @@ export function TargetSentenceView({ locale, text, targetText: t, values, errors
   const symbol = getCurrencySymbol(currency);
   const symbolFirst = getCurrencyFormatter(locale, currency).formatToParts(1).findIndex((part) => part.type === "currency") === 0;
   const amountAffixes = symbolFirst ? { prefix: symbol } : { suffix: `\u00a0${symbol}` };
-  const format = (raw: string) => groupDigits(locale, raw);
 
   const frequency = frequencies.find((key) => key === values["contribution_plan.frequency"]) ?? "monthly";
   // The picker labels calculated amounts, so it uses the frequency they were calculated for.
@@ -80,7 +79,7 @@ export function TargetSentenceView({ locale, text, targetText: t, values, errors
       label={label}
       value={values[name]}
       onValueChange={(next) => onValueChange(name, next)}
-      format={format}
+      format={(raw) => groupDigits(locale, raw, name === "target_amount" || name === "initial_principal" ? 2 : 4)}
       error={errors[name]}
       {...targetBounds[name]}
       {...extra}
@@ -172,7 +171,7 @@ export function TargetSentenceView({ locale, text, targetText: t, values, errors
         <OutlookPicker label={text.outlook.label} value={outlook} onValueChange={setOutlook} className="min-w-0">
           {result.scenarios.map((item) => (
             <OutlookOption key={item.name} value={item.name}>
-              <span>{text.outlook[item.name]} <span className="sr-only sm:not-sr-only">{Number(item.annual_return_percent)}%</span></span>{" "}
+              <span>{text.outlook[item.name]} <span className="sr-only sm:not-sr-only">{new Intl.NumberFormat(getIntlLocale(locale), { maximumFractionDigits: 4 }).format(Number(item.annual_return_percent))}%</span></span>{" "}
               <OutlookOptionDetail>{perPeriod(item.required_contribution_amount)}<span className="sr-only sm:not-sr-only">/{text.frequency[resultFrequency]}</span></OutlookOptionDetail>
             </OutlookOption>
           ))}

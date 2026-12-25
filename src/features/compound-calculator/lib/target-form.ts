@@ -1,5 +1,5 @@
 import { validateTargetInput } from "@/features/compound-calculator/lib/compound-interest-target";
-import { normalizeDecimalInput } from "@/lib/decimal-input";
+import { isValidDecimalInput, normalizeDecimalInput } from "@/lib/decimal-input";
 import type { TargetInput } from "@/features/compound-calculator/types/compound-interest-target";
 
 export type TargetFieldName =
@@ -75,6 +75,13 @@ export function validateTargetValues(values: TargetFormValues, messages: { decim
   const errors: TargetFieldErrors = {};
   for (const { field } of validateTargetInput(targetInputFromValues(values))) {
     errors[field as TargetFieldName] = field === "scenario_range_percentage_points" ? messages.scenarioRange : messages.decimalInput;
+  }
+  // A single three-digit suffix after 1–3 nonzero-leading digits could be grouped thousands.
+  // Reject that ambiguous spelling; other API-supported fractional amounts remain valid.
+  for (const name of ["target_amount", "initial_principal"] as const) {
+    const raw = values[name].trim();
+    const normalized = normalizeDecimalInput(raw);
+    if (!isValidDecimalInput(raw) || /^[+-]?[1-9]\d{0,2}[.,]\d{3}$/.test(raw) || Number(normalized) > targetBounds[name].max) errors[name] = messages.decimalInput;
   }
   // The API would fill these in, but the sentence would then show a gap where its assumption should be.
   for (const name of requiredFields) if (values[name].trim() === "") errors[name] = messages.decimalInput;
