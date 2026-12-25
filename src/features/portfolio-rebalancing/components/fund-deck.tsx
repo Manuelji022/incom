@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 import { Stepper } from "@/components/primitives/stepper";
 import { formatBpsForInput, parseTargetToBps, type PortfolioRow } from "../lib/portfolio";
@@ -113,28 +113,29 @@ export function FundDeck({ rows, copy, fmt, editing, renderDelete, renderInput, 
 
 function TargetStepper({ row, copy, fmt, onTargetChange }: { row: PortfolioRow; copy: PortfolioCopy; fmt: PortfolioFormat; onTargetChange: (row: PortfolioRow, bps: number) => void }) {
   const [invalid, setInvalid] = useState(false);
-  const [value, setValue] = useState(() => formatBpsForInput(row.targetBps, fmt.locale));
+  const [draft, setDraft] = useState<string | null>(null);
+  const value = draft ?? formatBpsForInput(row.targetBps, fmt.locale);
   const inputRef = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    if (document.activeElement !== inputRef.current && !invalid) setValue(formatBpsForInput(row.targetBps, fmt.locale));
-  }, [row.targetBps, fmt.locale, invalid]);
   const errorId = `deck-${row.id}-target-error`;
   return <div className="min-w-0 grow">
     <Stepper
       ref={inputRef}
       value={value}
       onValueChange={(next) => {
-        setValue(next);
+        setDraft(next);
         const bps = parseTargetToBps(next);
         if (bps !== null) {
           setInvalid(false);
-          if (document.activeElement !== inputRef.current) onTargetChange(row, bps);
+          if (document.activeElement !== inputRef.current) { setDraft(null); onTargetChange(row, bps); }
         }
       }}
       onBlur={(event) => {
         const bps = parseTargetToBps(event.currentTarget.value);
         setInvalid(bps === null);
-        if (bps !== null && bps !== row.targetBps) onTargetChange(row, bps);
+        if (bps !== null) {
+          setDraft(null);
+          if (bps !== row.targetBps) onTargetChange(row, bps);
+        }
       }}
       aria-invalid={invalid || undefined}
       aria-describedby={invalid ? errorId : undefined}

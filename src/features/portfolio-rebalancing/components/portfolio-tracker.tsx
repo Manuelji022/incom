@@ -51,6 +51,7 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel, foot
   const [storageUnavailable, setStorageUnavailable] = useState(false);
   const [invalidStorage, setInvalidStorage] = useState(false);
   const storageBlocked = useRef(false);
+  const unreadableStorage = useRef<string | null>(null);
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [addDraft, setAddDraft] = useState<AddDraft>(emptyAdd);
   const [addErrors, setAddErrors] = useState<Partial<Record<keyof AddDraft, string>>>({});
@@ -81,6 +82,7 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel, foot
         const legacy = loadPortfolioState(legacyRaw);
         if ((raw !== null && current === null) || (legacyRaw !== null && legacy === null)) {
           storageBlocked.current = true;
+          unreadableStorage.current = raw ?? legacyRaw;
           setInvalidStorage(true);
           setStorageUnavailable(true);
         }
@@ -276,11 +278,11 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel, foot
   }
 
   function downloadPortfolioBackup() {
-    const blob = new Blob([JSON.stringify({ version: 2, mode, funds }, null, 2)], { type: "application/json" });
+    const blob = new Blob([unreadableStorage.current ?? JSON.stringify({ version: 2, mode, funds }, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = "portfolio-backup.json";
+    anchor.download = unreadableStorage.current !== null ? "portfolio-original-backup.json" : "portfolio-backup.json";
     document.body.append(anchor);
     anchor.click();
     anchor.remove();
@@ -297,7 +299,7 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel, foot
       <div className="flex flex-wrap items-center gap-2">
         <Button ref={addTriggerRef} aria-expanded={showAdd} aria-controls={showAdd ? "portfolio-add-form" : undefined} onClick={() => { setShowAdd((value) => !value); setAddErrors({}); setAddErrorAnnouncement(""); }} variant="outline">{copy.addFund}</Button>
         {mode === "custom" && funds.length === 0 ? <Button onClick={() => { setFunds(SAMPLE_FUNDS); setMode("sample"); setDeleted(null); }} variant="secondary">{copy.loadDemo}</Button> : null}
-        <span role="status" aria-live="polite" className="text-sm text-danger-foreground empty:hidden">{storageUnavailable ? invalidStorage ? (locale === "es" ? "No se pudo leer la cartera guardada; los cambios no se guardarán. Descarga una copia de seguridad antes de salir." : "The saved portfolio could not be read; changes will not be saved. Download a backup before leaving.") : copy.storageUnavailable : ""}</span>
+        <span role="status" aria-live="polite" className="text-sm text-danger-foreground empty:hidden">{storageUnavailable ? invalidStorage ? (locale === "es" ? "No se pudo leer la cartera guardada; los cambios no se guardarán. Descarga el archivo original antes de salir." : "The saved portfolio could not be read; changes will not be saved. Download the original file before leaving.") : copy.storageUnavailable : ""}</span>
         {storageUnavailable ? <Button onClick={downloadPortfolioBackup} size="xs" variant="outline" className="relative before:absolute before:-inset-2.25 before:content-[''] lg:before:-inset-1.75">{copy.downloadBackup}</Button> : null}
       </div>
 

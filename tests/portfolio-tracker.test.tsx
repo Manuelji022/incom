@@ -302,6 +302,40 @@ describe("portfolio tracker interactions", () => {
     expect(screen.getByText(/saved portfolio could not be read/i)).toBeTruthy();
   });
 
+  it("downloads the original unreadable payload without overwriting it", async () => {
+    const raw = "{broken original\n";
+    localStorage.setItem(PORTFOLIO_STORAGE_KEY, raw);
+    const createObjectURL = vi.fn(() => "blob:original");
+    vi.stubGlobal("URL", { ...URL, createObjectURL, revokeObjectURL: vi.fn() });
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    const user = userEvent.setup();
+    renderTracker();
+    await screen.findByText(/saved portfolio could not be read/i);
+    await addFund(user);
+    await user.click(screen.getByRole("button", { name: /Download/ }));
+    expect(await (createObjectURL.mock.calls[0][0] as Blob).text()).toBe(raw);
+    expect(localStorage.getItem(PORTFOLIO_STORAGE_KEY)).toBe(raw);
+  });
+
+  it("steps target values and clears an invalid target error on correction", async () => {
+    const user = userEvent.setup();
+    renderTracker();
+    await screen.findByRole("row", { name: /MOCK-GLOBAL/ });
+    const card = screen.getByRole("article", { name: /Northstar Global Equity/ });
+    const input = within(card).getByRole("textbox", { name: "Target" });
+    await user.click(within(card).getByRole("button", { name: /increase/i }));
+    await waitFor(() => expect(JSON.parse(localStorage.getItem(PORTFOLIO_STORAGE_KEY)!).funds[0].targetBps).toBe(5600));
+    await user.clear(input);
+    await user.type(input, "101");
+    await user.tab();
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    await user.clear(input);
+    await user.type(input, "60");
+    await user.tab();
+    expect(input.getAttribute("aria-invalid")).toBeNull();
+    await waitFor(() => expect(JSON.parse(localStorage.getItem(PORTFOLIO_STORAGE_KEY)!).funds[0].targetBps).toBe(6000));
+  });
+
   it("does not convert an unchanged sample when advancing the value sheet", async () => {
     const user = userEvent.setup();
     renderTracker();
