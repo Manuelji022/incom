@@ -1,17 +1,18 @@
 import type { getDictionary } from "@/lib/i18n";
 import { getCurrencyFormatter } from "@/lib/currency";
-import type { Locale } from "@/lib/locales";
+import { getIntlLocale, type Locale } from "@/lib/locales";
+import { fill } from "@/lib/template";
 
 export type PortfolioCopy = ReturnType<typeof getDictionary>["portfolio"];
 
 /** Number formatting for the portfolio page. Money is shown in whole euros; inputs keep cents. */
 export function createPortfolioFormat(locale: Locale, copy: PortfolioCopy) {
-  const intlLocale = locale === "es" ? "es-ES" : "en-IE";
+  const intlLocale = getIntlLocale(locale);
   const money = getCurrencyFormatter(locale, "EUR", { maximumFractionDigits: 0 });
   const decimal = new Intl.NumberFormat(intlLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const exact = new Intl.NumberFormat(intlLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const target = new Intl.NumberFormat(intlLocale, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
-  // Spanish puts a space before "%" and "pp"; English keeps them attached.
+  // Spanish puts a space before "%"; English keeps it attached.
   const spacer = locale === "es" ? "\u00a0" : "";
 
   return {
@@ -24,12 +25,10 @@ export function createPortfolioFormat(locale: Locale, copy: PortfolioCopy) {
     number: (value: number) => decimal.format(value),
     /** Two decimals, for the allocation note that quotes the exact remainder. */
     exact: (value: number) => exact.format(value),
-    pp: (value: number) => `${decimal.format(Math.abs(value))}${spacer}pp`,
     fundWord: (count: number) => (count === 1 ? copy.fundSingular : copy.fundPlural),
     transferWord: (count: number) => (count === 1 ? copy.transferSingular : copy.transferPlural),
     /** Fills a dictionary template such as "{name} · {index} de {total}". */
-    fill: (template: string, values: Record<string, string | number>) =>
-      Object.entries(values).reduce((text, [key, value]) => text.replaceAll(`{${key}}`, String(value)), template),
+    fill,
   };
 }
 

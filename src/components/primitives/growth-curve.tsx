@@ -41,4 +41,3 @@ function GrowthCurve({ data, max, base, className = "", ...props }: GrowthCurveP
 }
 
 export { GrowthCurve };
-export type { GrowthCurveProps };

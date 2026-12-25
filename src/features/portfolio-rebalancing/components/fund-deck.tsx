@@ -1,9 +1,7 @@
-"use client";
-
 import type { CSSProperties, ReactNode } from "react";
 
 import { Stepper } from "@/components/primitives/stepper";
-import { formatBpsForInput, parseTargetToBps, type PortfolioRow } from "../lib/portfolio";
+import { formatHundredthsForInput, parseTargetToBps, type PortfolioRow } from "../lib/portfolio";
 import type { PortfolioFormat, PortfolioCopy } from "./portfolio-format";
 import { actionLabel, deviationLabel, growthTone } from "./row-copy";
 import type { EditableLayout } from "./funds-table";
@@ -102,7 +100,7 @@ export function FundDeck({ rows, copy, fmt, editing, renderDelete, renderInput, 
                   <span id={`deck-${row.id}-target-label`} className="text-sm/5 text-secondary-foreground min-[400px]:w-16 min-[400px]:shrink-0">{copy.targetCol}</span>
                   <Stepper
                     key={row.id}
-                    defaultValue={formatBpsForInput(row.targetBps)}
+                    defaultValue={formatHundredthsForInput(row.targetBps)}
                     onValueChange={(value) => {
                       const bps = parseTargetToBps(value);
                       if (bps !== null) onTargetChange(row, bps);
@@ -115,7 +113,6 @@ export function FundDeck({ rows, copy, fmt, editing, renderDelete, renderInput, 
                     className="min-w-0 grow"
                     decrementLabel={fmt.fill(copy.decreaseTarget, { name: row.name })}
                     incrementLabel={fmt.fill(copy.increaseTarget, { name: row.name })}
-                    inputMode="decimal"
                     aria-labelledby={`deck-${row.id}-target-label`}
                   />
                 </div>

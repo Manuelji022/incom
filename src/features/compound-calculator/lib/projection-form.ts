@@ -1,5 +1,5 @@
 import type { CompoundInterestProjectionInput } from "@/features/compound-calculator/types/compound-interest";
-import { isValidDecimalInput, normalizeDecimalInput } from "@/features/compound-calculator/lib/decimal-input";
+import { isValidDecimalInput, normalizeDecimalInput } from "@/lib/decimal-input";
 
 export type ProjectionFieldName =
   | "currency"

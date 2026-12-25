@@ -12,7 +12,8 @@ import { GrowthPanel } from "@/features/compound-calculator/components/growth-pa
 import { findOvertake, YearMilestones } from "@/features/compound-calculator/components/year-milestones";
 import { getTotalInvested } from "@/features/compound-calculator/lib/projection-point-metrics";
 import { projectionBounds, type ProjectionFieldErrors, type ProjectionFieldName, type ProjectionValues } from "@/features/compound-calculator/lib/projection-form";
-import { fill, groupDigits, pluralYear, renderTemplate } from "@/features/compound-calculator/lib/sentence-template";
+import { groupDigits, pluralYear } from "@/features/compound-calculator/lib/sentence-template";
+import { fill, renderTemplate } from "@/lib/template";
 import type { CompoundInterestProjectionResponse, ProjectionScenario } from "@/features/compound-calculator/types/compound-interest";
 import { currencies, getCurrencyFormatter, getCurrencySymbol, isCurrency } from "@/lib/currency";
 import { getIntlLocale, type Locale } from "@/lib/locales";
@@ -109,11 +110,17 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
   const messages = text.editing;
 
   // Stepper limits come from the shared bounds, so the card and the validation never disagree.
-  const bounds = (name: Exclude<ProjectionFieldName, "currency" | "recurring_contribution.frequency" | "recurring_contribution.timing">) => ({
-    min: projectionBounds[name].min,
-    max: projectionBounds[name].max,
-    step: projectionBounds[name].step,
-  });
+  const value = (name: keyof typeof projectionBounds, label: string, extra: { prefix?: string; suffix?: string; variant?: "pill" } = {}) => (
+    <EditableSentenceValue
+      label={label}
+      value={values[name]}
+      onValueChange={(next) => onValueChange(name, next)}
+      format={(raw) => groupDigits(locale, raw)}
+      error={errors[name]}
+      {...projectionBounds[name]}
+      {...extra}
+    />
+  );
 
   const frequencyKey = (["monthly", "quarterly", "annual"] as const).find((key) => key === values["recurring_contribution.frequency"]) ?? "monthly";
   const frequencyOptions = (["monthly", "quarterly", "annual"] as const).map((key) => (
@@ -135,28 +142,8 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
         </EditableSentenceChoice>
       </span>
     ),
-    principal: (
-      <EditableSentenceValue
-        label={fieldLabel.principal}
-        value={values.initial_principal}
-        onValueChange={(value) => onValueChange("initial_principal", value)}
-        format={(raw) => groupDigits(locale, raw)}
-        {...bounds("initial_principal")}
-        error={errors.initial_principal}
-      />
-    ),
-    contribution: (
-      <EditableSentenceValue
-        label={fieldLabel.contribution}
-        value={values["recurring_contribution.amount"]}
-        onValueChange={(value) => onValueChange("recurring_contribution.amount", value)}
-        prefix={symbolFirst ? symbol : ""}
-        suffix={symbolFirst ? "" : `\u00a0${symbol}`}
-        format={(raw) => groupDigits(locale, raw)}
-        {...bounds("recurring_contribution.amount")}
-        error={errors["recurring_contribution.amount"]}
-      />
-    ),
+    principal: value("initial_principal", fieldLabel.principal),
+    contribution: value("recurring_contribution.amount", fieldLabel.contribution, symbolFirst ? { prefix: symbol } : { suffix: `\u00a0${symbol}` }),
     frequency: (
       <EditableSentenceChoice
         label={fieldLabel.frequency}
@@ -166,66 +153,14 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
         {frequencyOptions}
       </EditableSentenceChoice>
     ),
-    years: (
-      <EditableSentenceValue
-        label={fieldLabel.years}
-        value={values.duration_years}
-        onValueChange={(value) => onValueChange("duration_years", value)}
-        {...bounds("duration_years")}
-        error={errors.duration_years}
-      />
-    ),
-    rate: (
-      <EditableSentenceValue
-        label={fieldLabel.rate}
-        value={values.expected_annual_return_percent}
-        onValueChange={(value) => onValueChange("expected_annual_return_percent", value)}
-        suffix="%"
-        format={(raw) => groupDigits(locale, raw)}
-        {...bounds("expected_annual_return_percent")}
-        error={errors.expected_annual_return_percent}
-      />
-    ),
+    years: value("duration_years", fieldLabel.years),
+    rate: value("expected_annual_return_percent", fieldLabel.rate, { suffix: "%" }),
   });
 
   const assumptions = renderTemplate(text.assumptions, {
-    fee: (
-      <EditableSentenceValue
-        variant="pill"
-        label={fieldLabel.fee}
-        value={values.annual_fee_percent}
-        onValueChange={(value) => onValueChange("annual_fee_percent", value)}
-        suffix="%"
-        format={(raw) => groupDigits(locale, raw)}
-        {...bounds("annual_fee_percent")}
-        error={errors.annual_fee_percent}
-      />
-    ),
-    inflation: (
-      <EditableSentenceValue
-        variant="pill"
-        label={fieldLabel.inflation}
-        value={values.expected_annual_inflation_percent}
-        onValueChange={(value) => onValueChange("expected_annual_inflation_percent", value)}
-        suffix="%"
-        format={(raw) => groupDigits(locale, raw)}
-        {...bounds("expected_annual_inflation_percent")}
-        error={errors.expected_annual_inflation_percent}
-      />
-    ),
-    spread: (
-      <EditableSentenceValue
-        variant="pill"
-        label={fieldLabel.spread}
-        value={values.scenario_range_percentage_points}
-        onValueChange={(value) => onValueChange("scenario_range_percentage_points", value)}
-        prefix="±"
-        suffix={` ${fieldLabel.spreadUnit}`}
-        format={(raw) => groupDigits(locale, raw)}
-        {...bounds("scenario_range_percentage_points")}
-        error={errors.scenario_range_percentage_points}
-      />
-    ),
+    fee: value("annual_fee_percent", fieldLabel.fee, { variant: "pill", suffix: "%" }),
+    inflation: value("expected_annual_inflation_percent", fieldLabel.inflation, { variant: "pill", suffix: "%" }),
+    spread: value("scenario_range_percentage_points", fieldLabel.spread, { variant: "pill", prefix: "±", suffix: ` ${fieldLabel.spreadUnit}` }),
   });
 
   const summary = renderTemplate(text.summary, {
@@ -296,18 +231,7 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
               </EditableSentenceChoice>
             ),
             period: text.frequency[frequencyKey],
-            increase: (
-              <EditableSentenceValue
-                variant="pill"
-                label={fieldLabel.increase}
-                value={values["recurring_contribution.annual_increase_percent"]}
-                onValueChange={(value) => onValueChange("recurring_contribution.annual_increase_percent", value)}
-                suffix="%"
-                format={(raw) => groupDigits(locale, raw)}
-                {...bounds("recurring_contribution.annual_increase_percent")}
-                error={errors["recurring_contribution.annual_increase_percent"]}
-              />
-            ),
+            increase: value("recurring_contribution.annual_increase_percent", fieldLabel.increase, { variant: "pill", suffix: "%" }),
           })}{" "}
           {assumptions}
         </EditableSentence>
@@ -315,7 +239,7 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
       </section>
 
       <div className="flex min-w-0 flex-col gap-6 pt-8 pb-10 sm:flex-row sm:items-center sm:justify-between sm:gap-10">
-        <OutlookPicker label={text.outlook.label} value={outlook} onValueChange={setOutlook} variant="sentence" className="flex-wrap sm:justify-end">
+        <OutlookPicker label={text.outlook.label} value={outlook} onValueChange={setOutlook} className="flex-wrap sm:justify-end">
           {outlookOrder.map((name) => (
             <OutlookOption key={name} value={name}>
               {text.outlook[name]}

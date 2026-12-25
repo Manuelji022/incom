@@ -16,16 +16,12 @@ export type TargetInput = {
   scenario_range_percentage_points?: string;
 };
 
-export type Money = string;
-export type Percent = string;
-export type ScenarioName = "low" | "expected" | "high";
 export type InputSource = "caller" | "server_default";
 
-type Resolved<T = Percent> = { value: T; source: InputSource };
+type Resolved<T = string> = { value: T; source: InputSource };
 export type TargetValues = Omit<ProjectionPoint, "year"> & { fee_impact: string };
 export type TargetPoint = TargetValues & { year: number; contributions_during_year: string; fees_during_year: string };
-export type TargetScenario = Omit<ProjectionScenario, "name" | "final_summary" | "annual_points"> & {
-  name: ScenarioName;
+export type TargetScenario = Omit<ProjectionScenario, "final_summary" | "annual_points"> & {
   required_contribution_amount: string;
   final_summary: TargetValues;
   annual_points: TargetPoint[];

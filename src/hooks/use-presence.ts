@@ -2,14 +2,9 @@
 
 import { useEffect, useState } from "react";
 
-const defaultDuration = 200;
+const EXIT_DURATION_MS = 200;
 
-type Presence = {
-  rendered: boolean;
-  present: boolean;
-};
-
-export function usePresence(visible: boolean, duration = defaultDuration): Presence {
+export function usePresence(visible: boolean) {
   const [rendered, setRendered] = useState(visible);
   const [present, setPresent] = useState(visible);
 
@@ -27,12 +22,12 @@ export function usePresence(visible: boolean, duration = defaultDuration): Prese
     }
 
     const exitFrame = window.requestAnimationFrame(() => setPresent(false));
-    const timeout = window.setTimeout(() => setRendered(false), duration);
+    const timeout = window.setTimeout(() => setRendered(false), EXIT_DURATION_MS);
     return () => {
       window.cancelAnimationFrame(exitFrame);
       window.clearTimeout(timeout);
     };
-  }, [duration, visible]);
+  }, [visible]);
 
   return { rendered, present };
 }

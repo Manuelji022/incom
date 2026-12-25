@@ -58,13 +58,10 @@ colors:
   crimson-border-dark: "#7A3440"
   crimson-950: "#3A1D22"
   school-bus-500: "#FFC300"
-  school-bus-700: "#8A6400"
 
   light:
     page: "{colors.gray-50}"
-    shell: "{colors.gray-50}"
     container: "{colors.gray-0}"
-    card: "{colors.gray-0}"
     sunken: "{colors.gray-100}"
     component: "{colors.gray-100}"
     component-hover: "{colors.gray-150}"
@@ -81,7 +78,6 @@ colors:
     brand-solid-hover: "{colors.gray-800}"
     brand-solid-active: "{colors.gray-850}"
     brand-subtle: "{colors.gray-150}"
-    brand-subtle-hover: "{colors.gray-200}"
     brand-foreground: "{colors.gray-950}"
     on-brand-solid-foreground: "{colors.gray-50}"
     on-brand-subtle-foreground: "{colors.gray-950}"
@@ -97,28 +93,22 @@ colors:
     border-default: "{colors.black-a12}"
     border-strong: "{colors.black-a20}"
     control-border: "{colors.black-a50}"
-    brand-border-default: "{colors.gray-950}"
     brand-border-subtle: "{colors.black-a20}"
     brand-border-focus: "{colors.gray-950}"
     danger-border-default: "{colors.crimson-border}"
     outlook-low-solid: "{colors.cobalt-600}"
     outlook-low-on-solid: "{colors.gray-0}"
-    outlook-low-foreground: "{colors.cobalt-600}"
     outlook-expected-solid: "{colors.fern-600}"
     outlook-expected-on-solid: "{colors.gray-0}"
-    outlook-expected-foreground: "{colors.fern-600}"
     outlook-high-solid: "{colors.school-bus-500}"
     outlook-high-on-solid: "{colors.gray-950}"
-    outlook-high-foreground: "{colors.school-bus-700}"
     outlook-low-marker: "{colors.cobalt-600}"
     outlook-expected-marker: "{colors.fern-600}"
     outlook-high-marker: "{colors.school-bus-500}"
 
   dark:
     page: "{colors.dark-gray-950}"
-    shell: "{colors.dark-gray-950}"
     container: "{colors.dark-gray-900}"
-    card: "{colors.dark-gray-900}"
     sunken: "{colors.dark-gray-1000}"
     component: "{colors.dark-gray-850}"
     component-hover: "{colors.dark-gray-800}"
@@ -135,7 +125,6 @@ colors:
     brand-solid-hover: "{colors.dark-gray-100}"
     brand-solid-active: "{colors.dark-gray-150}"
     brand-subtle: "{colors.dark-gray-800}"
-    brand-subtle-hover: "{colors.dark-gray-750}"
     brand-foreground: "{colors.dark-gray-50}"
     on-brand-solid-foreground: "{colors.gray-950}"
     on-brand-subtle-foreground: "{colors.dark-gray-50}"
@@ -151,19 +140,15 @@ colors:
     border-default: "{colors.white-a14}"
     border-strong: "{colors.white-a24}"
     control-border: "{colors.white-a45}"
-    brand-border-default: "{colors.dark-gray-50}"
     brand-border-subtle: "{colors.white-a24}"
     brand-border-focus: "{colors.dark-gray-50}"
     danger-border-default: "{colors.crimson-border-dark}"
     outlook-low-solid: "{colors.cobalt-600}"
     outlook-low-on-solid: "{colors.gray-0}"
-    outlook-low-foreground: "{colors.cobalt-300}"
     outlook-expected-solid: "{colors.fern-600}"
     outlook-expected-on-solid: "{colors.gray-0}"
-    outlook-expected-foreground: "{colors.fern-300}"
     outlook-high-solid: "{colors.school-bus-500}"
     outlook-high-on-solid: "{colors.gray-950}"
-    outlook-high-foreground: "{colors.school-bus-500}"
     outlook-low-marker: "{colors.cobalt-300}"
     outlook-expected-marker: "{colors.fern-300}"
     outlook-high-marker: "{colors.school-bus-500}"
@@ -198,9 +183,7 @@ motion:
   recolor: { duration: 400ms, timingFunction: "cubic-bezier(0.23, 1, 0.32, 1)" }
 
 zIndex:
-  # Stacking. Local layers (raised, sticky) stay below every overlay; the menu sheet (35) and its scrim (30) stay under the header.
-  raised: 10
-  sticky: 20
+  # Stacking. The menu sheet (35) and its scrim (30) stay under the header.
   action-bar: 25
   menu-scrim: 30
   menu: 35
@@ -226,9 +209,7 @@ A warm, playful planner: off-white page, ink type, big rounded white cards and o
 
 Surfaces
 - **page**: The app background. Use: body, full-width bands.
-- **shell**: Header and footer bands. Use: chrome that frames the page.
 - **container**: Raised white surface. Use: cards, the stepper card, popovers.
-- **card**: Same job as container, kept for existing call sites. Use: summary cards.
 - **sunken**: Recessed areas. Use: wells and tracks inside a card.
 - **component**: Filled controls. Use: chips, secondary buttons, input fills, bar tracks.
 - **component-hover / component-active**: Hover and pressed state of `component`.
@@ -246,7 +227,7 @@ Content
 Brand (ink)
 - **brand-solid** (+ hover, active): Primary buttons, the selected chip, text selection.
 - **on-brand-solid-foreground**: Text on `brand-solid`.
-- **brand-subtle** (+ hover) and **on-brand-subtle-foreground**: Selected rows and quiet highlights.
+- **brand-subtle** and **on-brand-subtle-foreground**: Selected rows and quiet highlights.
 - **brand-foreground**: Text that carries the brand; ink in light, cream in dark.
 
 Danger
@@ -258,14 +239,13 @@ Borders
 - **border-default**: Rules, outlines, stepper button borders.
 - **border-strong**: Table and section dividers that must read at a glance.
 - **control-border**: Edges of inputs that have no fill (meets 3:1).
-- **brand-border-default / brand-border-subtle**: Selected and hovered outlines.
+- **brand-border-subtle**: Selected and hovered outlines.
 - **brand-border-focus**: Every focus ring.
 - **danger-border-default**: Invalid field outlines.
 
 Outlooks (low = Cautious, expected = Expected, high = Optimistic)
 - **outlook-*-solid**: Fill of the chart panel and swatches for that outlook.
 - **outlook-*-on-solid**: Text and the curve drawn on that panel.
-- **outlook-*-foreground**: Small text in the outlook colour, such as labels. Passes 4.5:1 on page, container and component in both modes.
   - Avoid: Editable values in the plan sentence. They stay `primary-foreground` with an `outlook-*-marker` under them, because school-bus yellow can't be text on a light surface.
 - **outlook-*-marker**: The thick highlighter stroke under each editable value in the plan sentence, coloured by the selected outlook. Decorative, so it has no text contrast requirement.
 
@@ -295,7 +275,6 @@ Tailwind's default spacing scale. Content caps at 1360px. Layout of the projecti
 ## Stacking
 
 Use these tokens with `z-(--z-name)`, never a raw `z-<n>`. Lower first.
-- **raised** (10) and **sticky** (20): Layers inside a component, such as the focus lift of a button or a sticky table header. They never leave their container.
 - **action-bar** (25): A floating bar of page actions, such as the pending changes on the projection page. Everything that opens covers it.
 - **menu-scrim** (30) and **menu** (35): The navigation sheet. Both sit under the header so it stays live and undimmed.
 - **header** (40): Sticky header band.

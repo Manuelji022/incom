@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 const alertVariants = cva("group/alert relative rounded-md border text-sm", {
   variants: {
     variant: {
-      default: "border-border-subtle bg-card text-card-foreground",
+      default: "border-border-subtle bg-container text-card-foreground",
       destructive: "border-danger-border-default bg-container text-danger-foreground",
       info: "flex items-start gap-2 border-brand-border-subtle bg-brand-subtle px-3 py-2.5 leading-5 text-on-brand-subtle-foreground",
     },
@@ -13,7 +13,6 @@ const alertVariants = cva("group/alert relative rounded-md border text-sm", {
       default: "",
       sm: "rounded p-2 text-xs",
       banner: "px-3 py-2",
-      panel: "space-y-2 p-4",
     },
   },
   defaultVariants: { variant: "default" },

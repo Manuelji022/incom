@@ -18,18 +18,9 @@ function renderCalculator(locale: "en" | "es") {
   render(
     <ProjectionScenarioView
       locale={locale}
-      languageLabel={text.language}
-      themeLabel={text.theme}
       startYear={2026}
       targetText={getTargetText(locale)}
       dictionary={text}
-      text={{
-        sidebar: text.sidebar, header: text.header, chart: text.chart, summary: text.summary, scenarios: text.scenarios,
-        unavailable: text.unavailable, rateLimited: text.rateLimited, invalidInputs: text.invalidInputs,
-        staleResults: text.staleResults, retry: text.retry, validation: text.validation, resultsReady: text.resultsReady,
-        validationMessages: text.validationMessages, sampleData: text.sampleData,
-        languageHandoffPending: text.languageHandoffPending, languageHandoffStorage: text.languageHandoffStorage,
-      }}
     />,
   );
   return text;
@@ -60,7 +51,6 @@ describe("projection session", () => {
     expect(session?.destination).toBe("en");
     expect(session?.sample).toBe(false);
     expect(session?.values["recurring_contribution.frequency"]).toBe("quarterly");
-    expect(session?.stale).toBe(false);
   });
 
   it("restores edits that were not calculated yet as pending changes", async () => {
@@ -81,12 +71,14 @@ describe("projection session", () => {
 
   it("restores the saved run without taking it, so the menu can still preview it", async () => {
     const text = getDictionary("en");
-    const saved = { destination: "en", values: {}, projection: mockProjection, sample: false, selectedName: "expected", currency: "EUR", stale: false, sidebarCollapsed: false };
+    const saved = { destination: "en", values: { duration_years: "30" }, projection: mockProjection, sample: false, selectedName: "expected", currency: "EUR", stale: false, sidebarCollapsed: false };
     window.sessionStorage.setItem(storageKey, JSON.stringify(saved));
     vi.stubGlobal("fetch", vi.fn());
     renderCalculator("en");
 
     await waitFor(() => expect(screen.queryByText(text.sampleData)).toBeNull());
+    expect(screen.getByRole("button", { name: "Years: 30" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Recalculate" })).toBeNull();
     expect(window.sessionStorage.getItem(storageKey)).not.toBeNull();
     expect(fetch).not.toHaveBeenCalled();
   });

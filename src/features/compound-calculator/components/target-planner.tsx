@@ -25,7 +25,7 @@ type Props = {
 /** The target calculator: how much to put in to reach an amount. */
 export function TargetPlanner({ locale, text, targetText: t, startYear, saveRef, onStatusChange, active = true }: Props) {
   const { values, updateValue, result, sample, stale, submitting, errors, failure, status, save, calculate } = useTargetController({
-    calculating: text.sidebar.calculating,
+    calculating: text.projection.pending.calculating,
     ready: text.resultsReady,
     invalid: t.invalid,
     failed: t.failed,

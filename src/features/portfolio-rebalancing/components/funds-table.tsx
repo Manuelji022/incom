@@ -16,14 +16,10 @@ type FundsTableProps = {
   transferCount: number;
   copy: PortfolioCopy;
   fmt: PortfolioFormat;
-  label: string;
-  caption: string;
   /** Custom portfolios edit values in place; the sample stays read-only. */
   editing: boolean;
   renderInput: (row: PortfolioRow, field: EditableField, layout: EditableLayout) => ReactNode;
   renderDelete: (row: PortfolioRow) => ReactNode;
-  /** The "Desvío" header hint: how to read the signed values. */
-  deviationHelp: string;
 };
 
 type SortKey = "name" | "investedCents" | "currentCents" | "growthCents" | "currentWeight" | "targetBps" | "differencePp" | "differenceCents";
@@ -44,7 +40,7 @@ function compareRows(a: PortfolioRow, b: PortfolioRow, key: SortKey, direction: 
 }
 
 /** Desktop funds table: one row per fund, totals in the footer. Mobile reads the same data as cards. */
-export function FundsTable({ rows, totals, transferCount, copy, fmt, label, caption, editing, renderInput, renderDelete, deviationHelp }: FundsTableProps) {
+export function FundsTable({ rows, totals, transferCount, copy, fmt, editing, renderInput, renderDelete }: FundsTableProps) {
   const allocationComplete = totals.targetBps === 10_000;
   // Sorting is per column: first click ascending, second descending, third back to the table's own order.
   const [sort, setSort] = useState<{ key: SortKey; direction: "asc" | "desc" } | null>(null);
@@ -59,7 +55,7 @@ export function FundsTable({ rows, totals, transferCount, copy, fmt, label, capt
       return null;
     });
   }
-  const headers: Array<{ key: SortKey; label: string; className?: string; align?: "start" | "end" }> = [
+  const headers: Array<{ key: SortKey; label: string; align?: "start" | "end" }> = [
     { key: "name", label: copy.fund },
     { key: "investedCents", label: copy.investedShort, align: "end" },
     { key: "currentCents", label: copy.valueNow, align: "end" },
@@ -74,10 +70,10 @@ export function FundsTable({ rows, totals, transferCount, copy, fmt, label, capt
   }
 
   return (
-    <Table label={label} containerDescribedBy="portfolio-table-caption" containerClassName="w-full">
+    <Table label={copy.tableLabel} containerDescribedBy="portfolio-table-caption" containerClassName="w-full">
       {/* The deviation help lives here, out of the header text, so the column keeps its short name and the help is still announced. */}
-      <caption id="portfolio-table-caption" className="sr-only">{caption}<span id="portfolio-deviation-help"> {deviationHelp}</span></caption>
-      <TableHeader sticky={false}>
+      <caption id="portfolio-table-caption" className="sr-only">{copy.tableCaption}<span id="portfolio-deviation-help"> {copy.ppHelp}</span></caption>
+      <TableHeader>
         <TableRow>
           {headers.map((header) => {
             const direction = sortDirection(header.key);
@@ -89,8 +85,8 @@ export function FundsTable({ rows, totals, transferCount, copy, fmt, label, capt
                 // Header labels may wrap onto two lines at lg widths so the eight columns fit beside the Actions column.
                 tone="muted"
                 emphasis="medium"
-                className={cn("whitespace-normal", header.className)}
-                title={header.key === "differencePp" ? deviationHelp : undefined}
+                className={"whitespace-normal"}
+                title={header.key === "differencePp" ? copy.ppHelp : undefined}
                 aria-describedby={header.key === "differencePp" ? "portfolio-deviation-help" : undefined}
               >
                 <TableSortButton direction={direction} align={header.align ?? "start"} onClick={() => toggleSort(header.key)} className="whitespace-normal">
@@ -108,7 +104,7 @@ export function FundsTable({ rows, totals, transferCount, copy, fmt, label, capt
           const action = actionLabel(row, fmt, copy);
           return (
             <TableRow key={row.id}>
-              <TableRowHeader density="comfortable">
+              <TableRowHeader>
                 {/* 11rem fits the longest sample fund name at lg without clipping; the other columns give up the width. */}
                 <div className="flex min-w-44 flex-col gap-0.5">
                   {editing ? renderInput(row, "name", "table") : <span className="font-semibold [overflow-wrap:anywhere]">{row.name}</span>}
@@ -130,8 +126,8 @@ export function FundsTable({ rows, totals, transferCount, copy, fmt, label, capt
           );
         })}
       </tbody>
-      <TableFooter sticky={false}>
-        <TableRow tone="sunken">
+      <TableFooter>
+        <TableRow>
           <TableCell emphasis="strong">{fmt.fill(copy.totalsRow, { count: rows.length, fundWord: fmt.fundWord(rows.length) })}</TableCell>
           <TableCell align="end" tabular tone="muted">{fmt.money(totals.investedCents)}</TableCell>
           <TableCell align="end" tabular emphasis="strong">{fmt.money(totals.currentCents)}</TableCell>

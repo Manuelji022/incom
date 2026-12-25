@@ -6,10 +6,11 @@ import { readNavPreviewData, type NavPreviewData } from "@/components/navigation
 import { Button } from "@/components/primitives/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "@/components/primitives/dialog";
 import { MenuIcon } from "@/components/primitives/menu-icon";
-import { calculatorModeSessionKey, type CalculatorMode } from "@/features/compound-calculator/lib/calculator-mode";
+import { resolveCalculatorMode } from "@/features/compound-calculator/lib/calculator-mode";
 import { getCurrencyFormatter } from "@/lib/currency";
 import { getNavigationText } from "@/lib/navigation-text";
 import type { Locale } from "@/lib/locales";
+import { fill } from "@/lib/template";
 
 function CalculatorIcon() {
   return (
@@ -35,17 +36,7 @@ function getCurrentHref(locale: Locale) {
   const { pathname, search } = window.location;
   if (pathname === `/${locale}/portfolio`) return pathname;
   if (pathname !== `/${locale}`) return null;
-  const requestedMode = new URLSearchParams(search).get("mode");
-  let mode: CalculatorMode = "projection";
-  if (requestedMode === "projection" || requestedMode === "target") mode = requestedMode;
-  else {
-    try { if (sessionStorage.getItem(calculatorModeSessionKey) === "target") mode = "target"; } catch { /* Default to projection. */ }
-  }
-  return `/${locale}?mode=${mode}`;
-}
-
-function fill(template: string, values: Record<string, string | number>) {
-  return template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ""));
+  return `/${locale}?mode=${resolveCalculatorMode(new URLSearchParams(search).get("mode"))}`;
 }
 
 export function NavigationMenu({ locale }: { locale: Locale }) {

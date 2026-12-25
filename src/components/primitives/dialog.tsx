@@ -24,9 +24,9 @@ function DialogTitle({
 
 function DialogContent({
   className,
-  variant = "default",
+  variant,
   ...props
-}: ComponentProps<typeof DialogPrimitive.Content> & { variant?: "default" | "sheet" | "bottom-sheet" }) {
+}: ComponentProps<typeof DialogPrimitive.Content> & { variant: "sheet" | "bottom-sheet" }) {
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay
@@ -42,8 +42,6 @@ function DialogContent({
           // The bottom sheet is pinned to the bottom edge, full width, with a rounded top and a soft upward shadow.
           variant === "bottom-sheet" &&
             "z-(--z-dialog) top-auto bottom-0 start-0 end-0 w-full max-w-none translate-x-0 translate-y-0 gap-3 rounded-t-card rounded-b-none border-0 bg-container px-5 pt-2 pb-6 text-primary-foreground shadow-[0_-8px_40px_-12px_var(--color-black-a50)]",
-          variant === "default" &&
-            "z-(--z-dialog) start-1/2 top-1/2 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border-default bg-popover p-6 text-popover-foreground",
           className,
         )}
         {...props}

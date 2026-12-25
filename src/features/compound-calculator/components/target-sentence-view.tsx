@@ -8,7 +8,8 @@ import { ResultFigure } from "@/components/primitives/result-figure";
 import { GrowthPanel } from "@/features/compound-calculator/components/growth-panel";
 import { findOvertake, YearMilestones } from "@/features/compound-calculator/components/year-milestones";
 import { getTotalInvested } from "@/features/compound-calculator/lib/projection-point-metrics";
-import { fill, groupDigits, pluralYear, renderTemplate } from "@/features/compound-calculator/lib/sentence-template";
+import { groupDigits, pluralYear } from "@/features/compound-calculator/lib/sentence-template";
+import { fill, renderTemplate } from "@/lib/template";
 import { targetBounds, type TargetFieldErrors, type TargetFieldName, type TargetFormValues } from "@/features/compound-calculator/lib/target-form";
 import type { getTargetText } from "@/features/compound-calculator/lib/target-i18n";
 import type { TargetResponse } from "@/features/compound-calculator/types/compound-interest-target";
@@ -168,7 +169,7 @@ export function TargetSentenceView({ locale, text, targetText: t, values, errors
       </section>
 
       <div className="flex min-w-0 flex-col gap-6 pt-8 pb-10 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
-        <OutlookPicker label={text.outlook.label} value={outlook} onValueChange={setOutlook} variant="sentence" className="min-w-0">
+        <OutlookPicker label={text.outlook.label} value={outlook} onValueChange={setOutlook} className="min-w-0">
           {result.scenarios.map((item) => (
             <OutlookOption key={item.name} value={item.name}>
               <span>{text.outlook[item.name]} <span className="sr-only sm:not-sr-only">{Number(item.annual_return_percent)}%</span></span>{" "}

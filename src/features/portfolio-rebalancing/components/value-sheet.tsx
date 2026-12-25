@@ -1,11 +1,9 @@
-"use client";
-
 import { useState } from "react";
 
 import { Button } from "@/components/primitives/button";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/primitives/dialog";
 import { NumericField } from "@/components/primitives/numeric-field";
-import { formatCentsForInput, parseMoneyToCents, type PortfolioFund } from "../lib/portfolio";
+import { formatHundredthsForInput, parseMoneyToCents, type PortfolioFund } from "../lib/portfolio";
 import type { PortfolioFormat, PortfolioCopy } from "./portfolio-format";
 
 type ValueSheetProps = {
@@ -28,7 +26,7 @@ export function ValueSheet({ funds, copy, fmt, onCommit, className = "" }: Value
 
   if (!fund) return null;
 
-  const draft = drafts[fund.id] ?? formatCentsForInput(fund.currentCents);
+  const draft = drafts[fund.id] ?? formatHundredthsForInput(fund.currentCents);
   const draftCents = parseMoneyToCents(draft);
   const delta = draftCents === null ? "—" : fmt.signedMoney(draftCents - fund.currentCents);
 
@@ -85,11 +83,9 @@ export function ValueSheet({ funds, copy, fmt, onCommit, className = "" }: Value
         <div className="flex flex-col gap-2 pt-1">
           <NumericField
             id={fieldId}
-            name={`current-${fund.id}`}
             label={copy.valueToday}
             unit="€"
             value={draft}
-            variant="amount"
             error={error ?? undefined}
             onChange={(event) => {
               const next = event.currentTarget.value;

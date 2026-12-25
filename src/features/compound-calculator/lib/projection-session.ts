@@ -1,7 +1,7 @@
-import { parseProjectionResponse } from "@/features/compound-calculator/api/compound-interest";
+import { isRecord, parseProjectionResponse } from "@/features/compound-calculator/api/compound-interest";
 import { hasLocale, type Locale } from "@/lib/locales";
 import { isCurrency, type Currency } from "@/lib/currency";
-import type { CompoundInterestProjectionResponse, ProjectionScenario } from "@/features/compound-calculator/types/compound-interest";
+import type { CompoundInterestProjectionResponse } from "@/features/compound-calculator/types/compound-interest";
 
 const storageKey = "incom:projection-session:v1";
 
@@ -12,15 +12,8 @@ export type ProjectionSession = {
   calculatedValues?: Record<string, string>;
   projection: CompoundInterestProjectionResponse;
   sample: boolean;
-  selectedName: ProjectionScenario["name"];
   currency: Currency;
-  stale: boolean;
-  sidebarCollapsed: boolean;
 };
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 function parseValues(value: unknown): Record<string, string> | null {
   if (!isRecord(value)) return null;
@@ -35,9 +28,7 @@ function parseValues(value: unknown): Record<string, string> | null {
 export function parseProjectionSession(value: unknown): ProjectionSession | null {
   if (!isRecord(value) || typeof value.destination !== "string" || !hasLocale(value.destination) ||
       typeof value.sample !== "boolean" ||
-      (value.selectedName !== "low" && value.selectedName !== "expected" && value.selectedName !== "high") ||
-      typeof value.currency !== "string" || !isCurrency(value.currency) ||
-      typeof value.stale !== "boolean" || typeof value.sidebarCollapsed !== "boolean") return null;
+      typeof value.currency !== "string" || !isCurrency(value.currency)) return null;
   const values = parseValues(value.values);
   // Sessions saved before this field existed have no pending edits: their values are the calculated ones.
   const calculatedValues = value.calculatedValues === undefined ? undefined : parseValues(value.calculatedValues);
@@ -49,10 +40,7 @@ export function parseProjectionSession(value: unknown): ProjectionSession | null
       ...(calculatedValues ? { calculatedValues } : {}),
       projection: parseProjectionResponse(value.projection),
       sample: value.sample,
-      selectedName: value.selectedName,
       currency: value.currency,
-      stale: value.stale,
-      sidebarCollapsed: value.sidebarCollapsed,
     };
   } catch {
     return null;

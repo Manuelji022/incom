@@ -27,7 +27,7 @@ export function NavTile({
       onNavigate={onNavigate}
       aria-current={current ? "page" : undefined}
       className={cn(
-        "group flex h-full min-h-[216px] flex-col justify-between gap-6 rounded-card bg-card p-6 transition-shadow duration-200 ease-out motion-reduce:transition-none",
+        "group flex h-full min-h-[216px] flex-col justify-between gap-6 rounded-card bg-container p-6 transition-shadow duration-200 ease-out motion-reduce:transition-none",
         "shadow-[0_0_0_1px_var(--color-border-subtle),0_8px_24px_-12px_var(--color-border-default)]",
         "hover:shadow-[0_0_0_1px_var(--color-border-subtle),0_16px_48px_-12px_var(--color-control-border)]",
         "focus-visible:shadow-[0_0_0_2px_var(--color-page),0_0_0_4px_var(--color-primary-foreground)]",
@@ -56,7 +56,7 @@ export function NavTile({
 }
 
 // Decorative glimpses of each destination, built from real stored numbers.
-export function ProjectionPreview({ text, value }: { text: string | null; value: string | null }) {
+export function ProjectionPreview({ text, value }: { text: string; value: string | null }) {
   return (
     <span className="flex h-20 w-full flex-col justify-end gap-2">
       <span className="text-caption leading-[18px] font-medium text-secondary-foreground">{text}</span>
@@ -101,7 +101,7 @@ export function BalancePreview({ text, weights }: { text: string; weights: numbe
           <span
             key={index}
             className="bg-outlook-expected-solid"
-            style={{ flexGrow: weight, flexBasis: 0, opacity: opacities[index] ?? 0.18 }}
+            style={{ flexGrow: weight, flexBasis: 0, opacity: opacities[index] }}
           />
         ))}
       </span>

@@ -9,13 +9,12 @@ import { Button } from "@/components/primitives/button";
 import { DecimalInput } from "@/components/primitives/decimal-input";
 import { Input } from "@/components/primitives/input";
 import { TableCellInput, TableEmpty } from "@/components/primitives/table";
-import type { getDictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/locales";
 import {
   calculatePortfolio,
   calculateTransfers,
   SAMPLE_FUNDS,
-  formatCentsForInput,
+  formatHundredthsForInput,
   loadPortfolioState,
   parseMoneyToCents,
   parseTargetToBps,
@@ -25,7 +24,7 @@ import {
   type PortfolioMode,
   type PortfolioRow,
 } from "../lib/portfolio";
-import { createPortfolioFormat } from "./portfolio-format";
+import { createPortfolioFormat, type PortfolioCopy } from "./portfolio-format";
 import { CapasPanel } from "./capas-panel";
 import { DeleteFundDialog } from "./delete-fund-dialog";
 import { FundDeck } from "./fund-deck";
@@ -33,8 +32,6 @@ import { FundsTable, type EditableField, type EditableLayout } from "./funds-tab
 import { RebalancePlan } from "./rebalance-plan";
 import { ValueSheet } from "./value-sheet";
 import { WealthHeader } from "./wealth-header";
-
-type Copy = ReturnType<typeof getDictionary>["portfolio"];
 
 type Draft = { value: string; error?: string };
 type AddDraft = { code: string; name: string; invested: string; current: string; target: string };
@@ -44,7 +41,7 @@ function newId() {
   return globalThis.crypto?.randomUUID?.() ?? `fund-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
-export function PortfolioTracker({ locale, copy, languageLabel, themeLabel, footerLabel }: { locale: Locale; copy: Copy; languageLabel: string; themeLabel: string; footerLabel: string }) {
+export function PortfolioTracker({ locale, copy, languageLabel, themeLabel, footerLabel }: { locale: Locale; copy: PortfolioCopy; languageLabel: string; themeLabel: string; footerLabel: string }) {
   const [funds, setFunds] = useState<PortfolioFund[]>(SAMPLE_FUNDS);
   const [mode, setMode] = useState<PortfolioMode>("sample");
   const [loaded, setLoaded] = useState(false);
@@ -109,9 +106,7 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel, foot
     const key = `${fund.id}:${field}`;
     const draft = drafts[key];
     if (draft) return draft.value;
-    if (field === "investedCents" || field === "currentCents") return formatCentsForInput(fund[field]);
-    if (field === "targetBps") return (fund.targetBps / 100).toFixed(2);
-    return fund[field];
+    return field === "code" || field === "name" ? fund[field] : formatHundredthsForInput(fund[field]);
   }
 
   function startDraft(fund: PortfolioFund, field: EditableField) {
@@ -177,7 +172,7 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel, foot
         onBlur={(event) => { if (event.currentTarget.dataset.skipCommit) { delete event.currentTarget.dataset.skipCommit; return; } commitDraft(row, field); }}
         onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); commitDraft(row, field); event.currentTarget.dataset.skipCommit = "true"; event.currentTarget.blur(); } if (event.key === "Escape") { event.preventDefault(); cancelDraft(row, field); event.currentTarget.dataset.skipCommit = "true"; event.currentTarget.blur(); } }}
       />
-      {draft?.error ? <FieldError id={errorId} variant="compact" className="mt-1 max-w-48 text-start whitespace-normal">{draft.error}</FieldError> : null}
+      {draft?.error ? <FieldError id={errorId} className="mt-1 max-w-48 text-start whitespace-normal">{draft.error}</FieldError> : null}
     </>;
   }
 
@@ -324,12 +319,9 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel, foot
             transferCount={transfers.length}
             copy={copy}
             fmt={fmt}
-            label={copy.tableLabel}
-            caption={copy.tableCaption}
             editing={editing}
             renderInput={renderInput}
             renderDelete={renderDelete}
-            deviationHelp={copy.ppHelp}
           />
         </div>
 

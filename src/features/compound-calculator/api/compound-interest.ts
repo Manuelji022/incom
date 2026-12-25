@@ -5,7 +5,7 @@ import type {
   ProjectionScenario,
 } from "@/features/compound-calculator/types/compound-interest";
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
@@ -49,14 +49,11 @@ function parseScenario(value: unknown): ProjectionScenario | null {
 
 export function parseProjectionResponse(value: unknown): CompoundInterestProjectionResponse {
   if (!isRecord(value) || !isRecord(value.resolved_inputs) ||
-      !isRecord(value.resolved_inputs.expected_annual_inflation_percent) ||
       !Array.isArray(value.scenarios)) {
     throw new Error("invalid-response");
   }
-  const inflation = value.resolved_inputs.expected_annual_inflation_percent;
   const scenarios = value.scenarios.map(parseScenario);
   if (typeof value.resolved_inputs.duration_years !== "number" ||
-      !isMoney(inflation.value) || typeof inflation.source !== "string" ||
       scenarios.length !== 3 || scenarios.some((scenario) => scenario === null) ||
       new Set(scenarios.flatMap((scenario) => scenario ? [scenario.name] : [])).size !== 3) {
     throw new Error("invalid-response");
@@ -64,7 +61,6 @@ export function parseProjectionResponse(value: unknown): CompoundInterestProject
   return {
     resolved_inputs: {
       duration_years: value.resolved_inputs.duration_years,
-      expected_annual_inflation_percent: { value: inflation.value, source: inflation.source },
     },
     scenarios: scenarios.filter((scenario): scenario is ProjectionScenario => scenario !== null),
   };

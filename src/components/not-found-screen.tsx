@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
-import type { ReactNode } from "react";
 import { Footer } from "@/components/footer";
 import { footerLabel } from "@/lib/footer-label";
 import { PageShell } from "@/components/page-shell";
@@ -14,8 +13,6 @@ const copy = {
     language: "Language",
     theme: "Toggle light and dark theme",
     skip: "Skip to main content",
-    handoffPending: "Wait for the calculation to finish before changing language.",
-    handoffStorage: "Your changes could not be saved. Please try again.",
     eyebrow: "Error 404 · Route not found",
     title: "Page not found.",
     description:
@@ -31,8 +28,6 @@ const copy = {
     language: "Idioma",
     theme: "Cambiar entre tema claro y oscuro",
     skip: "Saltar al contenido principal",
-    handoffPending: "Espera a que termine el cálculo antes de cambiar el idioma.",
-    handoffStorage: "No se pudieron conservar los cambios. Inténtalo de nuevo.",
     eyebrow: "Error 404 · Ruta no encontrada",
     title: "Página no encontrada.",
     description:
@@ -48,10 +43,8 @@ const copy = {
 
 export function NotFoundScreen({
   includeSkipLink = false,
-  footer,
 }: {
   includeSkipLink?: boolean;
-  footer?: ReactNode;
 }) {
   const pathname = usePathname() ?? "";
   const locale = pathname.split("/")[1] === "es" ? "es" : "en";
@@ -76,14 +69,6 @@ export function NotFoundScreen({
         locale={locale}
         languageLabel={text.language}
         themeLabel={text.theme}
-        stale={false}
-        staleText=""
-        onBeforeLanguageChange={() => ({ status: "saved" })}
-        submitting={false}
-        languageHandoffText={{
-          pending: text.handoffPending,
-          storage: text.handoffStorage,
-        }}
       />
 
       <main
@@ -142,7 +127,6 @@ export function NotFoundScreen({
           </div>
           <div className="py-5 sm:py-8">
             <svg
-              aria-hidden="true"
               className="h-auto w-full text-tertiary-foreground"
               fill="none"
               viewBox="0 0 440 250"
@@ -185,7 +169,7 @@ export function NotFoundScreen({
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-4">
             <span className="flex items-center gap-2 text-sm text-secondary-foreground">
-              <span aria-hidden="true" className="size-2 rounded-full bg-brand-solid" />
+              <span className="size-2 rounded-full bg-brand-solid" />
               {text.chartDescription}
             </span>
             <span className="text-caption font-medium text-brand-foreground uppercase">
@@ -195,7 +179,7 @@ export function NotFoundScreen({
         </div>
       </main>
 
-      {footer ?? <Footer label={text.footer} />}
+      <Footer label={text.footer} />
     </PageShell>
   );
 }

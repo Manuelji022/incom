@@ -2,19 +2,15 @@
 
 import { useId, useState, type ReactNode } from "react";
 
-import type { Outlook } from "@/components/primitives/outlook-picker";
+import { swatchClasses, type Outlook } from "@/components/primitives/outlook-picker";
 import { getTotalInvested } from "@/features/compound-calculator/lib/projection-point-metrics";
-import { fill, pluralYear } from "@/features/compound-calculator/lib/sentence-template";
+import { pluralYear } from "@/features/compound-calculator/lib/sentence-template";
+import { fill } from "@/lib/template";
 import type { ProjectionPoint } from "@/features/compound-calculator/types/compound-interest";
 import type { getDictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/locales";
 import { cn } from "@/lib/utils";
 
-const barClass: Record<Outlook, string> = {
-  low: "bg-outlook-low-solid",
-  expected: "bg-outlook-expected-solid",
-  high: "bg-outlook-high-solid",
-};
 const MILESTONE_EVERY_YEARS = 5;
 
 type YearMilestonesProps = {
@@ -90,7 +86,7 @@ export function YearMilestones({ locale, text, outlook, points, startYear, money
                 <div className="col-span-2 flex min-w-0 flex-col gap-1.5 sm:col-span-1 sm:col-start-2 sm:row-start-1">
                   <div aria-hidden="true" className="flex h-2 overflow-clip rounded-full bg-component">
                     <div className="h-full bg-primary-foreground" style={{ width: share(pointInvested) }} />
-                    <div className={cn("h-full", barClass[outlook])} style={{ width: share(pointGrew) }} />
+                    <div className={cn("h-full", swatchClasses[outlook])} style={{ width: share(pointGrew) }} />
                   </div>
                   {note ? <span className="text-caption font-semibold text-primary-foreground sm:text-[12px]">{note}</span> : null}
                 </div>

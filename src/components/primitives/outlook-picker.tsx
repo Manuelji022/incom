@@ -2,8 +2,6 @@
 
 import { createContext, useContext, useId, type ComponentProps, type ReactNode } from "react";
 
-import { useControllableState } from "@/hooks/use-controllable-state";
-
 type Outlook = "low" | "expected" | "high";
 
 const swatchClasses: Record<Outlook, string> = {
@@ -18,28 +16,17 @@ const PickerContext = createContext<PickerContextValue | null>(null);
 type OutlookPickerProps = Omit<ComponentProps<"fieldset">, "onChange" | "defaultValue"> & {
   /** Group name for screen readers, e.g. "Outlook". Visually hidden. */
   label: string;
-  value?: Outlook;
-  defaultValue?: Outlook;
-  onValueChange?: (value: Outlook) => void;
-  name?: string;
-  /** `sentence` spaces the options apart at every width; use it in the sentence view. */
-  variant?: keyof typeof variantClasses;
+  value: Outlook;
+  onValueChange: (value: Outlook) => void;
   children: ReactNode;
 };
 
 /** Pick one of the three outlooks. Native radios, so arrow keys move the selection. */
-const variantClasses = {
-  default: "",
-  // Sentence view: 8px between options at every width, on top of the segmented base.
-  sentence: "gap-2",
-};
-
-function OutlookPicker({ label, value, defaultValue = "expected", onValueChange, name, variant = "default", className = "", children, ...props }: OutlookPickerProps) {
+function OutlookPicker({ label, value, onValueChange, className = "", children, ...props }: OutlookPickerProps) {
   const generatedName = useId();
-  const [current, setCurrent] = useControllableState({ value, defaultValue, onChange: onValueChange });
   return (
-    <PickerContext.Provider value={{ name: name ?? generatedName, value: current, select: setCurrent }}>
-      <fieldset data-slot="outlook-picker" className={`grid grid-cols-3 gap-0 rounded-full bg-component p-1 sm:flex sm:flex-wrap sm:gap-2 sm:bg-transparent sm:p-0 ${variantClasses[variant]} ${className}`} {...props}>
+    <PickerContext.Provider value={{ name: generatedName, value, select: onValueChange }}>
+      <fieldset data-slot="outlook-picker" className={`grid grid-cols-3 gap-2 rounded-full bg-component p-1 sm:flex sm:flex-wrap sm:bg-transparent sm:p-0 ${className}`} {...props}>
         <legend className="sr-only">{label}</legend>
         {children}
       </fieldset>
@@ -93,5 +80,5 @@ function OutlookOptionDetail(props: ComponentProps<"span">) {
   return <span data-slot="detail" {...props} />;
 }
 
-export { OutlookOption, OutlookOptionDetail, OutlookPicker };
-export type { Outlook, OutlookOptionProps, OutlookPickerProps };
+export { OutlookOption, OutlookOptionDetail, OutlookPicker, swatchClasses };
+export type { Outlook };

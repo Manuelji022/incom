@@ -8,15 +8,9 @@ type InputProps = ComponentProps<"input"> & {
   tabular?: boolean;
 };
 
-function Input({ className, type, variant = "default", tabular = false, ...props }: InputProps) {
-  const numericInputClass =
-    type === "number"
-      ? "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-      : "";
-
+function Input({ className, variant = "default", tabular = false, ...props }: InputProps) {
   return (
     <input
-      type={type}
       data-slot="input"
       className={cn(
         variant === "default" && [
@@ -26,7 +20,6 @@ function Input({ className, type, variant = "default", tabular = false, ...props
           "disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-disabled disabled:text-disabled-foreground disabled:opacity-60",
           "file:me-3 file:border-0 file:bg-transparent file:text-base file:font-medium file:text-primary-foreground",
         ],
-        numericInputClass,
         tabular && "tabular-nums",
         className,
       )}
@@ -36,4 +29,3 @@ function Input({ className, type, variant = "default", tabular = false, ...props
 }
 
 export { Input };
-export type { InputProps };

@@ -1,5 +1,5 @@
 import { validateTargetInput } from "@/features/compound-calculator/lib/compound-interest-target";
-import { normalizeDecimalInput } from "@/features/compound-calculator/lib/decimal-input";
+import { normalizeDecimalInput } from "@/lib/decimal-input";
 import type { TargetInput } from "@/features/compound-calculator/types/compound-interest-target";
 
 export type TargetFieldName =

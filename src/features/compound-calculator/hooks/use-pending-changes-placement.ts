@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore, type RefObject } from "react";
+import { useEffect, useState, type RefObject } from "react";
+
+import { useMediaQuery } from "@/hooks/use-media-query";
 
 export type PendingChangesPlacement = "inline" | "floating";
 
@@ -10,15 +12,9 @@ const WIDE_QUERY = "(min-width: 90rem)";
 /** Height of the sticky page header, which covers the top of the viewport. */
 const HEADER_HEIGHT = 72;
 
-function subscribeWide(callback: () => void) {
-  const query = window.matchMedia(WIDE_QUERY);
-  query.addEventListener("change", callback);
-  return () => query.removeEventListener("change", callback);
-}
-
 /** The actions sit in `row` while it is on screen with room for them; otherwise they float at the bottom of the screen. */
 export function usePendingChangesPlacement(row: RefObject<HTMLElement | null>): PendingChangesPlacement {
-  const wide = useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE_QUERY).matches, () => false);
+  const wide = useMediaQuery(WIDE_QUERY);
   const [rowVisible, setRowVisible] = useState(true);
 
   useEffect(() => {

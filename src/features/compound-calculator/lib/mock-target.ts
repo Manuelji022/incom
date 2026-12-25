@@ -7,11 +7,6 @@ const inflationPercent = 2.5;
 const annualFeePercent = 0.08;
 const contributionAmounts = { low: 2422.17, expected: 1913.76, high: 1494.07 } as const;
 const returns = { low: 5, expected: 7, high: 9 } as const;
-const sampleFinalValues: Record<keyof typeof returns, TargetValues> = {
-  low: { nominal_balance: "1000001.13", initial_principal: "10000.00", cumulative_contributions: "581320.80", cumulative_investment_growth: "408680.33", inflation_adjusted_balance: "610271.64", cumulative_fees_paid: "6826.83", fee_impact: "9459.29" },
-  expected: { nominal_balance: "1000001.00", initial_principal: "10000.00", cumulative_contributions: "459302.40", cumulative_investment_growth: "530698.60", inflation_adjusted_balance: "610271.55", cumulative_fees_paid: "6368.23", fee_impact: "9998.66" },
-  high: { nominal_balance: "1000005.09", initial_principal: "10000.00", cumulative_contributions: "358576.80", cumulative_investment_growth: "631428.29", inflation_adjusted_balance: "610274.05", cumulative_fees_paid: "5938.03", fee_impact: "10528.18" },
-};
 const money = (value: number) => value.toFixed(2);
 
 function buildScenario(name: keyof typeof returns): TargetScenario {
@@ -54,14 +49,12 @@ function buildScenario(name: keyof typeof returns): TargetScenario {
       fees_during_year: money(year === 0 ? 0 : cumulativeFees - Number(annualPoints.at(-1)?.cumulative_fees_paid ?? 0)),
     });
   }
-  const finalPoint = { ...annualPoints.at(-1)!, ...sampleFinalValues[name], fees_during_year: name === "low" ? "770.31" : name === "expected" ? "766.30" : "762.02" };
-  annualPoints[durationYears] = finalPoint;
 
   return {
     name,
     annual_return_percent: String(annualReturn),
     required_contribution_amount: money(contribution),
-    final_summary: sampleFinalValues[name],
+    final_summary: annualPoints.at(-1)!,
     annual_points: annualPoints,
   };
 }

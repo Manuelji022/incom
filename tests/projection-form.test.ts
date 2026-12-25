@@ -10,7 +10,7 @@ import { getDictionary } from "@/lib/i18n";
 const messages = getDictionary("en").validationMessages;
 
 describe("projection values", () => {
-  it("parses the sentence defaults into the API request, with contributions and no timing override", () => {
+  it("parses the sentence defaults into the API request, including contribution timing", () => {
     expect(parseProjectionValues(projectionDefaults)).toEqual({
       initial_principal: "40000",
       recurring_contribution: { amount: "1000", frequency: "monthly", timing: "beginning", annual_increase_percent: "2" },
