@@ -30,8 +30,11 @@ const metadataImageRoutes = new Set(["/apple-icon"]);
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (hasLocale(pathname.split("/")[1] ?? ""))
-    return NextResponse.next();
+  if (hasLocale(pathname.split("/")[1] ?? "")) {
+    const headers = new Headers(request.headers);
+    headers.set("x-incom-locale", pathname.split("/")[1]);
+    return NextResponse.next({ request: { headers } });
+  }
   if (
     pathname.includes(".") ||
     metadataImageRoutes.has(pathname)

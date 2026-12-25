@@ -92,7 +92,7 @@ function TableRow({ className = "", ...props }: ComponentProps<"tr">) {
       className={cn(
         "group/row align-middle",
         // Cells own the background so sticky cells follow the row hover state.
-        "[&>td]:bg-container [&>th]:bg-container hover:[&>td]:bg-component hover:[&>th]:bg-component",
+        "[tbody_&>td]:bg-container [tbody_&>th]:bg-container hover:[tbody_&>td]:bg-component hover:[tbody_&>th]:bg-component",
         className,
       )}
       {...props}
