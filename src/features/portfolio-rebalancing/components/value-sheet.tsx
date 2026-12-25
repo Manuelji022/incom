@@ -89,7 +89,6 @@ export function ValueSheet({ funds, copy, fmt, onCommit, className = "" }: Value
             label={copy.valueToday}
             unit="€"
             value={draft}
-            variant="amount"
             error={error ?? undefined}
             onChange={(event) => {
               const next = event.currentTarget.value;

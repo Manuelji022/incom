@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createPortfolioFormat } from "@/features/portfolio-rebalancing/components/portfolio-format";
 import { getDictionary } from "@/lib/i18n";
-import { calculatePortfolio, calculateTransfers, loadPortfolio, loadPortfolioState, SAMPLE_FUNDS, parseMoneyToCents, parseTargetToBps, validateFunds, type PortfolioFund } from "@/features/portfolio-rebalancing/lib/portfolio";
+import { calculatePortfolio, calculateTransfers, loadPortfolioState, SAMPLE_FUNDS, parseMoneyToCents, parseTargetToBps, validateFunds, type PortfolioFund } from "@/features/portfolio-rebalancing/lib/portfolio";
 
 const fixture: PortfolioFund[] = [
   { id: "fund-a", code: "FUND-A", name: "Fund A", investedCents: 800_000, currentCents: 900_000, targetBps: 5_000 },
@@ -75,9 +75,9 @@ describe("portfolio input and persistence validation", () => {
   });
 
   it("rejects malformed or unsupported stored data", () => {
-    expect(loadPortfolio("not json")).toBeNull();
-    expect(loadPortfolio(JSON.stringify({ version: 2, funds: fixture }))).toBeNull();
-    expect(loadPortfolio(JSON.stringify({ version: 1, funds: fixture }))).toEqual(fixture);
+    expect(loadPortfolioState("not json")).toBeNull();
+    expect(loadPortfolioState(JSON.stringify({ version: 2, funds: fixture }))).toBeNull();
+    expect(loadPortfolioState(JSON.stringify({ version: 1, funds: fixture }))).toEqual({ funds: fixture, mode: "custom" });
     expect(loadPortfolioState(JSON.stringify({ version: 1, funds: fixture }))).toEqual({ funds: fixture, mode: "custom" });
     expect(loadPortfolioState(JSON.stringify({ version: 1, funds: [] }))).toEqual({ funds: [], mode: "sample" });
   });

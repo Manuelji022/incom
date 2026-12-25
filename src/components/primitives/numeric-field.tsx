@@ -2,25 +2,14 @@
 
 import { useState, type ComponentProps } from "react";
 
-import { Field, FieldDescription, FieldLabel } from "@/components/primitives/field";
+import { Field, FieldLabel } from "@/components/primitives/field";
 import { DecimalInput } from "@/components/primitives/decimal-input";
-import { cn } from "@/lib/utils";
-
-// The amount field in the value sheet: a semibold figure in the heading ink.
-const variantClasses = {
-  default: "",
-  amount: "font-semibold tracking-[-0.03em] text-primary-foreground",
-};
 
 type NumericFieldProps = {
-  variant?: keyof typeof variantClasses;
   id: string;
   label: string;
   name: string;
   unit: string;
-  description?: string;
-  optional?: boolean;
-  optionalLabel?: string;
   error?: string;
 } & Omit<ComponentProps<typeof DecimalInput>, "id" | "name" | "type" | "variant">;
 
@@ -30,12 +19,7 @@ function NumericField({
   name,
   unit,
   defaultValue,
-  description,
-  optional = false,
-  optionalLabel = "Optional",
   error,
-  variant = "default",
-  className = "",
   disabled,
   onWheel,
   onChange,
@@ -45,20 +29,12 @@ function NumericField({
 }: NumericFieldProps) {
   const [uncontrolledValue, setUncontrolledValue] = useState(String(defaultValue ?? ""));
   const rawValue = String(controlledValue ?? uncontrolledValue);
-  const descriptionId = description ? `${id}-description` : undefined;
   const errorId = error ? `${id}-error` : undefined;
-  const describedBy = [ariaDescribedBy, descriptionId, errorId].filter(Boolean).join(" ") || undefined;
+  const describedBy = [ariaDescribedBy, errorId].filter(Boolean).join(" ") || undefined;
 
   return (
-    <Field disabled={disabled} invalid={!!error}>
-      <div className="flex items-center justify-between gap-3">
-        <FieldLabel htmlFor={id}>{label}</FieldLabel>
-        {optional ? (
-          <span className="shrink-0 text-xs font-normal text-tertiary-foreground">
-            {optionalLabel}
-          </span>
-        ) : null}
-      </div>
+    <Field invalid={!!error}>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <div className="relative">
         <DecimalInput
           {...restInputProps}
@@ -79,7 +55,7 @@ function NumericField({
           aria-describedby={describedBy}
           aria-invalid={!!error}
           unitSpace="wide"
-          className={cn(variantClasses[variant], className) || undefined}
+          className="font-semibold tracking-[-0.03em] text-heading"
         />
         <input type="hidden" name={name} value={rawValue} />
         <span
@@ -89,10 +65,7 @@ function NumericField({
           {unit}
         </span>
       </div>
-      {description ? (
-        <FieldDescription id={descriptionId}>{description}</FieldDescription>
-      ) : null}
-      <p id={errorId} role="alert" className="text-sm text-danger-foreground">{error}</p>
+      {error ? <p id={errorId} role="alert" className="text-sm text-danger-foreground">{error}</p> : null}
     </Field>
   );
 }

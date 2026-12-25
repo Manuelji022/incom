@@ -189,7 +189,7 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel, foot
         onBlur={(event) => { if (event.currentTarget.dataset.skipCommit) { delete event.currentTarget.dataset.skipCommit; return; } commitDraft(row, field); }}
         onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); commitDraft(row, field); event.currentTarget.dataset.skipCommit = "true"; event.currentTarget.blur(); } if (event.key === "Escape") { event.preventDefault(); cancelDraft(row, field); event.currentTarget.dataset.skipCommit = "true"; event.currentTarget.blur(); } }}
       />
-      {draft?.error ? <FieldError id={errorId} variant="compact" className="mt-1 max-w-48 text-start whitespace-normal">{draft.error}</FieldError> : null}
+      {draft?.error ? <FieldError id={errorId} className="mt-1 max-w-48 text-start whitespace-normal">{draft.error}</FieldError> : null}
     </>;
   }
 
@@ -337,12 +337,9 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel, foot
             transferCount={transfers.length}
             copy={copy}
             fmt={fmt}
-            label={copy.tableLabel}
-            caption={copy.tableCaption}
             editing={editing}
             renderInput={renderInput}
             renderDelete={renderDelete}
-            deviationHelp={copy.ppHelp}
           />
         </div>
 
