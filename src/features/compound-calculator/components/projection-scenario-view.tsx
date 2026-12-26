@@ -28,11 +28,23 @@ function CalculatorRouteMode({ mode, onModeChange }: { mode: CalculatorMode; onM
   const searchParams = useSearchParams();
   const requestedMode = searchParams.get("mode");
   useEffect(() => {
-    const nextMode = resolveCalculatorMode(requestedMode);
-    if (nextMode === requestedMode) {
-      try { sessionStorage.setItem(calculatorModeSessionKey, nextMode); } catch { /* URL navigation still works when storage is unavailable. */ }
-    }
+    const onPopState = () => {
+      const requested = new URLSearchParams(window.location.search).get("mode");
+      const next = requested === "target" ? "target" : "projection";
+      try { sessionStorage.setItem(calculatorModeSessionKey, next); } catch { /* History still changes the view. */ }
+      onModeChange(next);
+    };
+    window.addEventListener("popstate", onPopState);
+    let nextMode = resolveCalculatorMode(requestedMode);
+    try {
+      if (requestedMode === "projection" || requestedMode === "target") {
+        sessionStorage.setItem(calculatorModeSessionKey, nextMode);
+      } else if (sessionStorage.getItem(calculatorModeSessionKey) === "target") {
+        nextMode = "target";
+      }
+    } catch { /* URL navigation still works when storage is unavailable. */ }
     onModeChange(nextMode);
+    return () => window.removeEventListener("popstate", onPopState);
   }, [requestedMode, onModeChange]);
   useEffect(() => {
     // Focus only after the requested view has committed; focusing the previous
@@ -75,7 +87,7 @@ export function ProjectionScenarioView({ locale, startYear, targetText, dictiona
         <span>{text.sampleData}</span>
       </Alert> : null}
       <AnimatedAlert visible={error} size="banner" className="mx-(--page-gutter) mt-3 sm:mx-10">
-        {status} <Button type="button" variant="inline-link" className="ms-2" onClick={() => void calculate()}>{text.retry}</Button>
+        {status} <Button type="button" variant="inline-link" className="ms-2" onClick={() => { document.querySelector<HTMLElement>("main#main-content h1")?.focus({ preventScroll: true }); void calculate(); }}>{text.retry}</Button>
       </AnimatedAlert>
       <ProjectionSentenceView
         locale={locale}

@@ -48,7 +48,7 @@ function sessionFor({ values, calculated, projection, destination, sample }: Ses
  * Owns the sentence values and the result. Edits are drafts: they update the sentence and are validated, but the API
  * is only called by `calculate`, so several values can change in one request.
  */
-export function useProjectionController(locale: Locale, messages: ProjectionFormMessages, text: StatusText) {
+export function useProjectionController(locale: Locale, messages: ProjectionFormMessages & { projectionMoneyInput: string; scenarioRange: string }, text: StatusText) {
   const [values, setValues] = useState<ProjectionValues>(projectionDefaults);
   // The values behind the current projection; whatever differs from them is pending.
   const [calculated, setCalculated] = useState<ProjectionValues>(projectionDefaults);
@@ -82,10 +82,22 @@ export function useProjectionController(locale: Locale, messages: ProjectionForm
     saveProjectionSession(sessionFor({ values, calculated, projection, destination: locale, sample }));
   }, [values, calculated, projection, sample, locale]);
 
+  const validate = (current: ProjectionValues) => {
+    const invalid = validateProjectionValues(current, messages);
+    for (const field of ["initial_principal", "recurring_contribution.amount"] as const) {
+      if (invalid[field] === messages.decimalInput) invalid[field] = messages.projectionMoneyInput;
+    }
+    const expected = Number(current.expected_annual_return_percent.replace(",", "."));
+    const spread = Number(current.scenario_range_percentage_points.replace(",", "."));
+    if (invalid.scenario_range_percentage_points && Number.isFinite(expected) && Number.isFinite(spread) && (expected - spread < -50 || expected + spread > 50)) invalid.scenario_range_percentage_points = messages.scenarioRange;
+    return invalid;
+  };
+
   // An Effect Event reads the latest messages and text without making them dependencies.
   const validateDraft = useEffectEvent(() => {
-    const invalid = validateProjectionValues(values, messages);
+    const invalid = validate(values);
     setErrors(invalid);
+    if (error) return;
     if (Object.keys(invalid).length > 0) setStatus(text.validation);
     else setStatus(pendingCount > 0 ? text.stale : "");
   });
@@ -100,6 +112,7 @@ export function useProjectionController(locale: Locale, messages: ProjectionForm
     edited.current = true;
     // The failed request no longer matches what is on screen; the pending edits stay ready to calculate.
     setError(false);
+    setStatus("");
     setValues((current) => ({ ...current, [name]: value }));
   };
 
@@ -107,7 +120,7 @@ export function useProjectionController(locale: Locale, messages: ProjectionForm
     if (inFlight.current) return "busy";
     window.clearTimeout(validateTimer.current);
     const submitted = values;
-    const invalid = validateProjectionValues(submitted, messages);
+    const invalid = validate(submitted);
     setErrors(invalid);
     if (Object.keys(invalid).length > 0) {
       setStatus(text.validation);

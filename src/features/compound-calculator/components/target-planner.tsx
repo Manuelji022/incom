@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type MutableRefObject } from "react";
+import { useEffect, useRef, type MutableRefObject } from "react";
 
 import { AnimatedAlert } from "@/components/animated-alert";
 import { Alert } from "@/components/primitives/alert";
@@ -29,9 +29,18 @@ export function TargetPlanner({ locale, text, targetText: t, startYear, saveRef,
     ready: text.resultsReady,
     invalid: t.invalid,
     failed: t.failed,
+    rateLimited: t.rateLimited,
     decimalInput: text.validationMessages.decimalInput,
+    moneyInput: text.validationMessages.moneyInput,
     scenarioRange: t.scenarioRange,
   });
+
+  const mainRef = useRef<HTMLElement>(null);
+  const calculateWithFocus = async () => {
+    mainRef.current?.focus({ preventScroll: true });
+    const outcome = await calculate();
+    if (outcome === "invalid") requestAnimationFrame(() => mainRef.current?.querySelector<HTMLElement>("[data-editable-value][data-invalid]")?.focus());
+  };
 
   useEffect(() => onStatusChange?.({ submitting }), [submitting, onStatusChange]);
   useEffect(() => {
@@ -39,7 +48,7 @@ export function TargetPlanner({ locale, text, targetText: t, startYear, saveRef,
   }, [saveRef, save]);
 
   return (
-    <main id={active ? "main-content" : undefined} hidden={!active} tabIndex={-1} className="flex min-w-0 flex-1 flex-col bg-page">
+    <main ref={mainRef} id={active ? "main-content" : undefined} hidden={!active} tabIndex={-1} className="flex min-w-0 flex-1 flex-col bg-page">
       {/* The error banner announces itself (role="alert"), so the live region stays empty while it shows. */}
       <p aria-live="polite" aria-atomic="true" className="sr-only">{status}</p>
       {sample ? (
@@ -49,10 +58,10 @@ export function TargetPlanner({ locale, text, targetText: t, startYear, saveRef,
         </Alert>
       ) : null}
       <AnimatedAlert visible={failure !== ""} size="banner" className="mx-(--page-gutter) mt-3 sm:mx-10">
-        {failure} <Button type="button" variant="inline-link" className="ms-2" onClick={calculate}>{text.retry}</Button>
+        {failure} <Button type="button" variant="inline-link" className="ms-2" onClick={calculateWithFocus}>{text.retry}</Button>
       </AnimatedAlert>
       {stale && !failure ? (
-        <Button type="button" size="pill-lg" className="mx-(--page-gutter) mt-4 self-start sm:mx-10" disabled={submitting} onClick={calculate}>
+        <Button type="button" size="pill-lg" className="mx-(--page-gutter) mt-4 self-start sm:mx-10" disabled={submitting} onClick={calculateWithFocus}>
           {submitting ? text.projection.pending.calculating : text.projection.pending.recalculate}
         </Button>
       ) : null}
@@ -65,6 +74,7 @@ export function TargetPlanner({ locale, text, targetText: t, startYear, saveRef,
         onValueChange={updateValue}
         result={result}
         stale={stale}
+        submitting={submitting}
         startYear={startYear}
       />
     </main>

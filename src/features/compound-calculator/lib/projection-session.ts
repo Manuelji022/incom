@@ -49,7 +49,9 @@ export function parseProjectionSession(value: unknown): ProjectionSession | null
 
 export function saveProjectionSession(session: ProjectionSession): boolean {
   try {
-    window.sessionStorage.setItem(storageKey, JSON.stringify(session));
+    const serialized = JSON.stringify(session);
+    window.sessionStorage.setItem(`${storageKey}:${session.destination}`, serialized);
+    window.sessionStorage.setItem(storageKey, serialized);
     return true;
   } catch {
     return false;
@@ -59,7 +61,7 @@ export function saveProjectionSession(session: ProjectionSession): boolean {
 // Read without clearing: the calculator restores it on mount and the navigation menu previews the same run.
 export function peekProjectionSession(locale: Locale): ProjectionSession | null {
   try {
-    const raw = window.sessionStorage.getItem(storageKey);
+    const raw = window.sessionStorage.getItem(`${storageKey}:${locale}`) ?? window.sessionStorage.getItem(storageKey);
     if (raw === null) return null;
     const session = parseProjectionSession(JSON.parse(raw));
     return session && session.destination === locale ? session : null;

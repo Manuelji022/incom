@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ProjectionSentenceView } from "@/features/compound-calculator/components/projection-sentence-view";
@@ -18,7 +19,7 @@ function setPointer(coarse: boolean) {
   }));
 }
 
-function renderView(options: { values?: Partial<ProjectionValues>; errors?: ProjectionFieldErrors; pendingCount?: number } = {}) {
+function renderView(options: { values?: Partial<ProjectionValues>; errors?: ProjectionFieldErrors; pendingCount?: number; submitting?: boolean; onDiscard?: () => void } = {}) {
   const onValueChange = vi.fn();
   const values = { ...projectionDefaults, ...options.values };
   render(
@@ -31,9 +32,9 @@ function renderView(options: { values?: Partial<ProjectionValues>; errors?: Proj
       projection={mockProjection}
       startYear={2026}
       pendingCount={options.pendingCount ?? 0}
-      submitting={false}
+      submitting={options.submitting ?? false}
       onRecalculate={vi.fn().mockResolvedValue("success")}
-      onDiscard={vi.fn()}
+      onDiscard={options.onDiscard ?? vi.fn()}
     />,
   );
   return { onValueChange };
@@ -64,6 +65,16 @@ describe("projection sentence", () => {
     expect(screen.getByText("2 changes")).toBeTruthy();
     // The size's font class must not merge away the variant's text colour, which would hide the label.
     expect(screen.getByRole("button", { name: "Recalculate" }).className).toContain("text-on-brand-solid-foreground");
+  });
+
+  it("disables and guards Discard while a recalculation is in flight", () => {
+    setPointer(false);
+    const onDiscard = vi.fn();
+    renderView({ pendingCount: 1, submitting: true, onDiscard });
+    const discard = screen.getByRole("button", { name: text.projection.pending.discard });
+    expect((discard as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(discard);
+    expect(onDiscard).not.toHaveBeenCalled();
   });
 
   it("uses the singular year unit when the projection runs for one year", () => {
@@ -172,4 +183,17 @@ describe("projection sentence", () => {
     expect(order.indexOf("Starting amount: 40,000")).toBeLessThan(order.indexOf("Expected return: 8%"));
     expect(order.indexOf("Expected return: 8%")).toBeLessThan(order.indexOf("Yearly fee: 0.05%"));
   });
+});
+
+it("opens only one value card across sentences and closes it with Escape", async () => {
+  setPointer(false); const user = userEvent.setup(); renderView();
+  await user.click(screen.getByRole("button", { name: /^Starting amount:/ }));
+  expect(screen.getAllByRole("dialog")).toHaveLength(1);
+  await user.click(screen.getByRole("button", { name: /^Outlook spread:/ }));
+  expect(screen.getAllByRole("dialog")).toHaveLength(1);
+  expect(screen.getByRole("dialog").textContent).toContain("Outlook spread");
+  await user.tab(); await user.tab();
+  expect(screen.getByRole("dialog").contains(document.activeElement)).toBe(true);
+  await user.keyboard("{Escape}");
+  expect(screen.queryByRole("dialog")).toBeNull();
 });

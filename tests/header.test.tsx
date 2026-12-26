@@ -101,7 +101,7 @@ describe("header navigation", () => {
       destination: "en",
       values: {},
       projection: mockProjection,
-      sample: true,
+      sample: false,
       selectedName: "expected",
       currency: "EUR",
       stale: false,
@@ -125,4 +125,29 @@ describe("header navigation", () => {
     await user.click(screen.getByRole("button", { name: "Open menu" }));
     expect(screen.getByRole("link", { name: /Projection/ }).textContent).toContain("Run a projection to preview it here");
   });
+});
+
+it("labels sample portfolio and hides sample projection from menu", async () => {
+  localStorage.clear(); sessionStorage.clear();
+  sessionStorage.setItem("incom:projection-session:v1", JSON.stringify({ destination: "en", values: {}, projection: mockProjection, sample: true, selectedName: "expected", currency: "EUR", stale: false, sidebarCollapsed: false }));
+  const user = userEvent.setup(); render(<Header {...props} />);
+  await user.click(screen.getByRole("button", { name: "Open menu" }));
+  expect(screen.getByRole("link", { name: /Projection/ }).textContent).toContain("Run a projection");
+  expect(screen.getByRole("link", { name: /Portfolio balancing/ }).textContent).toContain("Example");
+});
+
+it("counts actual transfers rather than off-target funds and handles empty data", async () => {
+  sessionStorage.clear(); localStorage.clear();
+  localStorage.setItem(PORTFOLIO_STORAGE_KEY, JSON.stringify({ version: 2, mode: "custom", funds: [
+    { id: "a", code: "A", name: "A", investedCents: 0, currentCents: 10000, targetBps: 5000 },
+    { id: "b", code: "B", name: "B", investedCents: 0, currentCents: 20000, targetBps: 2500 },
+    { id: "c", code: "C", name: "C", investedCents: 0, currentCents: 10000, targetBps: 2500 },
+  ] }));
+  const user = userEvent.setup(); const view = render(<Header {...props} />);
+  await user.click(screen.getByRole("button", { name: "Open menu" }));
+  expect(screen.getByRole("link", { name: /Portfolio balancing/ }).textContent).toContain("1 transfer to get back on target");
+  view.unmount();
+  localStorage.setItem(PORTFOLIO_STORAGE_KEY, JSON.stringify({ version: 2, mode: "custom", funds: [] }));
+  render(<Header {...props} />); await user.click(screen.getByRole("button", { name: "Open menu" }));
+  expect(screen.getByRole("link", { name: /Portfolio balancing/ }).textContent).toContain("Add values and targets");
 });

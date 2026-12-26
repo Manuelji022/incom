@@ -67,6 +67,9 @@ const dictionaries = {
     sampleData: "Example projection. Adjust the inputs and calculate to see your result.",
     validationMessages: {
       decimalInput: "Enter a valid number within the allowed range.",
+      moneyInput: "Use an ungrouped amount with a dot or comma for decimals, within the allowed range.",
+      projectionMoneyInput: "Use an ungrouped amount with up to two decimal places, within the allowed range.",
+      scenarioRange: "Keep all three outlooks between −50% and 50%.",
       missingPrincipal:
         "Initial investment must be greater than zero when there are no contributions.",
     },
@@ -213,6 +216,9 @@ const dictionaries = {
     sampleData: "Proyección de ejemplo. Ajusta los datos y calcula para ver tu resultado.",
     validationMessages: {
       decimalInput: "Introduce un número válido dentro del rango permitido.",
+      moneyInput: "Escribe el importe sin separadores de miles y usa un punto o una coma para los decimales, dentro del rango permitido.",
+      projectionMoneyInput: "Escribe el importe sin separadores de miles y con hasta dos decimales, dentro del rango permitido.",
+      scenarioRange: "Mantén los tres escenarios entre −50 % y 50 %.",
       missingPrincipal:
         "La inversión inicial debe ser mayor que cero si no hay aportaciones.",
     },
