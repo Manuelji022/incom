@@ -203,7 +203,7 @@ export function PortfolioTracker({ locale, copy, languageLabel, themeLabel, foot
           setFunds((current) => current.filter((fund) => fund.id !== row.id));
         }}
         trigger={
-          <Button aria-label={`${copy.delete} ${fundLabel(row)}`} size="icon-sm" variant="ghost-danger" className="relative before:absolute before:-inset-1.75 before:content-[''] lg:before:-inset-1.25">
+          <Button aria-label={`${copy.delete} ${fundLabel(row)}`} size="icon-sm" variant="ghost-danger" className="relative before:absolute before:-inset-1.75 before:content-['']">
             <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="size-4"><path d="M2.5 4.5h11M6.5 4.5V3a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v1.5m-6 0 .6 8.6a1 1 0 0 0 1 .9h4.8a1 1 0 0 0 1-.9l.6-8.6" /></svg>
           </Button>
         }
