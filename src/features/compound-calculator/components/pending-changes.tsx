@@ -25,8 +25,7 @@ export function PendingChanges({ placement, count, text, submitting, onRecalcula
     <div data-slot="pending-changes" data-placement={placement} className={cn("flex items-center", placementClasses[placement])}>
       <span className="text-label font-medium whitespace-nowrap text-secondary-foreground">{count}</span>
       <div className="flex items-center gap-1 sm:gap-2">
-        {/* aria-disabled, not disabled: a disabled button drops focus while the request runs. */}
-        <Button variant="ghost" size="pill-lg" aria-disabled={submitting || undefined} onClick={onDiscard}>{text.discard}</Button>
+        <Button variant="ghost" size="pill-lg" disabled={submitting} onClick={onDiscard}>{text.discard}</Button>
         <Button size="pill-lg" aria-disabled={submitting || undefined} onClick={onRecalculate}>
           {submitting ? text.calculating : text.recalculate}
         </Button>

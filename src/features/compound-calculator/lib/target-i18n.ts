@@ -28,7 +28,7 @@ const en = {
   formatHelp: "Use a dot for decimals.",
   initialHelp: "Zero is allowed. Enter an amount up to 1,000,000,000,000.",
   nominalHelp: "The nominal amount is the balance you want in the future, before adjusting for inflation.",
-  sampleHint: "This is an example. Change a value, then press Recalculate to see your own result."
+  sampleHint: "This is an example. Change a value, then press Recalculate to see your own result.",
   scenarioRange: "Keep all three outlooks between −50% and 50%.",
   sentence: "To reach {target} in {years} {yearWord}, {break}starting with {principal} at {rate} a year",
   needs: "you would need to add",
@@ -79,7 +79,7 @@ const es: TargetText = {
   formatHelp: "Usa un punto para los decimales.",
   initialHelp: "Se permite cero. Introduce un importe de hasta 1.000.000.000.000.",
   nominalHelp: "El importe nominal es el saldo futuro que quieres alcanzar, antes de ajustarlo por inflación.",
-  sampleHint: "Esto es un ejemplo. Cambia un valor y pulsa Recalcular para ver tu resultado."
+  sampleHint: "Esto es un ejemplo. Cambia un valor y pulsa Recalcular para ver tu resultado.",
   scenarioRange: "Mantén los tres escenarios entre −50 % y 50 %.",
   sentence: "Para llegar a {target} en {years} {yearWord}, {break}empezando con {principal} al {rate} anual",
   needs: "tendrías que aportar",

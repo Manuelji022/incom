@@ -30,10 +30,8 @@ function CalculatorRouteMode({ mode, onModeChange }: { mode: CalculatorMode; onM
   useEffect(() => {
     const onPopState = () => {
       const requested = new URLSearchParams(window.location.search).get("mode");
-      const next = resolveCalculatorMode(requested);
-      try {
-        if (next === requested) sessionStorage.setItem(calculatorModeSessionKey, next);
-      } catch { /* History still changes the view. */ }
+      const next = requested === "target" ? "target" : "projection";
+      try { sessionStorage.setItem(calculatorModeSessionKey, next); } catch { /* History still changes the view. */ }
       onModeChange(next);
     };
     window.addEventListener("popstate", onPopState);

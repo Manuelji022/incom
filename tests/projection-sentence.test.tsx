@@ -19,7 +19,7 @@ function setPointer(coarse: boolean) {
   }));
 }
 
-function renderView(options: { values?: Partial<ProjectionValues>; errors?: ProjectionFieldErrors; pendingCount?: number } = {}) {
+function renderView(options: { values?: Partial<ProjectionValues>; errors?: ProjectionFieldErrors; pendingCount?: number; submitting?: boolean; onDiscard?: () => void } = {}) {
   const onValueChange = vi.fn();
   const values = { ...projectionDefaults, ...options.values };
   render(
@@ -32,9 +32,9 @@ function renderView(options: { values?: Partial<ProjectionValues>; errors?: Proj
       projection={mockProjection}
       startYear={2026}
       pendingCount={options.pendingCount ?? 0}
-      submitting={false}
+      submitting={options.submitting ?? false}
       onRecalculate={vi.fn().mockResolvedValue("success")}
-      onDiscard={vi.fn()}
+      onDiscard={options.onDiscard ?? vi.fn()}
     />,
   );
   return { onValueChange };
@@ -65,6 +65,16 @@ describe("projection sentence", () => {
     expect(screen.getByText("2 changes")).toBeTruthy();
     // The size's font class must not merge away the variant's text colour, which would hide the label.
     expect(screen.getByRole("button", { name: "Recalculate" }).className).toContain("text-on-brand-solid-foreground");
+  });
+
+  it("disables and guards Discard while a recalculation is in flight", () => {
+    setPointer(false);
+    const onDiscard = vi.fn();
+    renderView({ pendingCount: 1, submitting: true, onDiscard });
+    const discard = screen.getByRole("button", { name: text.projection.pending.discard });
+    expect((discard as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(discard);
+    expect(onDiscard).not.toHaveBeenCalled();
   });
 
   it("uses the singular year unit when the projection runs for one year", () => {

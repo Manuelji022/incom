@@ -29,6 +29,7 @@ type TargetSentenceViewProps = {
   result: TargetResponse;
   /** The values were edited after `result` was calculated. */
   stale: boolean;
+  submitting: boolean;
   startYear: number;
 };
 
@@ -40,7 +41,7 @@ const GOAL_HEADROOM = 0.16;
  * The target page: a hero sentence whose values are the inputs, the contribution it takes, the assumptions,
  * the outlook picker, the growth panel up to the goal, and the year-by-year milestones.
  */
-export function TargetSentenceView({ locale, text, targetText: t, values, errors, onValueChange, result, stale, startYear }: TargetSentenceViewProps) {
+export function TargetSentenceView({ locale, text, targetText: t, values, errors, onValueChange, result, stale, submitting, startYear }: TargetSentenceViewProps) {
   const [outlook, setOutlook] = useState<Outlook>("expected");
 
   const scenario = result.scenarios.find((item) => item.name === outlook) ?? result.scenarios[0]!;
@@ -123,7 +124,7 @@ export function TargetSentenceView({ locale, text, targetText: t, values, errors
         <div className="flex min-w-0 flex-col gap-1">
           <p aria-hidden="true" className="text-label text-secondary-foreground sm:hidden">{t.needsShort}</p>
           <div className="@container flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 sm:gap-x-6">
-            <h1 aria-busy={stale} className={cn("min-w-0 font-semibold tracking-[-0.055em] transition-colors duration-150 ease-out", stale && "text-secondary-foreground")}>
+            <h1 aria-busy={submitting || undefined} className={cn("min-w-0 font-semibold tracking-[-0.055em] transition-colors duration-150 ease-out", stale && "text-secondary-foreground")}>
               <span className="sr-only">{t.needsShort} </span>
               <ResultFigure value={perPeriod(scenario.required_contribution_amount)} size="compact" fit="inline" />
               <span className="sr-only"> {t.per[resultFrequency]}</span>

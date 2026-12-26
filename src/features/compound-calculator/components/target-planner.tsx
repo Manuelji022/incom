@@ -74,6 +74,7 @@ export function TargetPlanner({ locale, text, targetText: t, startYear, saveRef,
         onValueChange={updateValue}
         result={result}
         stale={stale}
+        submitting={submitting}
         startYear={startYear}
       />
     </main>

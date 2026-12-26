@@ -67,6 +67,7 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
     }
   };
   const discard = () => {
+    if (submitting) return;
     onDiscard();
     resultRef.current?.focus({ preventScroll: true });
   };

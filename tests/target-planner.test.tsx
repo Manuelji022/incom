@@ -139,6 +139,7 @@ describe("target page", () => {
     vi.stubGlobal("fetch", mock); mount();
     edit(/^Target amount/, "100000.001234567890123456");
     edit(/^Years/, "2");
+    expect(screen.getByRole("heading", { level: 1 }).getAttribute("aria-busy")).toBeNull();
     await new Promise((resolve) => setTimeout(resolve, 450));
     expect(mock).not.toHaveBeenCalled();
     recalculate();
@@ -147,7 +148,7 @@ describe("target page", () => {
     expect(sent(mock)).toEqual({ target_amount: "100000.001234567890123456", initial_principal: "10000", duration_years: 2, expected_annual_return_percent: "7", contribution_plan: { frequency: "monthly", annual_increase_percent: "0" }, annual_fee_percent: "0.08", expected_annual_inflation_percent: "2.5", scenario_range_percentage_points: "2" });
     await act(async () => resolve(Response.json(fixture)));
     expect(figure()).toBe("€3,902");
-    expect(screen.getByRole("heading", { level: 1 }).getAttribute("aria-busy")).toBe("false");
+    expect(screen.getByRole("heading", { level: 1 }).getAttribute("aria-busy")).toBeNull();
     expect(screen.queryByText(targetText.sampleHint)).toBeNull();
     expect(screen.getAllByRole("listitem")).toHaveLength(2); // Today and the final year.
   });
