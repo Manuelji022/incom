@@ -16,7 +16,7 @@ Open [http://localhost:3000](http://localhost:3000) to view the app.
 
 Copy `.env.example` to `.env.local` and set these variables:
 
-- `OLIVE_CAP_API_URL` (required): base URL of the compound-interest API, for example `https://olivecap-api.manuelji.dev/api/v1`. Projection and target calculations are sent to this external API host. Without it every recalculation fails with a 502 and the page stays on the example data.
+- `OLIVE_CAP_API_URL` (required): base URL of the compound-interest API, for example `https://olivecap-api.manuelji.dev/api/v1`. Projection and target calculations are sent to this external API host. Without it, projection recalculations fail with 502 and target recalculations fail with 500; the page stays on the example data.
 - `SITE_URL` (optional): public origin used for canonical URLs, hreflang, the sitemap and Open Graph. Defaults to `https://olive-capital.manuelji.dev`. Set it for previews or local runs.
 
 ## Project structure
@@ -28,8 +28,11 @@ src/
     compound-calculator/       Calculator UI and feature logic
       api/                      Projection API client and route behavior
       components/               Calculator-specific React components
+      hooks/                    Calculator controllers
       lib/                      Calculator helpers and session state
       types/                    Calculator domain types
+    portfolio-rebalancing/      Portfolio UI and domain logic
+  hooks/                        Shared React hooks
   components/
     primitives/                 Reusable, feature-agnostic UI controls
     header.tsx                  Shared app shell components live at this level
@@ -53,7 +56,7 @@ pnpm exec shadcn add dialog --dry-run
 
 Run the command without `--dry-run` to install it and decline prompts to
 overwrite customized primitives such as `Button`. Adapt the new component
-using the theme tokens in `src/app/globals.css`. The existing `pnpm lint`
+using the theme tokens defined in `DESIGN.md` and generated into `src/app/theme.generated.css`. The existing `pnpm lint`
 command also reports shadcn design-system warnings.
 
 ## Target planning
@@ -67,8 +70,9 @@ The browser posts to `/api/compound-interest/targets`; the Next.js route validat
 and forwards the request to the deployed financial API's
 `/api/v1/compound-interest/targets` endpoint. Money and percentages stay decimal
 strings. Contribution solving, real-to-nominal target conversion, and annual
-schedules are calculated exclusively by the API. Blank optional percentages use
-server defaults; real targets require an explicit inflation assumption.
+schedules are calculated exclusively by the API. The target form requires fee,
+inflation and scenario-range percentages; a blank contribution increase uses the
+default.
 
 Run `pnpm test` for request/proxy and UI tests, `pnpm lint`, `pnpm typecheck`, and
 `pnpm build` for the remaining checks. The target-response fixture is a captured

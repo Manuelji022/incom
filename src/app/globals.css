@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source("..");
 /* Design tokens: generated from DESIGN.md by scripts/ds-theme.mts. */
 @import "./theme.generated.css";
 
@@ -50,7 +50,7 @@ html.theme-changing *::after {
   }
 
   .navigation-overlay[data-state="closed"] {
-    animation: navigation-fade 150ms var(--ease-out) reverse;
+    animation: navigation-fade-out 150ms var(--ease-out);
   }
 
   /* The sheet unrolls from under the header; the close runs the same clip backwards. */
@@ -59,7 +59,7 @@ html.theme-changing *::after {
   }
 
   .navigation-sheet[data-state="closed"] {
-    animation: navigation-reveal 200ms var(--ease-in-out) reverse;
+    animation: navigation-reveal-out 200ms var(--ease-out);
   }
 
   /* Tiles rise in one after another, by their --i index. */
@@ -72,6 +72,16 @@ html.theme-changing *::after {
 @keyframes navigation-fade {
   from { opacity: 0; }
   to { opacity: 1; }
+}
+
+@keyframes navigation-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes navigation-reveal-out {
+  from { clip-path: inset(0 0 0 0); }
+  to { clip-path: inset(0 0 100% 0); }
 }
 
 @keyframes navigation-reveal {

@@ -17,7 +17,7 @@ function OutlookPanel({ tone, className = "", ...props }: OutlookPanelProps) {
   return (
     <section
       data-slot="outlook-panel"
-      className={`relative gap-4 overflow-hidden rounded-card p-5 transition-colors duration-(--duration-recolor) ease-out sm:gap-8 sm:rounded-panel sm:p-10 ${toneClasses[tone]} ${className}`}
+      className={`relative gap-4 overflow-hidden rounded-card p-5 transition-colors duration-(--duration-recolor) ease-out sm:gap-8 sm:p-10 ${toneClasses[tone]} ${className}`}
       {...props}
     />
   );

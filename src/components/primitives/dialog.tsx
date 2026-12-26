@@ -41,7 +41,7 @@ function DialogContent({
           variant === "sheet" && "navigation-sheet inset-x-0 top-0 z-(--z-menu) max-h-dvh overflow-x-hidden overflow-y-auto overscroll-contain bg-page text-primary-foreground",
           // The bottom sheet is pinned to the bottom edge, full width, with a rounded top and a soft upward shadow.
           variant === "bottom-sheet" &&
-            "z-(--z-dialog) top-auto bottom-0 start-0 end-0 w-full max-w-none translate-x-0 translate-y-0 gap-3 rounded-t-card rounded-b-none border-0 bg-container px-5 pt-2 pb-6 text-primary-foreground shadow-[0_-8px_40px_-12px_var(--color-black-a50)]",
+            "z-(--z-dialog) top-auto bottom-0 start-0 end-0 w-full max-w-none translate-x-0 translate-y-0 gap-3 rounded-t-card rounded-b-none border-0 bg-container px-5 pt-2 pb-6 text-primary-foreground shadow-[0_-8px_40px_-12px_var(--black-a50)]",
           className,
         )}
         {...props}

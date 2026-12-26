@@ -139,13 +139,14 @@ it("labels sample portfolio and hides sample projection from menu", async () => 
 it("counts actual transfers rather than off-target funds and handles empty data", async () => {
   sessionStorage.clear(); localStorage.clear();
   localStorage.setItem(PORTFOLIO_STORAGE_KEY, JSON.stringify({ version: 2, mode: "custom", funds: [
-    { id: "a", code: "A", name: "A", investedCents: 0, currentCents: 10000, targetBps: 5000 },
-    { id: "b", code: "B", name: "B", investedCents: 0, currentCents: 20000, targetBps: 2500 },
-    { id: "c", code: "C", name: "C", investedCents: 0, currentCents: 10000, targetBps: 2500 },
+    { id: "a", code: "A", name: "A", investedCents: 0, currentCents: 4000, targetBps: 2500 },
+    { id: "b", code: "B", name: "B", investedCents: 0, currentCents: 3000, targetBps: 2500 },
+    { id: "c", code: "C", name: "C", investedCents: 0, currentCents: 2000, targetBps: 2500 },
+    { id: "d", code: "D", name: "D", investedCents: 0, currentCents: 1000, targetBps: 2500 },
   ] }));
   const user = userEvent.setup(); const view = render(<Header {...props} />);
   await user.click(screen.getByRole("button", { name: "Open menu" }));
-  expect(screen.getByRole("link", { name: /Portfolio balancing/ }).textContent).toContain("1 transfer to get back on target");
+  expect(screen.getByRole("link", { name: /Portfolio balancing/ }).textContent).toContain("2 transfers to get back on target");
   view.unmount();
   localStorage.setItem(PORTFOLIO_STORAGE_KEY, JSON.stringify({ version: 2, mode: "custom", funds: [] }));
   render(<Header {...props} />); await user.click(screen.getByRole("button", { name: "Open menu" }));

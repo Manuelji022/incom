@@ -43,11 +43,13 @@ const copy = {
 
 export function NotFoundScreen({
   includeSkipLink = false,
+  initialLocale,
 }: {
   includeSkipLink?: boolean;
+  initialLocale?: "en" | "es";
 }) {
   const pathname = usePathname() ?? "";
-  const locale = pathname.split("/")[1] === "es" ? "es" : "en";
+  const locale = initialLocale ?? (pathname.split("/")[1] === "es" ? "es" : "en");
   const text = copy[locale];
 
   useEffect(() => {
