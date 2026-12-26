@@ -39,7 +39,7 @@ export type ProjectionScenario = {
 export type CompoundInterestProjectionResponse = {
   resolved_inputs: {
     duration_years: number;
-    expected_annual_inflation_percent: { value: string; source: string };
+    expected_annual_inflation_percent?: { value: string; source: string };
   };
   scenarios: ProjectionScenario[];
 };

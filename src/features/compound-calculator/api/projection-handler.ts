@@ -1,10 +1,6 @@
-import { fetchProjection } from "@/features/compound-calculator/api/compound-interest";
+import { fetchProjection, isRecord } from "@/features/compound-calculator/api/compound-interest";
 import { getCompoundInterestEndpoint } from "@/features/compound-calculator/api/compound-interest-endpoint";
-import type { CompoundInterestProjectionInput, ContributionFrequency, ContributionTiming } from "@/features/compound-calculator/types/compound-interest";
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
+import type { CompoundInterestProjectionInput } from "@/features/compound-calculator/types/compound-interest";
 
 function parseInput(value: unknown): CompoundInterestProjectionInput | null {
   if (!isRecord(value) || typeof value.initial_principal !== "string" ||
@@ -21,8 +17,8 @@ function parseInput(value: unknown): CompoundInterestProjectionInput | null {
         (timing !== undefined && timing !== "beginning" && timing !== "end")) return null;
     recurringContribution = {
       amount,
-      frequency: frequency satisfies ContributionFrequency,
-      ...(timing === undefined ? {} : { timing: timing satisfies ContributionTiming }),
+      frequency,
+      ...(timing === undefined ? {} : { timing }),
       ...(typeof contribution.annual_increase_percent === "string" ? { annual_increase_percent: contribution.annual_increase_percent } : {}),
     };
   }

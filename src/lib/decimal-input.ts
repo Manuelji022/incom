@@ -1,4 +1,4 @@
-const DECIMAL_PATTERN = /^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/;
+export const DECIMAL_PATTERN = /^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/;
 
 /** Normalize a decimal comma without converting through a floating point number. */
 export function normalizeDecimalInput(value: string): string {

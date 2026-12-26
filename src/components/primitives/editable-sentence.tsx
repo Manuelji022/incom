@@ -9,7 +9,6 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  useSyncExternalStore,
   type ComponentProps,
   type ReactNode,
   type RefObject,
@@ -17,6 +16,7 @@ import {
 import { createPortal } from "react-dom";
 
 import { Stepper } from "@/components/primitives/stepper";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 
 type Tone = "low" | "expected" | "high";
@@ -27,13 +27,6 @@ type Messages = {
   next: string;
   decrease: string;
   increase: string;
-};
-
-const defaultMessages: Messages = {
-  done: "Done",
-  next: "Next",
-  decrease: "Decrease {label}",
-  increase: "Increase {label}",
 };
 
 const fill = (template: string, label: string) => template.replace("{label}", label.toLowerCase());
@@ -65,24 +58,9 @@ function useSentence(part: string) {
   return context;
 }
 
-function subscribePointer(callback: () => void) {
-  const query = window.matchMedia("(pointer: coarse)");
-  query.addEventListener("change", callback);
-  return () => query.removeEventListener("change", callback);
-}
-
 /** The values Next can move to. Scoped to the page's own <main>: a calculator hidden beside it has values too. */
 const editableValues = (id: string) =>
   Array.from((document.getElementById(id)?.closest("main") ?? document).querySelectorAll<HTMLButtonElement>("[data-editable-value]"));
-
-/** True on touch-first devices. Server render assumes a fine pointer. */
-function useCoarsePointer() {
-  return useSyncExternalStore(
-    subscribePointer,
-    () => window.matchMedia("(pointer: coarse)").matches,
-    () => false,
-  );
-}
 
 // Shared look of an editable value: a marker under the whole value (€ and % included), drawn behind the glyphs
 // and above the hover tint (isolate keeps the -z marker inside the box). Tight leading so the marker hugs the glyphs.
@@ -114,10 +92,10 @@ const variantClasses = {
 
 type EditableSentenceProps = ComponentProps<"p"> & {
   /** Colours the marker under each editable value; match it to the selected outlook. */
-  tone?: Tone;
-  /** Which Paper sentence size to draw; omit for the default sentence. */
-  variant?: keyof typeof variantClasses;
-  messages?: Partial<Messages>;
+  tone: Tone;
+  /** Which Paper sentence size to draw. */
+  variant: keyof typeof variantClasses;
+  messages: Messages;
 };
 
 /**
@@ -125,11 +103,13 @@ type EditableSentenceProps = ComponentProps<"p"> & {
  * Every value is a button. Activating one opens a stepper card: a popover beside the value with a pointer,
  * a bottom sheet with Next and Done on touch. Escape, Done or a tap outside closes it and returns focus.
  */
-function EditableSentence({ tone = "expected", variant, messages, className = "", children, ...props }: EditableSentenceProps) {
-  const coarse = useCoarsePointer();
+function EditableSentence({ tone, variant, messages, className = "", children, ...props }: EditableSentenceProps) {
+  const coarse = useMediaQuery("(pointer: coarse)");
   const [openId, setOpenId] = useState<string | null>(null);
   const trigger = useRef<string | null>(null);
   const open = useCallback((id: string) => {
+    // Remember which value opened, so focus can return to it after the card closes.
+    trigger.current = id;
     setOpenId((current) => (current === id ? null : id));
   }, []);
   const close = useCallback(() => {
@@ -138,16 +118,11 @@ function EditableSentence({ tone = "expected", variant, messages, className = ""
     if (returnTo) document.getElementById(returnTo)?.focus();
   }, []);
 
-  // Remember which value opened, so focus can return to it after the card closes.
-  useEffect(() => {
-    if (openId) trigger.current = openId;
-  }, [openId]);
-
   return (
-    <SentenceContext.Provider value={{ coarse, openId, open, close, messages: { ...defaultMessages, ...messages } }}>
+    <SentenceContext.Provider value={{ coarse, openId, open, close, messages }}>
       <p
         data-slot="editable-sentence"
-        className={cn("text-sentence text-primary-foreground", toneClasses[tone], variant && variantClasses[variant], className)}
+        className={cn("text-sentence text-primary-foreground", toneClasses[tone], variantClasses[variant], className)}
         {...props}
       >
         {children}
@@ -169,26 +144,14 @@ type EditableSentenceChoiceProps = Omit<ComponentProps<"select">, "value" | "def
 /** A value picked from a short list, e.g. "month". Uses a native select so phones get their own picker. */
 function EditableSentenceChoice({ label, value, onValueChange, variant = "marker", className = "", children, ...props }: EditableSentenceChoiceProps) {
   useSentence("EditableSentenceChoice");
-  if (variant === "pill") {
-    return (
-      <span data-slot="sentence-token" className="relative inline-flex max-w-full items-center align-middle whitespace-nowrap">
-        <select
-          {...props}
-          aria-label={label}
-          value={value}
-          onChange={(event) => onValueChange(event.target.value)}
-          className={cn(pillBox(), "max-w-full cursor-pointer appearance-none pe-8 [field-sizing:content] pointer-coarse:text-[16px]", className)}
-        >
-          {children}
-        </select>
-        <svg aria-hidden="true" viewBox="0 0 10 6" className="pointer-events-none absolute end-3 top-1/2 w-3 -translate-y-1/2">
-          <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </span>
-    );
-  }
+  const pill = variant === "pill";
   return (
-    <span data-slot="sentence-token" className={cn("relative isolate inline-flex items-baseline whitespace-nowrap rounded-sm px-[0.08em] leading-none", "after:pointer-events-none after:absolute after:inset-x-[0.08em] after:bottom-0 after:-z-10 after:h-[0.2em] after:bg-(--sentence-tone)")}>
+    <span
+      data-slot="sentence-token"
+      className={pill
+        ? "relative inline-flex max-w-full items-center align-middle whitespace-nowrap"
+        : "relative isolate inline-flex items-baseline whitespace-nowrap rounded-sm px-[0.08em] leading-none after:pointer-events-none after:absolute after:inset-x-[0.08em] after:bottom-0 after:-z-10 after:h-[0.2em] after:bg-(--sentence-tone)"}
+    >
       <select
         {...props}
         aria-label={label}
@@ -197,13 +160,15 @@ function EditableSentenceChoice({ label, value, onValueChange, variant = "marker
         // A select can't take a ::before, so its own box grows: padding plus a cancelling negative margin keeps the
         // layout and makes the whole box tappable. Touch gets 16px text: iOS zooms the page on focus of anything smaller.
         className={cn(
-          "cursor-pointer appearance-none bg-transparent ps-2.5 -ms-2.5 py-[2.5px] -my-[2.5px] pointer-coarse:py-3.5 pointer-coarse:-my-3.5 pe-[0.55em] text-current outline-none [field-sizing:content] pointer-coarse:text-[16px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus",
+          pill
+            ? [pillBox(), "max-w-full cursor-pointer appearance-none pe-8 [field-sizing:content] pointer-coarse:text-[16px]"]
+            : "cursor-pointer appearance-none bg-transparent ps-2.5 -ms-2.5 py-[2.5px] -my-[2.5px] pointer-coarse:py-3.5 pointer-coarse:-my-3.5 pe-[0.55em] text-current outline-none [field-sizing:content] pointer-coarse:text-[16px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus",
           className,
         )}
       >
         {children}
       </select>
-      <svg aria-hidden="true" viewBox="0 0 10 6" className="pointer-events-none absolute end-[0.08em] top-1/2 w-[0.32em] -translate-y-1/4">
+      <svg aria-hidden="true" viewBox="0 0 10 6" className={cn("pointer-events-none absolute top-1/2", pill ? "end-3 w-3 -translate-y-1/2" : "end-[0.08em] w-[0.32em] -translate-y-1/4")}>
         <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     </span>
@@ -451,4 +416,3 @@ function StepperCard({
 }
 
 export { EditableSentence, EditableSentenceChoice, EditableSentenceValue };
-export type { EditableSentenceChoiceProps, EditableSentenceProps, EditableSentenceValueProps };

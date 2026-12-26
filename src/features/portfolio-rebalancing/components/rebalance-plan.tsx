@@ -1,3 +1,4 @@
+import { renderTemplate } from "@/lib/template";
 import type { PortfolioRow, PortfolioTransfer } from "../lib/portfolio";
 import type { PortfolioFormat, PortfolioCopy } from "./portfolio-format";
 
@@ -20,20 +21,17 @@ export function RebalancePlan({ rows, transfers, copy, fmt }: RebalancePlanProps
       ) : (
         <ol className="flex flex-col gap-5">
           {transfers.map((transfer) => {
-            const sentence = fmt.fill(copy.transferSentence, {
-              amount: "\u0000",
+            const sentence = renderTemplate(copy.transferSentence, {
+              amount: <span className="font-semibold tabular-nums underline decoration-2 underline-offset-[6px]">{fmt.money(transfer.cents)}</span>,
               from: nameOf(transfer.fromId),
               to: nameOf(transfer.toId),
             });
-            const [before = "", after = ""] = sentence.split("\u0000");
             return (
               <li
                 key={`${transfer.fromId}-${transfer.toId}`}
                 className="text-[26px]/[31px] font-semibold tracking-[-0.02em] text-balance text-primary-foreground md:text-heading md:leading-12 md:tracking-[-0.025em]"
               >
-                {before}
-                <span className="font-semibold tabular-nums underline decoration-2 underline-offset-[6px]">{fmt.money(transfer.cents)}</span>
-                {after}
+                {sentence}
               </li>
             );
           })}

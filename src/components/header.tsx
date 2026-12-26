@@ -12,9 +12,7 @@ type HeaderProps = {
   locale: Locale;
   languageLabel: string;
   themeLabel: string;
-  /** Optional: only the calculator shows a stale-results notice and a language handoff. */
-  stale?: boolean;
-  staleText?: string;
+  /** Optional: only the calculator needs a language handoff. */
   onBeforeLanguageChange?: (nextLocale: Locale) => LanguageChangeResult;
   submitting?: boolean;
   languageHandoffText?: { pending: string; storage: string };
@@ -27,8 +25,6 @@ export function Header({
   locale,
   languageLabel,
   themeLabel,
-  stale = false,
-  staleText = "",
   onBeforeLanguageChange = alwaysSaved,
   submitting = false,
   languageHandoffText = noHandoff,
@@ -41,14 +37,6 @@ export function Header({
       >
         <BrandLogo />
       </Link>
-      {stale ? (
-        <p
-          role="status"
-          className="col-span-2 row-start-2 text-center text-xs text-secondary-foreground sm:col-span-1 sm:col-start-2 sm:row-start-1"
-        >
-          {staleText}
-        </p>
-      ) : null}
       <div className="flex min-w-0 items-center gap-2 sm:col-start-3 sm:justify-self-end sm:gap-3">
         <LanguageSwitcher
           locale={locale}

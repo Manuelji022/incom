@@ -40,10 +40,7 @@ function sessionFor({ values, calculated, projection, destination, sample }: Ses
     calculatedValues: calculated,
     projection,
     sample,
-    selectedName: "expected",
     currency: isCurrency(values.currency) ? values.currency : "EUR",
-    stale: countPendingChanges(values, calculated) > 0,
-    sidebarCollapsed: false,
   };
 }
 
@@ -71,8 +68,8 @@ export function useProjectionController(locale: Locale, messages: ProjectionForm
     const session = peekProjectionSession(locale);
     if (!session) return;
     queueMicrotask(() => {
-      setValues({ ...projectionDefaults, ...(session.values as Partial<ProjectionValues>) });
-      setCalculated({ ...projectionDefaults, ...((session.calculatedValues ?? session.values) as Partial<ProjectionValues>) });
+      setValues({ ...projectionDefaults, ...session.values });
+      setCalculated({ ...projectionDefaults, ...(session.calculatedValues ?? session.values) });
       setProjection(session.projection);
       setSample(session.sample);
       document.getElementById("main-content")?.focus();

@@ -18,8 +18,6 @@ const props = {
   locale: "en" as const,
   languageLabel: "Language",
   themeLabel: "Theme",
-  stale: false,
-  staleText: "Inputs changed",
   onBeforeLanguageChange: () => ({ status: "saved" as const }),
   submitting: false,
   languageHandoffText: { pending: "Wait", storage: "Try again" },
@@ -55,15 +53,12 @@ describe("header navigation", () => {
     expect(document.body.hasAttribute("data-scroll-locked")).toBe(false);
   });
 
-  it("closes after navigation and restores scroll on unmount", async () => {
+  it("closes after navigation", async () => {
     const user = userEvent.setup();
-    const { unmount } = render(<Header {...props} />);
+    render(<Header {...props} />);
     await user.click(screen.getByRole("button", { name: "Open menu" }));
     await user.click(screen.getByRole("link", { name: /Compound interest/ }));
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(document.body.hasAttribute("data-scroll-locked")).toBe(false);
-    await user.click(screen.getByRole("button", { name: "Open menu" }));
-    unmount();
     expect(document.body.hasAttribute("data-scroll-locked")).toBe(false);
   });
 

@@ -42,7 +42,6 @@ export function useTargetController(messages: TargetMessages) {
     setErrors(invalid);
     setFailure("");
     if (Object.keys(invalid).length > 0) {
-      setSubmitting(false);
       setStatus(messages.invalid);
       return;
     }

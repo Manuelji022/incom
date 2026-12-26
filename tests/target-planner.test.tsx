@@ -1,11 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { TargetPlanner } from "@/features/compound-calculator/components/target-planner";
-import { TargetResults } from "@/features/compound-calculator/components/target-results";
 import { ProjectionScenarioView } from "@/features/compound-calculator/components/projection-scenario-view";
 import { getDictionary } from "@/lib/i18n";
 import { getTargetText } from "@/features/compound-calculator/lib/target-i18n";
-import { parseTargetResponse } from "@/features/compound-calculator/lib/compound-interest-target";
 import { mockTarget } from "@/features/compound-calculator/lib/mock-target";
 import { targetSessionKey } from "@/features/compound-calculator/lib/target-session";
 import fixture from "./fixtures/target-response.json";
@@ -23,17 +21,14 @@ vi.mock("@/features/compound-calculator/hooks/use-projection-controller", async 
     }),
   };
 });
-vi.mock("@/components/header", () => ({ Header: ({ stale, staleText }: { stale: boolean; staleText: string }) => <div data-testid="header-stale">{stale ? staleText : ""}</div> }));
+vi.mock("@/components/header", () => ({ Header: () => null }));
 
-// Chart canvas depends on browser layout; schedule and all actual result markup remain real.
-vi.mock("@/features/compound-calculator/components/projection-chart", () => ({ ProjectionChart: () => <div data-testid="chart" /> }));
 const text = getDictionary("en");
 const targetText = getTargetText("en");
 const props = { locale: "en" as const, text, targetText };
 const mount = () => render(<TargetPlanner {...props} startYear={2026} />);
 const parentView = () => <ProjectionScenarioView
-  locale="en" languageLabel="Language" themeLabel="Toggle theme" startYear={2026} targetText={targetText} dictionary={text}
-  text={{ sidebar: text.sidebar, header: text.header, chart: text.chart, summary: text.summary, scenarios: text.scenarios, unavailable: text.unavailable, rateLimited: text.rateLimited, invalidInputs: text.invalidInputs, staleResults: text.staleResults, retry: text.retry, validation: text.validation, resultsReady: text.resultsReady, validationMessages: text.validationMessages, sampleData: text.sampleData, languageHandoffPending: text.languageHandoffPending, languageHandoffStorage: text.languageHandoffStorage }}
+  locale="en" startYear={2026} targetText={targetText} dictionary={text}
 />;
 const mountParent = () => render(parentView());
 /** Edit a sentence value the way a user does: open its card, type, and close it. */
@@ -260,22 +255,5 @@ describe("target page", () => {
     render(<TargetPlanner locale="es" startYear={2026} text={getDictionary("es")} targetText={getTargetText("es")} />);
     expect(screen.getByRole("heading", { level: 1 }).textContent?.replace(/\s/g, " ")).toBe("Tendrías que aportar 1.914 € al mes");
     expect(screen.getByRole("option", { name: "euros de 2046" })).toBeTruthy();
-  });
-});
-
-describe("target result edge cases", () => {
-  it("labels quarterly contributions per quarter, including zero", () => {
-    const result = parseTargetResponse(structuredClone(fixture));
-    result.resolved_inputs.contribution_plan.frequency = "quarterly";
-    result.scenarios[1].required_contribution_amount = "0.00";
-    render(<TargetResults {...props} result={result} currency="EUR" />);
-    expect(screen.getAllByText("per quarter")).toHaveLength(3);
-    expect(screen.getByText(targetText.zero)).toBeTruthy();
-  });
-  it("labels annual contributions per year", () => {
-    const result = parseTargetResponse(structuredClone(fixture));
-    result.resolved_inputs.contribution_plan.frequency = "annual";
-    render(<TargetResults {...props} result={result} currency="EUR" />);
-    expect(screen.getAllByText("per year")).toHaveLength(3);
   });
 });

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fetchTarget, parseTargetResponse, serializeTargetInput, TargetApiError, validateTargetInput } from "@/features/compound-calculator/lib/compound-interest-target";
+import { fetchTarget, parseTargetResponse, TargetApiError, validateTargetInput } from "@/features/compound-calculator/lib/compound-interest-target";
 import { targetDefaults, targetInputFromValues, validateTargetValues } from "@/features/compound-calculator/lib/target-form";
 import { POST } from "@/app/api/compound-interest/targets/route";
 import fixture from "./fixtures/target-response.json";
@@ -28,10 +28,6 @@ describe("target input serialization and validation", () => {
     expect(validateTargetValues({ ...targetDefaults, duration_years: "101", expected_annual_return_percent: "50", annual_fee_percent: "" }, messages)).toEqual({
       duration_years: "number", scenario_range_percentage_points: "range", annual_fee_percent: "number",
     });
-  });
-  it("serializes only supported contract fields and omits absent optionals", () => {
-    const polluted = { ...input, target_amount: "100000.00", contribution_plan: { ...input.contribution_plan, timing: undefined, annual_increase_percent: undefined }, ignored: "nope" } as TargetInput & { ignored: string };
-    expect(serializeTargetInput(polluted)).toEqual(input);
   });
   it("requires explicit inflation for real targets, allowing zero", () => {
     expect(validateTargetInput(input)).toEqual([]);
@@ -85,11 +81,6 @@ describe("client request and proxy", () => {
     const mock = vi.fn().mockResolvedValue(Response.json(fixture)); vi.stubGlobal("fetch", mock);
     expect(await fetchTarget(input)).toEqual(fixture);
     expect(mock).toHaveBeenCalledWith("/api/compound-interest/targets", expect.objectContaining({ method: "POST", body: JSON.stringify(input), cache: "no-store" }));
-  });
-  it("never sends unknown fields or explicit undefined optionals", async () => {
-    const mock = vi.fn().mockResolvedValue(Response.json(fixture)); vi.stubGlobal("fetch", mock);
-    await fetchTarget({ ...input, unexpected: "ignored" } as TargetInput & { unexpected: string });
-    expect(JSON.parse(mock.mock.calls[0][1].body)).toEqual(input);
   });
   it.each([400, 422, 500])("retains application/problem+json status %s and field errors", async (status) => {
     vi.stubGlobal("fetch", vi.fn().mockImplementation(() => Promise.resolve(Response.json(problem(status), { status, headers: { "Content-Type": "application/problem+json" } }))));

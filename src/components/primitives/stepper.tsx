@@ -3,8 +3,7 @@
 import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
 
 import { useControllableState } from "@/hooks/use-controllable-state";
-
-const DECIMAL_PATTERN = /^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/;
+import { DECIMAL_PATTERN } from "@/lib/decimal-input";
 
 /** Parse "8", "8.5" or "8,5". Returns NaN for anything else. */
 function parseDecimal(raw: string): number {
@@ -58,9 +57,7 @@ function Stepper({
   size = "md",
   decrementLabel,
   incrementLabel,
-  disabled,
   className = "",
-  onKeyDown,
   ...inputProps
 }: StepperProps) {
   const [current, setCurrent] = useControllableState({ value, defaultValue, onChange: onValueChange });
@@ -75,13 +72,11 @@ function Stepper({
   const classes = sizeClasses[size];
   const button =
     `flex shrink-0 items-center justify-center rounded-full border border-border-default leading-none text-primary-foreground transition-[background-color,transform] duration-150 ease-out touch-manipulation ` +
-    `hover:bg-component-hover active:scale-[0.97] active:bg-component-active disabled:pointer-events-none disabled:text-disabled-foreground ` +
+    `hover:bg-component-hover active:scale-[0.97] active:bg-component-active ` +
     `aria-disabled:pointer-events-none aria-disabled:text-disabled-foreground ` +
     `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus ${classes.button}`;
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    onKeyDown?.(event);
-    if (event.defaultPrevented) return;
     if (event.key === "ArrowUp" || event.key === "ArrowDown") {
       event.preventDefault();
       nudge(event.key === "ArrowUp" ? 1 : -1);
@@ -90,7 +85,7 @@ function Stepper({
 
   return (
     <div data-slot="stepper" className={`flex items-center ${classes.root} ${className}`}>
-      <button type="button" className={button} onClick={() => nudge(-1)} disabled={disabled} aria-disabled={atMin || undefined} aria-label={decrementLabel}>
+      <button type="button" className={button} onClick={() => nudge(-1)} aria-disabled={atMin || undefined} aria-label={decrementLabel}>
         −
       </button>
       <div className={`flex min-w-0 flex-1 items-center justify-center gap-1 rounded-2xl bg-component px-3 font-semibold text-primary-foreground focus-within:outline-2 focus-within:outline-brand-border-focus ${classes.field}`}>
@@ -101,7 +96,6 @@ function Stepper({
           inputMode="decimal"
           autoComplete="off"
           spellCheck={false}
-          disabled={disabled}
           value={current}
           onChange={(event) => setCurrent(event.target.value)}
           onKeyDown={handleKeyDown}
@@ -109,7 +103,7 @@ function Stepper({
         />
         {suffix ? <span aria-hidden="true" className="text-[0.65em] text-secondary-foreground">{suffix}</span> : null}
       </div>
-      <button type="button" className={button} onClick={() => nudge(1)} disabled={disabled} aria-disabled={atMax || undefined} aria-label={incrementLabel}>
+      <button type="button" className={button} onClick={() => nudge(1)} aria-disabled={atMax || undefined} aria-label={incrementLabel}>
         +
       </button>
     </div>
@@ -117,4 +111,3 @@ function Stepper({
 }
 
 export { Stepper };
-export type { StepperProps, StepperSize };

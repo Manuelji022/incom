@@ -4,17 +4,12 @@ import { Button } from "@/components/primitives/button";
 import { Input } from "@/components/primitives/input";
 import { cn } from "@/lib/utils";
 
-type TableAlign = "start" | "center" | "end";
+type TableAlign = "start" | "end";
 
 const alignClasses: Record<TableAlign, string> = {
   start: "text-start",
-  center: "text-center",
   end: "text-end",
 };
-
-// Sticky cells sit above scrolling cells and keep an opaque background so content
-// does not bleed through. The edge rule marks where the frozen column ends.
-const stickyStartClasses = "sticky start-0 border-e border-e-border-default";
 
 type TableCellTone = "default" | "muted" | "warning";
 type TableCellEmphasis = "default" | "medium" | "strong";
@@ -34,25 +29,20 @@ const emphasisClasses: Record<TableCellEmphasis, string> = {
 type TableProps = ComponentProps<"table"> & {
   /** Accessible name for the scrollable region, announced to keyboard and screen reader users. */
   label?: string;
-  labelledBy?: string;
-  variant?: "default" | "simple" | "schedule";
   containerClassName?: string;
   containerDescribedBy?: string;
 };
 
-function Table({ label, labelledBy, variant = "default", containerClassName, containerDescribedBy, className, ...props }: TableProps) {
+function Table({ label, containerClassName, containerDescribedBy, className, ...props }: TableProps) {
   return (
     <div
       data-slot="table-container"
       role="region"
       aria-label={label}
-      aria-labelledby={labelledBy}
       tabIndex={0}
       className={cn(
         "relative max-w-full overflow-auto rounded-xl border",
-        variant === "default" && "overscroll-contain border-border-default bg-container contain-paint",
-        // The schedule frame is a quieter, smaller-radius box for long year-by-year tables.
-        variant === "schedule" && "rounded-md border-border-subtle focus-visible:outline-offset-0",
+        "overscroll-contain border-border-default bg-container contain-paint",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border-focus",
         containerClassName,
       )}
@@ -63,8 +53,7 @@ function Table({ label, labelledBy, variant = "default", containerClassName, con
         // Separate borders stay attached to sticky cells when the table scrolls.
         className={cn(
           "w-full text-sm",
-          variant === "default" && "border-separate border-spacing-0 text-primary-foreground",
-          variant === "schedule" && "tabular-nums",
+          "border-separate border-spacing-0 text-primary-foreground",
           className,
         )}
         {...props}
@@ -73,36 +62,21 @@ function Table({ label, labelledBy, variant = "default", containerClassName, con
   );
 }
 
-function TableCaption({ className = "", ...props }: ComponentProps<"caption">) {
-  return <caption data-slot="table-caption" className={cn("sr-only", className)} {...props} />;
-}
-
-function TableHeader({ sticky = true, className = "", ...props }: ComponentProps<"thead"> & { sticky?: boolean }) {
+function TableHeader({ className = "", ...props }: ComponentProps<"thead">) {
   return (
     <thead
       data-slot="table-header"
-      className={cn(sticky && "sticky top-0 z-(--z-sticky)","[&_th]:bg-component-active [&_th]:border-b-border-strong", className)}
+      className={cn("[&_th]:bg-component-active [&_th]:border-b-border-strong", className)}
       {...props}
     />
   );
 }
 
-function TableBody({ className = "", ...props }: ComponentProps<"tbody">) {
-  return (
-    <tbody
-      data-slot="table-body"
-      className={cn("[&>tr:last-child>*]:border-b-0", className)}
-      {...props}
-    />
-  );
-}
-
-function TableFooter({ sticky = true, className = "", ...props }: ComponentProps<"tfoot"> & { sticky?: boolean }) {
+function TableFooter({ className = "", ...props }: ComponentProps<"tfoot">) {
   return (
     <tfoot
       data-slot="table-footer"
       className={cn(
-        sticky && "sticky bottom-0 z-(--z-sticky)",
         "[&_td]:bg-component-active [&_th]:bg-component-active [&_tr>*]:border-t-2 [&_tr>*]:border-b-0 [&_tr>*]:border-t-border-strong [&_tr>*]:font-semibold [&_tr>*]:text-primary-foreground",
         className,
       )}
@@ -111,7 +85,7 @@ function TableFooter({ sticky = true, className = "", ...props }: ComponentProps
   );
 }
 
-function TableRow({ tone = "default", className = "", ...props }: ComponentProps<"tr"> & { tone?: "default" | "sunken" }) {
+function TableRow({ className = "", ...props }: ComponentProps<"tr">) {
   return (
     <tr
       data-slot="table-row"
@@ -119,7 +93,6 @@ function TableRow({ tone = "default", className = "", ...props }: ComponentProps
         "group/row align-middle",
         // Cells own the background so sticky cells follow the row hover state.
         "[&>td]:bg-container [&>th]:bg-container hover:[&>td]:bg-component hover:[&>th]:bg-component",
-        tone === "sunken" && "bg-sunken",
         className,
       )}
       {...props}
@@ -129,11 +102,6 @@ function TableRow({ tone = "default", className = "", ...props }: ComponentProps
 
 type TableCellLayoutProps = {
   align?: TableAlign;
-  /** Freeze the cell at the inline-start edge while the table scrolls horizontally. */
-  sticky?: boolean;
-  /** Draw a divider at the inline-start edge to separate column groups. */
-  divider?: boolean;
-  numeric?: boolean;
   /** Muted or warning text colour for the cell's content. */
   tone?: TableCellTone;
   /** Font weight of the cell's content; `strong` for totals and fund names. */
@@ -142,47 +110,32 @@ type TableCellLayoutProps = {
   tabular?: boolean;
 };
 
-function cellLayoutClasses({ align = "start", sticky, divider, numeric, tone = "default", emphasis = "default", tabular }: TableCellLayoutProps) {
+function cellLayoutClasses({ align = "start", tone = "default", emphasis = "default", tabular }: TableCellLayoutProps) {
   return cn(
     alignClasses[align],
     tabular && "tabular-nums",
     toneClasses[tone],
     emphasisClasses[emphasis],
-    numeric && "tabular-nums whitespace-nowrap",
-    divider && "border-s border-s-border-default",
-    sticky && stickyStartClasses,
   );
 }
 
-type TableHeadProps = Omit<ComponentProps<"th">, "align"> &
-  TableCellLayoutProps & {
-    /** `group` renders the band above a set of related columns. */
-    variant?: "column" | "group";
-  };
+type TableHeadProps = Omit<ComponentProps<"th">, "align"> & TableCellLayoutProps;
 
 function TableHead({
   align = "start",
-  sticky,
-  divider,
-  numeric,
   tone,
   emphasis,
   tabular,
-  variant = "column",
   className = "",
   ...props
 }: TableHeadProps) {
   return (
     <th
       data-slot="table-head"
-      data-variant={variant}
       className={cn(
         "border-b border-b-border-default px-3 align-bottom whitespace-nowrap",
-        variant === "group"
-          ? "pt-2.5 pb-1.5 text-[0.6875rem] font-semibold tracking-[0.08em] text-secondary-foreground uppercase"
-          : "py-2 text-xs font-semibold text-primary-foreground",
-        cellLayoutClasses({ align, sticky, divider, numeric, tone, emphasis, tabular }),
-        sticky && "z-(--z-raised)",
+        "py-2 text-xs font-semibold text-primary-foreground",
+        cellLayoutClasses({ align, tone, emphasis, tabular }),
         className,
       )}
       {...props}
@@ -192,14 +145,13 @@ function TableHead({
 
 type TableCellProps = Omit<ComponentProps<"td">, "align"> & TableCellLayoutProps;
 
-function TableCell({ align = "start", sticky, divider, numeric, tone, emphasis, tabular, className = "", ...props }: TableCellProps) {
+function TableCell({ align = "start", tone, emphasis, tabular, className = "", ...props }: TableCellProps) {
   return (
     <td
       data-slot="table-cell"
       className={cn(
         "border-b border-b-border-default px-3 py-2.5 transition-colors",
-        cellLayoutClasses({ align, sticky, divider, numeric, tone, emphasis, tabular }),
-        sticky && "z-(--z-raised)",
+        cellLayoutClasses({ align, tone, emphasis, tabular }),
         className,
       )}
       {...props}
@@ -207,25 +159,18 @@ function TableCell({ align = "start", sticky, divider, numeric, tone, emphasis, 
   );
 }
 
-/** A body cell that names its row, e.g. the fund name. Renders a `th[scope=row]`. `comfortable` adds the taller row padding used by the portfolio table. */
+/** A body cell that names its row, e.g. the fund name. Renders a `th[scope=row]`. */
 function TableRowHeader({
-  align = "start",
-  sticky,
-  divider,
-  numeric,
-  density = "default",
   className = "",
   ...props
-}: Omit<ComponentProps<"th">, "align"> & TableCellLayoutProps & { density?: "default" | "comfortable" }) {
+}: ComponentProps<"th">) {
   return (
     <th
       data-slot="table-row-header"
       scope="row"
       className={cn(
         "border-b border-b-border-default px-3 font-medium transition-colors",
-        density === "comfortable" ? "py-4" : "py-2.5",
-        cellLayoutClasses({ align, sticky, divider, numeric }),
-        sticky && "z-(--z-raised)",
+        "py-4 text-start",
         className,
       )}
       {...props}
@@ -343,8 +288,6 @@ function TableEmpty({ className = "", ...props }: ComponentProps<"div">) {
 export {
   Table,
   TableSortButton,
-  TableBody,
-  TableCaption,
   TableCell,
   TableCellInput,
   TableEmpty,
@@ -354,4 +297,4 @@ export {
   TableRow,
   TableRowHeader,
 };
-export type { TableAlign, TableCellInputProps, TableSortDirection };
+export type { TableSortDirection };

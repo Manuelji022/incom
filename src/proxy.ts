@@ -19,7 +19,6 @@ function preferredLocale(header: string | null): Locale {
     })
     .sort((a, b) => b.quality - a.quality || a.index - b.index);
   for (const preference of preferences) {
-    if (preference.tag === "*") continue;
     const language = preference.tag.split("-")[0];
     if (language === "en" || language === "es") return language;
   }
@@ -34,8 +33,6 @@ export function proxy(request: NextRequest) {
   if (hasLocale(pathname.split("/")[1] ?? ""))
     return NextResponse.next();
   if (
-    pathname.startsWith("/api/") ||
-    pathname.startsWith("/_next/") ||
     pathname.includes(".") ||
     metadataImageRoutes.has(pathname)
   )

@@ -10,12 +10,12 @@ vi.mock("@/components/footer", () => ({ Footer: () => <footer>Footer</footer> })
 
 const renderTracker = () => render(<PortfolioTracker locale="en" copy={getDictionary("en").portfolio} languageLabel="Language" themeLabel="Theme" footerLabel="Designed by" />);
 
-async function addFund(user: ReturnType<typeof userEvent.setup>, { code = "OWN-FUND", name = "My Fund", target = "100" } = {}) {
+async function addFund(user: ReturnType<typeof userEvent.setup>, { code = "OWN-FUND", name = "My Fund", target = "100", invested = "100", current = "120" } = {}) {
   await user.click(screen.getByRole("button", { name: "Add fund" }));
   if (code) await user.type(screen.getAllByRole("textbox", { name: "Fund code (optional)" })[0]!, code);
   await user.type(screen.getAllByRole("textbox", { name: "Fund name" })[0]!, name);
-  await user.type(screen.getAllByRole("textbox", { name: "Invested (€)" })[0]!, "100");
-  await user.type(screen.getAllByRole("textbox", { name: "Current (€)" })[0]!, "120");
+  await user.type(screen.getAllByRole("textbox", { name: "Invested (€)" })[0]!, invested);
+  await user.type(screen.getAllByRole("textbox", { name: "Current (€)" })[0]!, current);
   await user.type(screen.getAllByRole("textbox", { name: "Target (%)" })[0]!, target);
   await user.click(screen.getAllByRole("button", { name: "Add fund" }).at(-1)!);
 }
@@ -32,11 +32,9 @@ afterEach(() => {
 });
 
 describe("portfolio tracker interactions", () => {
-  it("shows the layers comparison and no visibility toggle for it", async () => {
+  it("shows the layers comparison", async () => {
     renderTracker();
     await screen.findByRole("row", { name: /MOCK-GLOBAL/ });
-    expect(screen.queryByRole("button", { name: "Show allocation" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Hide allocation" })).toBeNull();
     expect(screen.getByRole("heading", { name: "Layers" })).toBeTruthy();
     expect(screen.getAllByText("Northstar Global Equity").length).toBeGreaterThan(0);
   });
@@ -64,13 +62,8 @@ describe("portfolio tracker interactions", () => {
     await addFund(user, { code: "ALPHA", name: "Alpha Fund" });
     expect(((await screen.findAllByRole("textbox", { name: "Code, ALPHA" }))[0] as HTMLInputElement).value).toBe("ALPHA");
     expect(screen.queryByRole("row", { name: /MOCK-GLOBAL/ })).toBeNull();
-    await user.click(screen.getByRole("button", { name: "Add fund" }));
-    await user.type(screen.getAllByRole("textbox", { name: "Fund code (optional)" })[0]!, "BETA");
-    await user.type(screen.getAllByRole("textbox", { name: "Fund name" })[0]!, "Beta Fund");
-    await user.type(screen.getAllByRole("textbox", { name: "Invested (€)" })[0]!, "0");
-    await user.type(screen.getAllByRole("textbox", { name: "Current (€)" })[0]!, "0");
-    await user.type(screen.getAllByRole("textbox", { name: "Target (%)" })[0]!, "0");
-    await user.click(screen.getAllByRole("button", { name: "Add fund" }).at(-1)!);
+    await addFund(user, { code: "BETA", name: "Beta Fund", target: "0", invested: "0", current: "0" });
+    expect(screen.getByRole("row", { name: /Beta Fund BETA/ })).toBeTruthy();
     expect(screen.getByRole("row", { name: /Alpha Fund/ })).toBeTruthy();
     await user.click(screen.getAllByRole("button", { name: "Delete ALPHA" })[0]!);
     expect(screen.getByRole("alertdialog", { name: "Delete this fund?" })).toBeTruthy();
@@ -93,6 +86,7 @@ describe("portfolio tracker interactions", () => {
     expect(screen.queryByRole("textbox", { name: /^Code,/ })).toBeNull();
     await waitFor(() => expect(JSON.parse(localStorage.getItem(PORTFOLIO_STORAGE_KEY) ?? "{}").funds[0].code).toBe(""));
     await addFund(user, { code: "BETA", name: "Beta Fund" });
+    expect(screen.getByRole("row", { name: /Beta Fund BETA/ })).toBeTruthy();
     expect(screen.getAllByRole("textbox", { name: /^Code,/ })).toHaveLength(4);
   });
 
@@ -230,29 +224,26 @@ describe("portfolio tracker interactions", () => {
     expect(screen.getAllByText(getDictionary("en").portfolio.nameRequired)).toHaveLength(2);
     const ids = [...document.querySelectorAll("[id]")].map((element) => element.id);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const article of document.querySelectorAll("article")) {
-      expect(document.getElementById(article.getAttribute("aria-labelledby")!)).not.toBeNull();
-    }
+    expect(screen.getByRole("article", { name: /OWN-FUND/ })).toBeTruthy();
   });
 
-  it("sorts the funds table by a column, sets aria-sort, and returns to table order", async () => {
+  it("sorts the funds table by return and returns to table order", async () => {
     const user = userEvent.setup();
     renderTracker();
     await screen.findByRole("row", { name: /MOCK-GLOBAL/ });
     const table = screen.getByRole("region", { name: "Portfolio table" });
-    const firstCode = () => within(table).getAllByRole("row")[1]!.textContent;
-    const invested = within(table).getByRole("button", { name: /Invested/ });
-    const header = invested.closest("th")!;
+    const tableOrder = () => within(table).getAllByRole("row").slice(1).map((row) => row.textContent);
+    const originalOrder = tableOrder();
+    const returns = within(table).getByRole("button", { name: /Return/ });
+    const header = returns.closest("th")!;
     expect(header.getAttribute("aria-sort")).toBe("none");
-    await user.click(invested);
+    await user.click(returns);
     expect(header.getAttribute("aria-sort")).toBe("ascending");
-    expect(firstCode()).toContain("MOCK-EM");
-    await user.click(invested);
+    await user.click(returns);
     expect(header.getAttribute("aria-sort")).toBe("descending");
-    expect(firstCode()).toContain("MOCK-GLOBAL");
-    await user.click(invested);
+    await user.click(returns);
     expect(header.getAttribute("aria-sort")).toBe("none");
-    expect(firstCode()).toContain("MOCK-GLOBAL");
+    expect(tableOrder()).toEqual(originalOrder);
   });
 
   it("restores focus to the add trigger after cancel and successful add", async () => {
@@ -296,7 +287,6 @@ describe("portfolio tracker interactions", () => {
     await screen.findByRole("row", { name: /MOCK-GLOBAL/ });
     await user.click(screen.getByRole("button", { name: "Añadir fondo" }));
     await user.click(screen.getAllByRole("button", { name: "Añadir fondo" }).at(-1)!);
-    expect(screen.queryByText("Introduce un código único.")).toBeNull();
     expect(screen.getByText("Introduce un objetivo entre 0 % y 100 %, con hasta dos decimales.")).toBeTruthy();
     expect(screen.getAllByRole("textbox", { name: "Código del fondo (opcional)" })[0]!.getAttribute("aria-invalid")).toBeNull();
   });

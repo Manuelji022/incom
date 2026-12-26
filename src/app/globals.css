@@ -1,19 +1,6 @@
 @import "tailwindcss";
 /* Design tokens: generated from DESIGN.md by scripts/ds-theme.mts. */
 @import "./theme.generated.css";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
-
-@custom-variant dark {
-  &:where(.dark, .dark *) {
-    @slot;
-  }
-  @media (prefers-color-scheme: dark) {
-    &:where(:root:not(.light), :root:not(.light) *) {
-      @slot;
-    }
-  }
-}
 
 /*
  * Page margin system. Every full-width band (header, footer, page body) pads
@@ -23,32 +10,6 @@
  */
 @utility page-frame {
   padding-inline: var(--frame-pad);
-}
-
-/* Calculator input panel: content starts at the frame edge, 2rem toward the divider. */
-@utility sidebar-pad {
-  padding-inline: var(--page-gutter);
-  @media (width >= 64rem) {
-    padding-inline-start: var(--frame-pad);
-    padding-inline-end: 2rem;
-  }
-}
-
-@utility sidebar-bleed {
-  margin-inline: calc(-1 * var(--page-gutter));
-  @media (width >= 64rem) {
-    margin-inline-start: calc(-1 * var(--frame-pad));
-    margin-inline-end: -2rem;
-  }
-}
-
-/* Results column: 2rem after the divider, frame edge on the far side. */
-@utility results-pad {
-  padding-inline: var(--page-gutter);
-  @media (width >= 64rem) {
-    padding-inline-start: 2rem;
-    padding-inline-end: var(--frame-pad);
-  }
 }
 
 :root {
@@ -61,22 +22,9 @@
   --frame-pad: max(var(--page-gutter), calc((100vw - var(--page-max)) / 2));
 
   /* shadcn registry components read the Incom roles from theme.generated.css. */
-  --background: var(--page);
-  --foreground: var(--primary-foreground);
-  --border: var(--border-default);
   --card-foreground: var(--primary-foreground);
   --popover: var(--container);
   --popover-foreground: var(--primary-foreground);
-  --primary: var(--brand-solid);
-  --secondary: var(--component);
-  --muted: var(--sunken);
-  --muted-foreground: var(--tertiary-foreground);
-  --accent: var(--component-hover);
-  --accent-foreground: var(--primary-foreground);
-  --destructive: var(--danger-solid);
-  --destructive-foreground: var(--on-danger-solid-foreground);
-  --input: var(--control-border);
-  --ring: var(--brand-border-focus);
 }
 
 .dark {
@@ -179,21 +127,6 @@ header [data-slot="dialog-trigger"] {
   }
 }
 
-.projection-results-enter {
-  opacity: 1;
-  transform: translateY(0);
-  transition:
-    opacity 200ms var(--ease-out),
-    transform 200ms var(--ease-out);
-}
-
-@starting-style {
-  .projection-results-enter {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-}
-
 .animated-alert {
   opacity: 0;
   transform: translateY(-4px);
@@ -207,40 +140,7 @@ header [data-slot="dialog-trigger"] {
   transform: translateY(0);
 }
 
-.panel-collapse-content {
-  opacity: 1;
-  transform: translateX(0);
-  transition:
-    opacity 200ms var(--ease-out),
-    transform 200ms var(--ease-out);
-}
-
-.panel-collapse-content--hidden {
-  opacity: 0;
-  transform: translateX(-4px);
-  pointer-events: none;
-}
-
-.panel-collapse-content--hidden:disabled {
-  opacity: 0;
-}
-
-.panel-collapse-icon {
-  transition: transform 200ms var(--ease-out);
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .projection-results-enter {
-    transition: opacity 200ms var(--ease-out);
-    transform: none;
-  }
-
-  @starting-style {
-    .projection-results-enter {
-      transform: none;
-    }
-  }
-
   .animated-alert {
     transition: opacity 200ms var(--ease-out);
     transform: none;
@@ -250,27 +150,9 @@ header [data-slot="dialog-trigger"] {
     transform: none;
   }
 
-  .panel-collapse-content {
-    transition: opacity 200ms var(--ease-out);
-    transform: none;
-  }
-
-  .panel-collapse-content--hidden {
-    transform: none;
-  }
-
-  .panel-collapse-icon {
-    transition: none;
-  }
 }
 
 :focus-visible {
-  outline: 2px solid var(--brand-border-focus);
-  outline-offset: 2px;
-}
-
-/* The projection chart is an SVG tab stop; give it the same ring as every other control. */
-.ts-chart:focus-visible {
   outline: 2px solid var(--brand-border-focus);
   outline-offset: 2px;
 }
@@ -315,21 +197,9 @@ html.light .theme-toggle__icon--sun {
 
 @theme inline {
   /* shadcn utilities: map the aliases above, so no shadcn colour is defined here. */
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-border: var(--border);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-secondary: var(--secondary);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
 }
 @layer base {
   * {
@@ -362,13 +232,6 @@ html.light .theme-toggle__icon--sun {
     min-height: 100vh;
     min-height: 100dvh;
     @apply bg-page font-sans text-primary-foreground antialiased;
-  }
-
-  code,
-  kbd,
-  samp,
-  pre {
-    font-family: ui-monospace, SFMono-Regular, monospace;
   }
 
   ::selection {

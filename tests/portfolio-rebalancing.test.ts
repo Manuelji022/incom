@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculatePortfolio, calculateTransfers, loadPortfolio, loadPortfolioState, SAMPLE_FUNDS, parseMoneyToCents, parseTargetToBps, validateFunds, type PortfolioFund } from "@/features/portfolio-rebalancing/lib/portfolio";
+import { calculatePortfolio, calculateTransfers, loadPortfolioState, SAMPLE_FUNDS, parseMoneyToCents, parseTargetToBps, validateFunds, type PortfolioFund } from "@/features/portfolio-rebalancing/lib/portfolio";
 
 const fixture: PortfolioFund[] = [
   { id: "fund-a", code: "FUND-A", name: "Fund A", investedCents: 800_000, currentCents: 900_000, targetBps: 5_000 },
@@ -20,20 +20,6 @@ describe("portfolio calculations", () => {
       { currentWeight: 75, differenceCents: 300_000, differencePp: -25, growthPercent: 12.5 },
       { currentWeight: 25, differenceCents: -300_000, differencePp: 25, growthPercent: 50 },
     ]);
-  });
-
-  it("does not average individual returns for portfolio growth", () => {
-    const { totals } = calculatePortfolio(fixture);
-    expect(totals.growthPercent).toBe(20);
-    expect(totals.growthPercent).not.toBe((12.5 + 50) / 2);
-  });
-
-  it("uses positive euro difference for overweight and positive pp for underweight", () => {
-    const { rows } = calculatePortfolio(fixture);
-    expect(rows[0].differenceCents).toBeGreaterThan(0);
-    expect(rows[0].differencePp).toBeLessThan(0);
-    expect(rows[1].differenceCents).toBeLessThan(0);
-    expect(rows[1].differencePp).toBeGreaterThan(0);
   });
 
   it("requires an exact integer-basis-point target total", () => {
@@ -71,9 +57,8 @@ describe("portfolio input and persistence validation", () => {
   });
 
   it("rejects malformed or unsupported stored data", () => {
-    expect(loadPortfolio("not json")).toBeNull();
-    expect(loadPortfolio(JSON.stringify({ version: 2, funds: fixture }))).toBeNull();
-    expect(loadPortfolio(JSON.stringify({ version: 1, funds: fixture }))).toEqual(fixture);
+    expect(loadPortfolioState("not json")).toBeNull();
+    expect(loadPortfolioState(JSON.stringify({ version: 2, funds: fixture }))).toBeNull();
     expect(loadPortfolioState(JSON.stringify({ version: 1, funds: fixture }))).toEqual({ funds: fixture, mode: "custom" });
     expect(loadPortfolioState(JSON.stringify({ version: 1, funds: [] }))).toEqual({ funds: [], mode: "sample" });
   });

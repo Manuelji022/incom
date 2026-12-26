@@ -26,7 +26,6 @@ export type PortfolioRow = PortfolioFund & {
 
 export const PORTFOLIO_STORAGE_KEY = "incom:portfolio-rebalancing:v2";
 export const LEGACY_PORTFOLIO_STORAGE_KEY = "incom:portfolio-rebalancing:v1";
-const MAX_SAFE_CENTS = Number.MAX_SAFE_INTEGER;
 
 export type PortfolioMode = "sample" | "custom";
 export type StoredPortfolio = { mode: PortfolioMode; funds: PortfolioFund[] };
@@ -36,23 +35,17 @@ export function parseMoneyToCents(input: string): number | null {
   if (!/^(?:\d+|\d+\.\d{1,2}|\.\d{1,2})$/.test(value)) return null;
   const [whole = "0", fraction = ""] = value.split(".");
   const cents = Number(whole) * 100 + Number((fraction + "00").slice(0, 2));
-  return Number.isSafeInteger(cents) && cents >= 0 ? cents : null;
+  return Number.isSafeInteger(cents) ? cents : null;
 }
 
 export function parseTargetToBps(input: string): number | null {
-  const value = input.trim().replace(",", ".");
-  if (!/^(?:\d+|\d+\.\d{1,2}|\.\d{1,2})$/.test(value)) return null;
-  const [whole = "0", fraction = ""] = value.split(".");
-  const bps = Number(whole) * 100 + Number((fraction + "00").slice(0, 2));
-  return Number.isSafeInteger(bps) && bps <= 10_000 ? bps : null;
+  const bps = parseMoneyToCents(input);
+  return bps !== null && bps <= 10_000 ? bps : null;
 }
 
-export function formatCentsForInput(cents: number): string {
-  return (cents / 100).toFixed(2);
-}
-
-export function formatBpsForInput(bps: number): string {
-  return (bps / 100).toFixed(2);
+/** Cents and basis points are both hundredths, so inputs show them the same way. */
+export function formatHundredthsForInput(value: number): string {
+  return (value / 100).toFixed(2);
 }
 
 export function calculatePortfolio(funds: readonly PortfolioFund[]) {
@@ -103,7 +96,7 @@ export function validateFunds(value: unknown): value is PortfolioFund[] {
     const normalizedCode = item.code.trim().toUpperCase();
     if (normalizedCode && codes.has(normalizedCode)) return false;
     if (typeof item.name !== "string" || !item.name.trim()) return false;
-    if (![item.investedCents, item.currentCents].every((n) => typeof n === "number" && Number.isSafeInteger(n) && n >= 0 && n <= MAX_SAFE_CENTS)) return false;
+    if (![item.investedCents, item.currentCents].every((n) => typeof n === "number" && Number.isSafeInteger(n) && n >= 0)) return false;
     if (typeof item.targetBps !== "number" || !Number.isInteger(item.targetBps) || item.targetBps < 0 || item.targetBps > 10_000) return false;
     ids.add(item.id);
     if (normalizedCode) codes.add(normalizedCode);
@@ -111,27 +104,18 @@ export function validateFunds(value: unknown): value is PortfolioFund[] {
   return true;
 }
 
-export function loadPortfolio(serialized: string | null): PortfolioFund[] | null {
+export function loadPortfolioState(serialized: string | null): StoredPortfolio | null {
   if (serialized === null) return null;
   try {
     const parsed: unknown = JSON.parse(serialized);
     if (!parsed || typeof parsed !== "object" || !("version" in parsed) || !("funds" in parsed) || !validateFunds(parsed.funds)) return null;
-    if (parsed.version === 1) return parsed.funds;
-    if (parsed.version === 2 && "mode" in parsed && (parsed.mode === "sample" || parsed.mode === "custom")) return parsed.funds;
+    const { funds } = parsed;
+    if (parsed.version === 1) return { funds, mode: funds.length > 0 ? "custom" : "sample" };
+    if (parsed.version === 2 && "mode" in parsed && (parsed.mode === "sample" || parsed.mode === "custom")) return { funds, mode: parsed.mode };
     return null;
   } catch {
     return null;
   }
-}
-
-export function loadPortfolioState(serialized: string | null): StoredPortfolio | null {
-  const funds = loadPortfolio(serialized);
-  if (funds === null || serialized === null) return null;
-  const parsed = JSON.parse(serialized) as { version: number; mode?: PortfolioMode };
-  return {
-    funds,
-    mode: parsed.version === 2 && parsed.mode ? parsed.mode : funds.length > 0 ? "custom" : "sample",
-  };
 }
 
 export const SAMPLE_FUNDS: PortfolioFund[] = [
@@ -139,9 +123,6 @@ export const SAMPLE_FUNDS: PortfolioFund[] = [
   { id: "sample-harbor", code: "MOCK-BONDS", name: "Harbor Bond Index", investedCents: 700_000, currentCents: 720_000, targetBps: 2_500 },
   { id: "sample-clover", code: "MOCK-EM", name: "Clover Emerging Markets", investedCents: 500_000, currentCents: 620_000, targetBps: 2_000 },
 ];
-
-/** @deprecated Use SAMPLE_FUNDS for the three-fund sample portfolio. */
-export const DEMO_FUNDS = SAMPLE_FUNDS;
 
 export type PortfolioTransfer = { fromId: string; toId: string; cents: number };
 

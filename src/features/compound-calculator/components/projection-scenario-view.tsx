@@ -12,34 +12,26 @@ import type { getDictionary } from "@/lib/i18n";
 import { useProjectionController } from "@/features/compound-calculator/hooks/use-projection-controller";
 import { TargetPlanner } from "@/features/compound-calculator/components/target-planner";
 import type { getTargetText } from "@/features/compound-calculator/lib/target-i18n";
-import { calculatorModeSessionKey } from "@/features/compound-calculator/lib/calculator-mode";
+import { calculatorModeSessionKey, resolveCalculatorMode, type CalculatorMode } from "@/features/compound-calculator/lib/calculator-mode";
 
 type Dictionary = ReturnType<typeof getDictionary>;
 type ProjectionScenarioViewProps = {
   locale: Locale;
   targetText: ReturnType<typeof getTargetText>;
   dictionary: Dictionary;
-  languageLabel: string;
-  themeLabel: string;
   startYear: number;
-  text: Pick<Dictionary, "header" | "chart" | "summary" | "scenarios" | "sidebar" | "unavailable" | "rateLimited" | "invalidInputs" | "staleResults" | "retry" | "validation" | "resultsReady" | "validationMessages" | "sampleData" | "languageHandoffPending" | "languageHandoffStorage">;
 };
 
 // Keep URL-driven navigation in a small Suspense boundary so the calculator can
 // still be prerendered. Explicit menu links take priority over the saved mode.
-function CalculatorRouteMode({ mode, onModeChange }: { mode: "projection" | "target"; onModeChange: (mode: "projection" | "target") => void }) {
+function CalculatorRouteMode({ mode, onModeChange }: { mode: CalculatorMode; onModeChange: (mode: CalculatorMode) => void }) {
   const searchParams = useSearchParams();
   const requestedMode = searchParams.get("mode");
   useEffect(() => {
-    let nextMode: "projection" | "target" = "projection";
-    try {
-      if (requestedMode === "projection" || requestedMode === "target") {
-        nextMode = requestedMode;
-        sessionStorage.setItem(calculatorModeSessionKey, nextMode);
-      } else if (sessionStorage.getItem(calculatorModeSessionKey) === "target") {
-        nextMode = "target";
-      }
-    } catch { /* URL navigation still works when storage is unavailable. */ }
+    const nextMode = resolveCalculatorMode(requestedMode);
+    if (nextMode === requestedMode) {
+      try { sessionStorage.setItem(calculatorModeSessionKey, nextMode); } catch { /* URL navigation still works when storage is unavailable. */ }
+    }
     onModeChange(nextMode);
   }, [requestedMode, onModeChange]);
   useEffect(() => {
@@ -50,9 +42,9 @@ function CalculatorRouteMode({ mode, onModeChange }: { mode: "projection" | "tar
   return null;
 }
 
-export function ProjectionScenarioView({ locale, languageLabel, themeLabel, startYear, text, targetText, dictionary }: ProjectionScenarioViewProps) {
+export function ProjectionScenarioView({ locale, startYear, targetText, dictionary: text }: ProjectionScenarioViewProps) {
   const controller = useProjectionController(locale, text.validationMessages, {
-    calculating: text.sidebar.calculating,
+    calculating: text.projection.pending.calculating,
     validation: text.validation,
     ready: text.resultsReady,
     stale: text.staleResults,
@@ -61,20 +53,20 @@ export function ProjectionScenarioView({ locale, languageLabel, themeLabel, star
     rateLimited: text.rateLimited,
   });
   const { projection, sample, values, updateValue, errors, submitting, error, status, pendingCount, calculate, discard, saveBeforeLocaleChange } = controller;
-  const [mode, setMode] = useState<"projection" | "target">("projection");
+  const [mode, setMode] = useState<CalculatorMode>("projection");
   const [targetStatus, setTargetStatus] = useState({ submitting: false });
   const targetSaveRef = useRef<() => boolean>(() => true);
 
   return (
     <>
     <Suspense fallback={null}><CalculatorRouteMode mode={mode} onModeChange={setMode} /></Suspense>
-    <Header locale={locale} languageLabel={languageLabel} themeLabel={themeLabel} stale={false} staleText={text.staleResults} onBeforeLanguageChange={(destination) => {
+    <Header locale={locale} languageLabel={text.language} themeLabel={text.theme} onBeforeLanguageChange={(destination) => {
       if (submitting || targetStatus.submitting) return { status: "pending" };
       const projectionSave = saveBeforeLocaleChange(destination);
       if (projectionSave.status !== "saved") return projectionSave;
       return targetSaveRef.current() ? { status: "saved" } : { status: "storage" };
     }} submitting={mode === "target" ? targetStatus.submitting : submitting} languageHandoffText={{ pending: text.languageHandoffPending, storage: text.languageHandoffStorage }} />
-    <TargetPlanner locale={locale} text={dictionary} targetText={targetText} startYear={startYear} saveRef={targetSaveRef} onStatusChange={setTargetStatus} active={mode === "target"} />
+    <TargetPlanner locale={locale} text={text} targetText={targetText} startYear={startYear} saveRef={targetSaveRef} onStatusChange={setTargetStatus} active={mode === "target"} />
     <main id={mode === "projection" ? "main-content" : undefined} hidden={mode !== "projection"} tabIndex={-1} className="flex min-w-0 flex-1 flex-col bg-page">
       {/* While the error banner shows, it is the announcement (role="alert"); the live region stays empty so the message is not read twice. */}
       <p aria-live="polite" aria-atomic="true" className="sr-only">{error ? null : status}</p>
@@ -87,7 +79,7 @@ export function ProjectionScenarioView({ locale, languageLabel, themeLabel, star
       </AnimatedAlert>
       <ProjectionSentenceView
         locale={locale}
-        text={dictionary.projection}
+        text={text.projection}
         values={values}
         errors={errors}
         onValueChange={updateValue}

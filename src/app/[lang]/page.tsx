@@ -14,8 +14,6 @@ export async function generateMetadata({ params }: PageProps<"/[lang]">): Promis
   if (!hasLocale(lang)) notFound();
   const text = getDictionary(lang);
   return {
-    title: text.metadata.title,
-    description: text.metadata.description,
     alternates: routeAlternates(lang, ""),
     openGraph: { url: `/${lang}`, title: text.metadata.title, description: text.metadata.description, images: [`/${lang}/opengraph-image`] },
   };
@@ -29,27 +27,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     <PageShell>
       <ProjectionScenarioView
         locale={lang}
-        languageLabel={text.language}
-        themeLabel={text.theme}
         startYear={new Date().getFullYear()}
-        text={{
-          sidebar: text.sidebar,
-          header: text.header,
-          chart: text.chart,
-          summary: text.summary,
-          scenarios: text.scenarios,
-          unavailable: text.unavailable,
-          rateLimited: text.rateLimited,
-          invalidInputs: text.invalidInputs,
-          staleResults: text.staleResults,
-          retry: text.retry,
-          validation: text.validation,
-          resultsReady: text.resultsReady,
-          validationMessages: text.validationMessages,
-          sampleData: text.sampleData,
-          languageHandoffPending: text.languageHandoffPending,
-          languageHandoffStorage: text.languageHandoffStorage,
-        }}
         targetText={getTargetText(lang)}
         dictionary={text}
       />

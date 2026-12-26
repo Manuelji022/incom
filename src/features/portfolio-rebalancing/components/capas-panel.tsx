@@ -121,7 +121,6 @@ function BarSegment({ layer, classes, fmt }: { layer: Layer; classes: { surface:
     // The label is laid out even when hidden, so its natural width is always available to compare.
     const measure = () => setFits(label.offsetWidth <= segment.clientWidth);
     measure();
-    if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(measure);
     observer.observe(segment);
     return () => observer.disconnect();

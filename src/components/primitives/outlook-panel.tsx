@@ -8,27 +8,19 @@ const toneClasses: Record<Outlook, string> = {
   high: "bg-outlook-high-solid text-outlook-high-on-solid",
 };
 
-const variantClasses = {
-  default: "",
-  // The growth panel: card radius and padding on small screens, panel radius and roomier gaps from sm.
-  panel: "gap-4 rounded-card p-5 sm:gap-8 sm:rounded-panel sm:p-10",
-};
-
 type OutlookPanelProps = ComponentProps<"section"> & {
   tone: Outlook;
-  variant?: keyof typeof variantClasses;
 };
 
 /** The coloured surface for one outlook. Recolours smoothly when `tone` changes; children draw in `currentColor`. */
-function OutlookPanel({ tone, variant = "default", className = "", ...props }: OutlookPanelProps) {
+function OutlookPanel({ tone, className = "", ...props }: OutlookPanelProps) {
   return (
     <section
       data-slot="outlook-panel"
-      className={`relative overflow-hidden rounded-panel transition-colors duration-(--duration-recolor) ease-out ${toneClasses[tone]} ${variantClasses[variant]} ${className}`}
+      className={`relative gap-4 overflow-hidden rounded-card p-5 transition-colors duration-(--duration-recolor) ease-out sm:gap-8 sm:rounded-panel sm:p-10 ${toneClasses[tone]} ${className}`}
       {...props}
     />
   );
 }
 
 export { OutlookPanel };
-export type { OutlookPanelProps };

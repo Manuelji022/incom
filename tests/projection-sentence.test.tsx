@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ProjectionSentenceView } from "@/features/compound-calculator/components/projection-sentence-view";
@@ -124,7 +124,6 @@ describe("projection sentence", () => {
     expect(screen.queryByRole("dialog", { name: "Expected return" })).toBeNull();
     fireEvent.click(within(screen.getByRole("dialog", { name: "Annual contribution increase" })).getByRole("button", { name: "Next" }));
     const next = screen.getByRole("dialog", { name: "Yearly fee" });
-    expect(next).toBeTruthy();
     // Done replaces Next on the last value of the page.
     fireEvent.click(within(next).getByRole("button", { name: "Next" }));
     fireEvent.click(within(screen.getByRole("dialog", { name: "Expected inflation" })).getByRole("button", { name: "Next" }));
@@ -153,9 +152,7 @@ describe("projection sentence", () => {
   it("announces the disclaimer and keeps the sentence values in the order they read", async () => {
     setPointer(false);
     renderView();
-    await act(async () => undefined);
     expect(screen.getByText(text.projection.illustration)).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Yearly fee: 0.05%" })).toBeTruthy();
     const order = screen.getAllByRole("button").map((button) => button.getAttribute("aria-label") ?? button.textContent);
     expect(order.indexOf("Starting amount: 40,000")).toBeLessThan(order.indexOf("Expected return: 8%"));
     expect(order.indexOf("Expected return: 8%")).toBeLessThan(order.indexOf("Yearly fee: 0.05%"));

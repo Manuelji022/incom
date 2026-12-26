@@ -2,7 +2,8 @@ import { GrowthCurve } from "@/components/primitives/growth-curve";
 import { OutlookPanel } from "@/components/primitives/outlook-panel";
 import type { Outlook } from "@/components/primitives/outlook-picker";
 import { getTotalInvested } from "@/features/compound-calculator/lib/projection-point-metrics";
-import { fill, pluralYear } from "@/features/compound-calculator/lib/sentence-template";
+import { pluralYear } from "@/features/compound-calculator/lib/sentence-template";
+import { fill } from "@/lib/template";
 import type { ProjectionPoint } from "@/features/compound-calculator/types/compound-interest";
 import type { getDictionary } from "@/lib/i18n";
 import { getIntlLocale, type Locale } from "@/lib/locales";
@@ -35,7 +36,7 @@ export function GrowthPanel({ locale, text, outlook, points, startYear, max, mon
   const fromTop = (amount: number) => `${(1 - amount / max) * 100}%`;
 
   return (
-    <OutlookPanel tone={outlook} variant="panel" className="flex flex-col">
+    <OutlookPanel tone={outlook} className="flex flex-col">
       <div className="flex flex-col gap-3">
         <p className="text-label font-medium">{fill(text.growth.period, { years: last.year, endYear, yearWord: pluralYear(locale, text.yearWord, last.year) })}</p>
         <div className="flex gap-2 sm:gap-3">
