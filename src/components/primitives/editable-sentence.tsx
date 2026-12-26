@@ -65,7 +65,7 @@ const editableValues = (id: string) =>
 // Shared look of an editable value: a marker under the whole value (€ and % included), drawn behind the glyphs
 // and above the hover tint (isolate keeps the -z marker inside the box). Tight leading so the marker hugs the glyphs.
 const tokenBox =
-  "relative isolate inline-flex items-baseline whitespace-nowrap rounded-sm px-[0.08em] leading-none bg-transparent " +
+  "relative isolate inline-flex items-baseline rounded-sm px-[0.08em] leading-none bg-transparent " +
   "transition-[background-color,color] duration-150 ease-out touch-manipulation hover:bg-transparent-hover " +
   "after:pointer-events-none after:absolute after:inset-x-[0.08em] after:bottom-0 after:-z-10 " +
   "after:transition-[background-color] after:duration-(--duration-recolor) after:ease-out " +
@@ -236,13 +236,13 @@ function EditableSentenceValue({
   };
 
   const errorText = error ? (
-    <span id={errorId} role="alert" className="absolute start-0 top-full mt-1 whitespace-nowrap text-caption text-danger-foreground">
+    <span id={errorId} role="alert" className="mt-1 block max-w-full whitespace-normal break-words text-caption text-danger-foreground">
       {error}
     </span>
   ) : null;
 
   return (
-    <span data-slot="sentence-token" className="relative inline-block whitespace-nowrap">
+    <span data-slot="sentence-token" className="relative inline-block max-w-full align-baseline">
       <button
         {...buttonProps}
         type="button"
@@ -255,8 +255,8 @@ function EditableSentenceValue({
         aria-describedby={error ? errorId : undefined}
         onClick={activate}
         className={cn(
-          "tabular-nums",
-          variant === "pill" ? cn(pillBox(error), isOpen && "bg-component-active") : cn(tokenBox, tokenMarker(error), focusSelf, isOpen && "bg-transparent-active"),
+          "min-w-0 max-w-full [overflow-wrap:anywhere] tabular-nums",
+          variant === "pill" ? cn(pillBox(error), isOpen && "bg-component-active") : cn(tokenBox, "whitespace-normal", tokenMarker(error), focusSelf, isOpen && "bg-transparent-active"),
           className,
         )}
       >
