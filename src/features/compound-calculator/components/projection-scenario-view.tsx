@@ -28,13 +28,6 @@ function CalculatorRouteMode({ mode, onModeChange }: { mode: CalculatorMode; onM
   const searchParams = useSearchParams();
   const requestedMode = searchParams.get("mode");
   useEffect(() => {
-    const onPopState = () => {
-      const requested = new URLSearchParams(window.location.search).get("mode");
-      const next = requested === "target" ? "target" : "projection";
-      try { sessionStorage.setItem(calculatorModeSessionKey, next); } catch { /* History still changes the view. */ }
-      onModeChange(next);
-    };
-    window.addEventListener("popstate", onPopState);
     let nextMode = resolveCalculatorMode(requestedMode);
     try {
       if (requestedMode === "projection" || requestedMode === "target") {
@@ -44,7 +37,6 @@ function CalculatorRouteMode({ mode, onModeChange }: { mode: CalculatorMode; onM
       }
     } catch { /* URL navigation still works when storage is unavailable. */ }
     onModeChange(nextMode);
-    return () => window.removeEventListener("popstate", onPopState);
   }, [requestedMode, onModeChange]);
   useEffect(() => {
     // Focus only after the requested view has committed; focusing the previous
@@ -66,6 +58,18 @@ export function ProjectionScenarioView({ locale, startYear, targetText, dictiona
   });
   const { projection, sample, values, updateValue, errors, submitting, error, status, pendingCount, calculate, discard, saveBeforeLocaleChange } = controller;
   const [mode, setMode] = useState<CalculatorMode>("projection");
+  // Next can commit a query update during popstate dispatch. Keep this listener
+  // outside the query-dependent boundary so it cannot be removed mid-event.
+  useEffect(() => {
+    const onPopState = () => {
+      const requested = new URLSearchParams(window.location.search).get("mode");
+      const next = requested === "target" ? "target" : "projection";
+      try { sessionStorage.setItem(calculatorModeSessionKey, next); } catch { /* History still changes the view. */ }
+      setMode(next);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
   const [targetStatus, setTargetStatus] = useState({ submitting: false });
   const targetSaveRef = useRef<() => boolean>(() => true);
 
