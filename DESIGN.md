@@ -97,7 +97,6 @@ colors:
     border-default: "{colors.black-a12}"
     border-strong: "{colors.black-a20}"
     control-border: "{colors.black-a50}"
-    brand-border-default: "{colors.gray-950}"
     brand-border-subtle: "{colors.black-a20}"
     brand-border-focus: "{colors.gray-950}"
     danger-border-default: "{colors.crimson-border}"
@@ -151,7 +150,6 @@ colors:
     border-default: "{colors.white-a14}"
     border-strong: "{colors.white-a24}"
     control-border: "{colors.white-a45}"
-    brand-border-default: "{colors.dark-gray-50}"
     brand-border-subtle: "{colors.white-a24}"
     brand-border-focus: "{colors.dark-gray-50}"
     danger-border-default: "{colors.crimson-border-dark}"
@@ -198,9 +196,7 @@ motion:
   recolor: { duration: 400ms, timingFunction: "cubic-bezier(0.23, 1, 0.32, 1)" }
 
 zIndex:
-  # Stacking. Local layers (raised, sticky) stay below every overlay; the menu sheet (35) and its scrim (30) stay under the header.
-  raised: 10
-  sticky: 20
+  # Stacking. The menu sheet (35) and its scrim (30) stay under the header.
   action-bar: 25
   menu-scrim: 30
   menu: 35
@@ -258,7 +254,7 @@ Borders
 - **border-default**: Rules, outlines, stepper button borders.
 - **border-strong**: Table and section dividers that must read at a glance.
 - **control-border**: Edges of inputs that have no fill (meets 3:1).
-- **brand-border-default / brand-border-subtle**: Selected and hovered outlines.
+- **brand-border-subtle**: Selected and hovered outlines.
 - **brand-border-focus**: Every focus ring.
 - **danger-border-default**: Invalid field outlines.
 
@@ -295,7 +291,6 @@ Tailwind's default spacing scale. Shared page frames use a 90rem maximum with re
 ## Stacking
 
 Use these tokens with `z-(--z-name)`, never a raw `z-<n>`. Lower first.
-- **raised** (10) and **sticky** (20): Layers inside a component, such as the focus lift of a button or a sticky table header. They never leave their container.
 - **action-bar** (25): A floating bar of page actions, such as the pending changes on the projection page. Everything that opens covers it.
 - **menu-scrim** (30) and **menu** (35): The navigation sheet. Both sit under the header so it stays live and undimmed.
 - **header** (40): Sticky header band.

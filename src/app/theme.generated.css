@@ -93,7 +93,6 @@
   --border-default: light-dark(var(--black-a12), var(--white-a14));
   --border-strong: light-dark(var(--black-a20), var(--white-a24));
   --control-border: light-dark(var(--black-a50), var(--white-a45));
-  --brand-border-default: light-dark(var(--gray-950), var(--dark-gray-50));
   --brand-border-subtle: light-dark(var(--black-a20), var(--white-a24));
   --brand-border-focus: light-dark(var(--gray-950), var(--dark-gray-50));
   --danger-border-default: light-dark(var(--crimson-border), var(--crimson-border-dark));
@@ -114,8 +113,6 @@
   --duration-recolor: 400ms;
 
   /* Stacking: overlays and sheets, lowest first */
-  --z-raised: 10;
-  --z-sticky: 20;
   --z-action-bar: 25;
   --z-menu-scrim: 30;
   --z-menu: 35;
@@ -165,7 +162,6 @@
   --color-border-default: var(--border-default);
   --color-border-strong: var(--border-strong);
   --color-control-border: var(--control-border);
-  --color-brand-border-default: var(--brand-border-default);
   --color-brand-border-subtle: var(--brand-border-subtle);
   --color-brand-border-focus: var(--brand-border-focus);
   --color-danger-border-default: var(--danger-border-default);
