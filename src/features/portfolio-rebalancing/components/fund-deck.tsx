@@ -1,7 +1,9 @@
-import type { CSSProperties, ReactNode } from "react";
+"use client";
+
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 import { Stepper } from "@/components/primitives/stepper";
-import { formatHundredthsForInput, parseTargetToBps, type PortfolioRow } from "../lib/portfolio";
+import { formatBpsForInput, parseTargetToBps, type PortfolioRow } from "../lib/portfolio";
 import type { PortfolioFormat, PortfolioCopy } from "./portfolio-format";
 import { actionLabel, deviationLabel, growthTone } from "./row-copy";
 import type { EditableLayout } from "./funds-table";
@@ -98,23 +100,7 @@ export function FundDeck({ rows, copy, fmt, editing, renderDelete, renderInput, 
                 {/* Label sits above the stepper on the narrowest phones so the stepper keeps room at 320px. */}
                 <div className="flex flex-col gap-2 min-[400px]:flex-row min-[400px]:items-center min-[400px]:gap-3">
                   <span id={`deck-${row.id}-target-label`} className="text-sm/5 text-secondary-foreground min-[400px]:w-16 min-[400px]:shrink-0">{copy.targetCol}</span>
-                  <Stepper
-                    key={row.id}
-                    defaultValue={formatHundredthsForInput(row.targetBps)}
-                    onValueChange={(value) => {
-                      const bps = parseTargetToBps(value);
-                      if (bps !== null) onTargetChange(row, bps);
-                    }}
-                    min={0}
-                    max={100}
-                    step={1}
-                    suffix="%"
-                    size="md"
-                    className="min-w-0 grow"
-                    decrementLabel={fmt.fill(copy.decreaseTarget, { name: row.name })}
-                    incrementLabel={fmt.fill(copy.increaseTarget, { name: row.name })}
-                    aria-labelledby={`deck-${row.id}-target-label`}
-                  />
+                  <TargetStepper key={row.id} row={row} copy={copy} fmt={fmt} onTargetChange={onTargetChange} />
                 </div>
               </article>
             </li>
@@ -123,4 +109,41 @@ export function FundDeck({ rows, copy, fmt, editing, renderDelete, renderInput, 
       </ul>
     </section>
   );
+}
+
+function TargetStepper({ row, copy, fmt, onTargetChange }: { row: PortfolioRow; copy: PortfolioCopy; fmt: PortfolioFormat; onTargetChange: (row: PortfolioRow, bps: number) => void }) {
+  const [invalid, setInvalid] = useState(false);
+  const [draft, setDraft] = useState<string | null>(null);
+  const value = draft ?? formatBpsForInput(row.targetBps, fmt.locale);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const errorId = `deck-${row.id}-target-error`;
+  return <div className="min-w-0 grow">
+    <Stepper
+      ref={inputRef}
+      value={value}
+      onValueChange={(next) => {
+        setDraft(next);
+        const bps = parseTargetToBps(next);
+        if (bps !== null) {
+          setInvalid(false);
+          if (document.activeElement !== inputRef.current) { setDraft(null); onTargetChange(row, bps); }
+        }
+      }}
+      onBlur={(event) => {
+        const bps = parseTargetToBps(event.currentTarget.value);
+        setInvalid(bps === null);
+        if (bps !== null) {
+          setDraft(null);
+          if (bps !== row.targetBps) onTargetChange(row, bps);
+        }
+      }}
+      aria-invalid={invalid || undefined}
+      aria-describedby={invalid ? errorId : undefined}
+      min={0} max={100} step={1} suffix="%" size="md"
+      decrementLabel={fmt.fill(copy.decreaseTarget, { name: row.name })}
+      incrementLabel={fmt.fill(copy.increaseTarget, { name: row.name })}
+      aria-labelledby={`deck-${row.id}-target-label`}
+    />
+    {invalid ? <p id={errorId} role="alert" className="mt-1 text-sm text-danger-foreground">{copy.targetRequired}</p> : null}
+  </div>;
 }

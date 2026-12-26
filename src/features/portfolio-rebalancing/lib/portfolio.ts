@@ -26,26 +26,39 @@ export type PortfolioRow = PortfolioFund & {
 
 export const PORTFOLIO_STORAGE_KEY = "incom:portfolio-rebalancing:v2";
 export const LEGACY_PORTFOLIO_STORAGE_KEY = "incom:portfolio-rebalancing:v1";
+const MAX_SAFE_CENTS = Number.MAX_SAFE_INTEGER;
 
 export type PortfolioMode = "sample" | "custom";
 export type StoredPortfolio = { mode: PortfolioMode; funds: PortfolioFund[] };
 
 export function parseMoneyToCents(input: string): number | null {
-  const value = input.trim().replace(",", ".");
+  const raw = input.trim();
+  // When both separators are present, accept conventional grouped decimals in either locale.
+  const value = /^\d{1,3}(?:\.\d{3})+,\d{1,2}$/.test(raw)
+    ? raw.replaceAll(".", "").replace(",", ".")
+    : /^\d{1,3}(?:,\d{3})+\.\d{1,2}$/.test(raw)
+      ? raw.replaceAll(",", "")
+      : raw.replace(",", ".");
   if (!/^(?:\d+|\d+\.\d{1,2}|\.\d{1,2})$/.test(value)) return null;
   const [whole = "0", fraction = ""] = value.split(".");
   const cents = Number(whole) * 100 + Number((fraction + "00").slice(0, 2));
-  return Number.isSafeInteger(cents) ? cents : null;
+  return Number.isSafeInteger(cents) && cents >= 0 ? cents : null;
 }
 
 export function parseTargetToBps(input: string): number | null {
-  const bps = parseMoneyToCents(input);
-  return bps !== null && bps <= 10_000 ? bps : null;
+  const value = input.trim().replace(",", ".");
+  if (!/^(?:\d+|\d+\.\d{1,2}|\.\d{1,2})$/.test(value)) return null;
+  const [whole = "0", fraction = ""] = value.split(".");
+  const bps = Number(whole) * 100 + Number((fraction + "00").slice(0, 2));
+  return Number.isSafeInteger(bps) && bps <= 10_000 ? bps : null;
 }
 
-/** Cents and basis points are both hundredths, so inputs show them the same way. */
-export function formatHundredthsForInput(value: number): string {
-  return (value / 100).toFixed(2);
+export function formatCentsForInput(cents: number, locale = "en"): string {
+  return (cents / 100).toFixed(2).replace(".", locale === "es" ? "," : ".");
+}
+
+export function formatBpsForInput(bps: number, locale = "en"): string {
+  return (bps / 100).toFixed(2).replace(".", locale === "es" ? "," : ".");
 }
 
 export function calculatePortfolio(funds: readonly PortfolioFund[]) {
@@ -70,7 +83,7 @@ export function calculatePortfolio(funds: readonly PortfolioFund[]) {
     const differencePp = currentWeight === null ? null : fund.targetBps / 100 - currentWeight;
     const status = differenceCents === null || differencePp === null
       ? "unavailable"
-      : differenceCents > 0 ? "overweight" : differenceCents < 0 ? "underweight" : "balanced";
+      : Math.abs(differenceCents) <= 0.5 ? "balanced" : differenceCents > 0 ? "overweight" : "underweight";
     return {
       ...fund,
       currentWeight,
@@ -96,7 +109,7 @@ export function validateFunds(value: unknown): value is PortfolioFund[] {
     const normalizedCode = item.code.trim().toUpperCase();
     if (normalizedCode && codes.has(normalizedCode)) return false;
     if (typeof item.name !== "string" || !item.name.trim()) return false;
-    if (![item.investedCents, item.currentCents].every((n) => typeof n === "number" && Number.isSafeInteger(n) && n >= 0)) return false;
+    if (![item.investedCents, item.currentCents].every((n) => typeof n === "number" && Number.isSafeInteger(n) && n >= 0 && n <= MAX_SAFE_CENTS)) return false;
     if (typeof item.targetBps !== "number" || !Number.isInteger(item.targetBps) || item.targetBps < 0 || item.targetBps > 10_000) return false;
     ids.add(item.id);
     if (normalizedCode) codes.add(normalizedCode);
@@ -132,11 +145,11 @@ export type PortfolioTransfer = { fromId: string; toId: string; cents: number };
  */
 export function calculateTransfers(rows: readonly PortfolioRow[]): PortfolioTransfer[] {
   const givers = rows
-    .filter((row) => (row.differenceCents ?? 0) > 0)
+    .filter((row) => row.status === "overweight")
     .map((row) => ({ id: row.id, cents: Math.round(row.differenceCents ?? 0) }))
     .sort((a, b) => b.cents - a.cents);
   const receivers = rows
-    .filter((row) => (row.differenceCents ?? 0) < 0)
+    .filter((row) => row.status === "underweight")
     .map((row) => ({ id: row.id, cents: Math.round(-(row.differenceCents ?? 0)) }))
     .sort((a, b) => b.cents - a.cents);
   const transfers: PortfolioTransfer[] = [];
