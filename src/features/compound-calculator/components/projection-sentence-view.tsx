@@ -85,7 +85,7 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
   const maxBalance = Math.max(...projection.scenarios.flatMap((item) => item.annual_points.map((point) => Number(point.nominal_balance))));
   const moments = new Map<number, string>();
   const million = points.findIndex((point, index) => index > 0 && Number(point.nominal_balance) >= MILLION);
-  if (million > 0) moments.set(million, text.table.passes);
+  if (million > 0) moments.set(million, text.table.passes.replace("€", getCurrencySymbol(isCurrency(values.currency) ? values.currency : "EUR")));
   // Set last: when both fall in the same year, the overtake is the one worth saying.
   const overtake = findOvertake(points);
   if (overtake > 0) moments.set(overtake, text.table.overtakes);
@@ -96,8 +96,8 @@ export function ProjectionSentenceView({ locale, text, values, errors, onValueCh
   const symbolFirst = getCurrencyFormatter(locale, currency).formatToParts(1).findIndex((part) => part.type === "currency") === 0;
   const money = (amount: number, fractionDigits = 0) =>
     getCurrencyFormatter(locale, currency, { minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits }).format(amount);
-  const percent = (amount: number) => new Intl.NumberFormat(getIntlLocale(locale), { style: "percent", maximumFractionDigits: 0 }).format(amount);
-  const ratePercent = (raw: string) => `${Number(raw)}%`;
+  const percent = (amount: number) => new Intl.NumberFormat(getIntlLocale(locale), { style: "percent", maximumFractionDigits: 1 }).format(amount);
+  const ratePercent = (raw: string) => `${new Intl.NumberFormat(getIntlLocale(locale), { maximumFractionDigits: 4 }).format(Number(raw))}%`;
   const yearWord = (years: number) => pluralYear(locale, text.yearWord, years);
   const outlookName = text.outlook[outlook];
   const outlookRate = (name: ProjectionScenario["name"]) => {

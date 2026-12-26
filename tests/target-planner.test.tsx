@@ -227,7 +227,7 @@ describe("target page", () => {
     await waitFor(() => expect(figure()).toBe("€3,902"));
     await waitFor(() => expect(saveRef.current()).toBe(true));
     cleanup(); mount();
-    await waitFor(() => expect(screen.getByRole("button", { name: "Target amount: €123,456.79" })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Target amount: €123,456.78900" })).toBeTruthy());
     expect(figure()).toBe("€3,902");
     expect(mock).toHaveBeenCalledTimes(1);
     cleanup();

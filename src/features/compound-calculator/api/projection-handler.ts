@@ -5,6 +5,14 @@ import type { CompoundInterestProjectionInput } from "@/features/compound-calcul
 function parseInput(value: unknown): CompoundInterestProjectionInput | null {
   if (!isRecord(value) || typeof value.initial_principal !== "string" ||
       typeof value.duration_years !== "number" || typeof value.expected_annual_return_percent !== "string") return null;
+  const money = /^(?:0|[1-9]\d*)(?:\.\d+)?$/;
+  // Matches the live API/OpenAPI percentage string schema (up to four fractional digits).
+  const percent = /^-?(?:0|[1-9]\d*)(?:\.\d{1,4})?$/;
+  const allowed = ["initial_principal", "duration_years", "expected_annual_return_percent", "recurring_contribution", "annual_fee_percent", "expected_annual_inflation_percent", "scenario_range_percentage_points"];
+  if (Object.keys(value).some((key) => !allowed.includes(key)) || !money.test(value.initial_principal) || !percent.test(value.expected_annual_return_percent) || !Number.isInteger(value.duration_years)) return null;
+  for (const key of ["annual_fee_percent", "expected_annual_inflation_percent", "scenario_range_percentage_points"]) {
+    if (key in value && (typeof value[key] !== "string" || !percent.test(value[key]))) return null;
+  }
   const stringField = (key: string) => typeof value[key] === "string" ? value[key] : undefined;
   const contribution = value.recurring_contribution;
   if (contribution !== undefined && !isRecord(contribution)) return null;
@@ -13,8 +21,10 @@ function parseInput(value: unknown): CompoundInterestProjectionInput | null {
     const amount = contribution.amount;
     const frequency = contribution.frequency;
     const timing = contribution.timing;
-    if (typeof amount !== "string" || (frequency !== "monthly" && frequency !== "quarterly" && frequency !== "annual") ||
-        (timing !== undefined && timing !== "beginning" && timing !== "end")) return null;
+    if (Object.keys(contribution).some((key) => !["amount", "frequency", "timing", "annual_increase_percent"].includes(key)) ||
+        typeof amount !== "string" || !money.test(amount) || (frequency !== "monthly" && frequency !== "quarterly" && frequency !== "annual") ||
+        (timing !== undefined && timing !== "beginning" && timing !== "end") ||
+        ("annual_increase_percent" in contribution && (typeof contribution.annual_increase_percent !== "string" || !percent.test(contribution.annual_increase_percent)))) return null;
     recurringContribution = {
       amount,
       frequency,

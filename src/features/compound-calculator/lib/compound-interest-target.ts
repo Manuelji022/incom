@@ -51,7 +51,7 @@ export class TargetApiError extends Error {
   }
 }
 export function targetProblem(status: number, detail: string, errors: ProblemDetail["errors"] = []): ProblemDetail {
-  return { type: "about:blank", title: status === 422 ? "Invalid target inputs" : "Target calculation failed", status, detail, instance: "/api/compound-interest/targets", code: status === 422 ? "VALIDATION_ERROR" : "TARGET_FAILED", errors };
+  return { type: "about:blank", title: status === 422 ? "Invalid target inputs" : "Target calculation failed", status, detail, instance: "/api/compound-interest/targets", code: status === 429 ? "RATE_LIMITED" : status === 422 ? "VALIDATION_ERROR" : "TARGET_FAILED", errors };
 }
 function parseProblem(value: unknown, status: number): ProblemDetail {
   if (!isRecord(value) || typeof value.detail !== "string" || typeof value.title !== "string" || typeof value.code !== "string") return targetProblem(status, "Unable to calculate your target. Please try again.");
@@ -92,6 +92,7 @@ export async function fetchTarget(input: TargetInput, endpoint = "/api/compound-
     method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json, application/problem+json" },
     body: JSON.stringify(input), signal: AbortSignal.timeout(30_000), cache: "no-store",
   });
+  if (response.status === 429) throw new TargetApiError(targetProblem(429, "Too many requests. Please try again later."));
   let body: unknown;
   try { body = await response.json(); } catch { throw new Error("invalid-response"); }
   if (!response.ok) throw new TargetApiError(parseProblem(body, response.status));

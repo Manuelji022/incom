@@ -15,7 +15,7 @@ export async function POST(request: Request) {
     const result = await fetchTarget(body as TargetInput, getCompoundInterestEndpoint("targets"));
     return Response.json(result, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    if (error instanceof TargetApiError && (error.problem.status === 400 || error.problem.status === 422)) return problemResponse(error.problem);
+    if (error instanceof TargetApiError && (error.problem.status === 400 || error.problem.status === 422 || error.problem.status === 429)) return problemResponse(error.problem);
     return problemResponse(targetProblem(500, "Target results are temporarily unavailable. Please try again shortly."));
   }
 }

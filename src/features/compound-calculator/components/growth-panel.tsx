@@ -57,10 +57,10 @@ export function GrowthPanel({ locale, text, outlook, points, startYear, max, mon
             </>
           ) : null}
         </div>
-        <div className="flex justify-between text-caption">
+        <div className="relative flex justify-between text-caption">
           <span>{text.growth.today}</span>
           {[5, 10, 15, 20].filter((year) => year < last.year).map((year) => (
-            <span key={year} className="hidden sm:inline">{fill(text.growth.year, { year: startYear + year })}</span>
+            <span key={year} className="absolute hidden -translate-x-1/2 sm:inline" style={{ left: `${year / last.year * 100}%` }}>{fill(text.growth.year, { year: startYear + year })}</span>
           ))}
           <span>{endYear}</span>
         </div>

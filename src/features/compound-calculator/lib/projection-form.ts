@@ -42,21 +42,17 @@ type Bounds = { min: number; max: number; step: number };
 
 /** Limits shared by the sentence steppers and validation. The API validates again on submit. */
 export const projectionBounds: Record<Exclude<ProjectionFieldName, "currency" | "recurring_contribution.frequency" | "recurring_contribution.timing">, Bounds> = {
-  initial_principal: { min: 0, max: 100_000_000, step: 0.01 },
-  "recurring_contribution.amount": { min: 0, max: 1_000_000, step: 0.01 },
+  initial_principal: { min: 0, max: 100_000_000, step: 1000 },
+  "recurring_contribution.amount": { min: 0, max: 1_000_000, step: 100 },
   "recurring_contribution.annual_increase_percent": { min: 0, max: 20, step: 0.1 },
   duration_years: { min: 1, max: 100, step: 1 },
-  expected_annual_return_percent: { min: -100, max: 100, step: 0.1 },
+  expected_annual_return_percent: { min: -50, max: 50, step: 0.1 },
   annual_fee_percent: { min: 0, max: 10, step: 0.01 },
   expected_annual_inflation_percent: { min: -10, max: 20, step: 0.1 },
   scenario_range_percentage_points: { min: 0, max: 20, step: 0.5 },
 };
 
 const decimalFields = Object.keys(projectionBounds) as (keyof typeof projectionBounds)[];
-
-function isStepAligned(value: number, min: number, step: number) {
-  return Math.abs((value - min) / step - Math.round((value - min) / step)) <= 1e-8;
-}
 
 function isSameValue(a: string, b: string) {
   const [left, right] = [normalizeDecimalInput(a), normalizeDecimalInput(b)];
@@ -111,8 +107,19 @@ export function validateProjectionValues(values: ProjectionValues, messages: Pro
       if (!optional) errors[name] = messages.decimalInput;
       continue;
     }
-    const invalid = !isValidDecimalInput(raw) || !Number.isFinite(numeric) || numeric < bounds.min || numeric > bounds.max || !isStepAligned(numeric, bounds.min, bounds.step);
+    // Money accepts at most cents: a three-digit suffix such as 50,000 is ambiguous,
+    // so reject it rather than silently treating grouped thousands as a decimal.
+    const money = name === "initial_principal" || name === "recurring_contribution.amount";
+    const fraction = normalized.split(".")[1] ?? "";
+    const invalid = !isValidDecimalInput(raw) || !Number.isFinite(numeric) || numeric < bounds.min || numeric > bounds.max ||
+      (name === "duration_years" ? !Number.isInteger(numeric) : fraction.length > (money ? 2 : 4));
     if (invalid) errors[name] = messages.decimalInput;
+  }
+
+  const expected = Number(normalizeDecimalInput(values.expected_annual_return_percent));
+  const spread = Number(normalizeDecimalInput(values.scenario_range_percentage_points));
+  if (!errors.expected_annual_return_percent && !errors.scenario_range_percentage_points && (expected - spread < -50 || expected + spread > 50)) {
+    errors.scenario_range_percentage_points = messages.decimalInput;
   }
 
   const amount = Number(normalizeDecimalInput(values["recurring_contribution.amount"]));
